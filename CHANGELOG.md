@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file. See [commit
 
 ## [Unreleased]
 
+### Changed
+- Dashboard resource buttons all carry the DC name: DC Timesheet, DC Progress Tracker, DC Syllabus Viewer, DC Recording Library, DC Work Folder (TKT-0466).
+
 ### Fixed
 - Question Solver: notes, examiner reports, yearly papers and solved papers now follow enrolment, in the list and when opened by a direct link. Management sees everything (TKT-0463).
 - Notes: A Level Computer Science AS Theory and AS Practical were a one-page printout of a file preview with no notes; both now open the full documents, 17 and 8 pages (TKT-0463).

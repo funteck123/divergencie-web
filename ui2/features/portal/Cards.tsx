@@ -122,7 +122,7 @@ export function GuidesCard({ guides }: { guides?: readonly GuideRecord[] }) {
 }
 
 const SERVICE_FEATURES = [{ slug: "recordings", label: "Recordings", linkField: "RecordingsLink", toggleKey: "recordings" }, { slug: "gcr", label: "Google Classroom", linkField: "GCRLink", toggleKey: "gcr" }];
-const USER_FEATURES = [{ slug: "timesheet", label: "Timesheet", toggleKey: "timesheet", linkField: "TimesheetURL" }, { slug: "progress-tracker", label: "Progress Tracker", toggleKey: "progressTracker", linkField: "ProgressTrackerURL" }];
+const USER_FEATURES = [{ slug: "timesheet", label: "DC Timesheet", toggleKey: "timesheet", linkField: "TimesheetURL" }, { slug: "progress-tracker", label: "DC Progress Tracker", toggleKey: "progressTracker", linkField: "ProgressTrackerURL" }];
 const DEFAULT_TOGGLES: Record<string, boolean> = { recordings: false, syllabus: true, worksheets: true, gcr: true, timesheet: true, progressTracker: true };
 
 /** Resource buttons for the person and for each enrolled service, switched on and off by Management for everyone. */
@@ -138,13 +138,13 @@ export function ResourcesCard({ services, user, showExternalTools = false }: { s
           return <Link key={f.slug} className="u2-pill" href={`/v2/resources/${f.slug}${ext ? `?${new URLSearchParams({ link: ext })}` : ""}`}>{f.label}</Link>;
         })}
         {showExternalTools && syllabus.data && (
-          <Link className="u2-pill" href="/v2/syllabus">Syllabus Viewer</Link>
+          <Link className="u2-pill" href="/v2/syllabus">DC Syllabus Viewer</Link>
         )}
         {showExternalTools && (
           <Link className="u2-pill" href="/v2/question-solver">DC Question Solver</Link>
         )}
         {showExternalTools && (
-          <Link className="u2-pill" href="/v2/recordings">Recording Library</Link>
+          <Link className="u2-pill" href="/v2/recordings">DC Recording Library</Link>
         )}
         <a className="u2-pill" href="/whiteboard.html">DC Whiteboard</a>
       </div>
@@ -176,7 +176,7 @@ export function StaffResourcesCard({ user }: { user: UserRecord }) {
   return (
     <Card title="Resources">
       <div className="u2-checks">
-        {[["Work Folder", "WorkFolderURL"], ["Timesheet", "TimesheetURL"]].map(([label, field]) => {
+        {[["DC Work Folder", "WorkFolderURL"], ["DC Timesheet", "TimesheetURL"]].map(([label, field]) => {
           const url = user[field as string] as string | undefined;
           return url ? <a key={field} className="u2-pill" href={url} target="_blank" rel="noreferrer">{label}</a> : <span key={field} className="u2-pill u2-pill--off" title="Not set yet. Ask Management." aria-disabled="true">{label}</span>;
         })}
