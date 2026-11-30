@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { toast } from "sonner";
+import { clearCaches } from "@/ui2/queries/persist";
 import { getImpersonatorInfo, logout, roleHomePath, setCurrentUser, setImpersonatorInfo } from "@/lib/client";
 import { useMediaQuery } from "@/ui2/lib/useMediaQuery";
 import { apiFetch } from "@/ui2/queries/client";
@@ -60,6 +61,7 @@ export function AppShell({ user, tabs, children }: { user: SessionUser; tabs?: r
     setStopping(true);
     try {
       const { user: admin } = await apiFetch<{ user: { UserType: string } }>("/api/impersonate", { method: "DELETE" });
+      clearCaches(window.sessionStorage);
       setCurrentUser(admin);
       setImpersonatorInfo(null);
       router.push(roleHomePath(admin.UserType));
@@ -69,6 +71,7 @@ export function AppShell({ user, tabs, children }: { user: SessionUser; tabs?: r
     }
   }
   const signOut = () => {
+    clearCaches(window.sessionStorage); // TKT-0479: nothing of this account stays on the device
     logout();
     router.push("/login");
   };

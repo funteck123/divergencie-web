@@ -20,8 +20,10 @@ JS = """() => {
     radii[r] = (radii[r] || 0) + 1;
   }
   const first = [...main.children].find((c) => c !== h1 && c.getBoundingClientRect().height > 0);
-  const next = h1 ? [...(h1.parentElement ? h1.parentElement.children : [])].find((c) => c !== h1 && c.compareDocumentPosition(h1) & Node.DOCUMENT_POSITION_PRECEDING && c.getBoundingClientRect().height > 0) : null;
-  const gap = h1 && next ? Math.round(next.getBoundingClientRect().top - h1.getBoundingClientRect().bottom) : null;
+  // a title with buttons beside it is one row: measure from the row to what follows it
+  const row = h1 && h1.parentElement && h1.parentElement.classList.contains('u2-toolbar') ? h1.parentElement : h1;
+  const next = row ? [...(row.parentElement ? row.parentElement.children : [])].find((c) => c !== row && c.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_PRECEDING && c.getBoundingClientRect().height > 0) : null;
+  const gap = row && next ? Math.round(next.getBoundingClientRect().top - row.getBoundingClientRect().bottom) : null;
   return {gap, h1: h1 ? left(h1) : null, first: first ? left(first) : null, radii, hscroll: document.documentElement.scrollWidth - document.documentElement.clientWidth};
 }"""
 

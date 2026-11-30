@@ -11,6 +11,7 @@ All notable changes to this project will be documented in this file. See [commit
 - Syllabus Viewer: Draw on this, on every syllabus picture, with pen, highlighter, box, arrow, undo and clear; the marks stay on this device (TKT-0464).
 
 ### Changed
+- A reload or revisit shows the last data at once and refreshes behind it (kept for that browser tab only, wiped on sign out); no loading screen after the first visit (TKT-0479, part 1).
 - Schedule page: agenda columns line up, the slot form is compact and its explanation moved to docs/admin-guide.md, the schedule panel is wider (TKT-0481).
 - Student page: Filter and Group by share the search line; plain links in My Info; short day names and teacher initials; Batch and Type beside the service (TKT-0472, TKT-0473). Pipeline: a pending request is one line (TKT-0476).
 - Syllabus Viewer shows a student only their enrolled subjects (TKT-0474). Make default sits beside the schedule view buttons (TKT-0471). Services tree names the unnamed group "Others" (TKT-0477).

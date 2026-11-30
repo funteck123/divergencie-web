@@ -30,7 +30,7 @@ def run(width, occurrences, label, out):
         cell.wait_for(timeout=60000)
         chips = s.page.locator(".u2-sessions__chip")
         out[f"{label}_chips"] = [t.strip().replace("\n", " ") for t in chips.all_inner_texts()]
-        out[f"{label}_teachers"] = [t.strip() for t in s.page.locator(".u2-sessions__who").all_inner_texts()]
+        out[f"{label}_teachers"] = [t.strip() for t in s.page.locator(".u2-sessions__who").evaluate_all("els => els.map(e => e.title)")]
         # nothing is cut off: every chip sits inside the card, and the page does not scroll sideways
         out[f"{label}_chip_inside"] = s.page.evaluate("""() => [...document.querySelectorAll('.u2-sessions__chip')].every(c => { const r = c.getBoundingClientRect(), w = c.closest('.u2-sessions').getBoundingClientRect(); return r.left >= w.left - 1 && r.right <= w.right + 1 && r.width > 0; })""")
         out[f"{label}_hscroll"] = s.hscroll()
@@ -45,9 +45,9 @@ def main():
     run(1280, TWO_SAME_TEACHER, "desk", out)
     run(390, THREE_TWO_TEACHERS, "phone", out)
     for k, v in out.items(): print(k, v)
-    assert out["desk_chips"] == ["Sunday 20:30 1h", "Saturday 20:30 1h"], out["desk_chips"]
+    assert out["desk_chips"] == ["Sun 20:30 1h", "Sat 20:30 1h"], out["desk_chips"]
     assert out["desk_teachers"] == [AKHTAR], "the teacher must appear once, not after each session"
-    assert out["phone_chips"] == ["Sunday 20:30 1h", "Saturday 20:30 1h", "Tuesday 17:30 2h"], out["phone_chips"]
+    assert out["phone_chips"] == ["Sun 20:30 1h", "Sat 20:30 1h", "Tue 17:30 2h"], out["phone_chips"]
     assert out["phone_teachers"] == [AKHTAR, "Dr Harem Mir"], out["phone_teachers"]
     for lab in ("desk", "phone"):
         assert out[f"{lab}_chip_inside"] is True and out[f"{lab}_hscroll"] == 0 and out[f"{lab}_errors"] == [], lab
