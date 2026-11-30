@@ -1247,7 +1247,14 @@ async function digitizeFromBase64(qpBase64, msBase64) {
   }
 }
 
+// TKT-0465: a corrected copy of a Drive file, kept on this machine, is served instead of the Drive one (a mark scheme that left out an answer).
+// The id comes from a request, so only a plain Drive id may name a file.
+const DRIVE_OVERRIDE_DIR = path.join(REPO_ROOT, "data", "mcq-digitizer", "drive-overrides");
 async function downloadDriveFile(fileId) {
+  if (/^[A-Za-z0-9_-]+$/.test(String(fileId))) {
+    const local = path.join(DRIVE_OVERRIDE_DIR, `${fileId}.pdf`);
+    if (fs.existsSync(local)) return fs.readFileSync(local);
+  }
   const res = await fetch(`https://drive.google.com/uc?export=download&id=${encodeURIComponent(fileId)}`, {
     headers: { "User-Agent": "Mozilla/5.0" },
     redirect: "follow",
