@@ -13,6 +13,7 @@ All notable changes to this project will be documented in this file. See [commit
 - Dashboard resource buttons all carry the DC name: DC Timesheet, DC Progress Tracker, DC Syllabus Viewer, DC Recording Library, DC Work Folder (TKT-0466).
 
 ### Fixed
+- DC Whiteboard: one mouse notch zooms 10% instead of 2.7 times; new Settings for zoom, scroll and pen; right-click shows only what applies (TKT-0469, part 1).
 - Question Solver: AS Computer Science Ch3 Hardware (P1) Worksheet 1 showed every answer one question early. The answers are in step again, question 1 has its official answer, and 12 and 13 say their answer is being checked. The service can serve a corrected local copy of a Drive mark scheme (TKT-0465).
 - Question Solver: notes, examiner reports, yearly papers and solved papers now follow enrolment, in the list and when opened by a direct link. Management sees everything (TKT-0463).
 - Notes: A Level Computer Science AS Theory and AS Practical were a one-page printout of a file preview with no notes; both now open the full documents, 17 and 8 pages (TKT-0463).
