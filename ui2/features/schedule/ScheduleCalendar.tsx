@@ -75,7 +75,7 @@ export function ScheduleCalendar({ scheduleItems, attendanceItems, onLogAttendan
     const tone = !att ? "info" : att.Status === "Present" ? "good" : att.Status === "Late" ? "late" : "bad";
     const clickable = renderExpanded ? true : !readOnly && !att;
     const groups = normalizeGroup(s.ServiceGroup) as string[];
-    const style = colorByGroup ? { background: groupGradient(groups) as string, color: readableText(groups.map((g) => (GROUP_COLORS as Record<string, string>)[g] ?? GROUP_FALLBACK_COLOR)) } : portalColor ? { background: portalColor, color: readableText([portalColor]) } : undefined;
+    const style = colorByGroup ? { background: groupGradient(groups) as string, color: readableText(groups.map((g) => (GROUP_COLORS as Record<string, string>)[g] ?? GROUP_FALLBACK_COLOR)) } : portalColor ? { background: `color-mix(in srgb, ${portalColor} 65%, var(--u2-color-text))`, color: "var(--u2-color-on-brand)" } : undefined; // TKT-0470: dark text on the bright colour was hard to read
     const tz = tzAbbrFor(s.Date, viewerTz || normalizeTimezone(s.Timezone));
     const parts = { time: s.Time, tz, name: s.ServiceName, occurrence: occ.get(s.ScheduleID), facilitator: s.Facilitator };
     const mark = attendanceMark(att?.Status);

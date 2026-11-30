@@ -10,6 +10,7 @@ import type { BillRecord, ServiceRecord } from "@/ui2/queries/types";
 import { InvoicePaid } from "./Controls";
 import { Card } from "./Cards";
 import { attendedHours, billPeriod, billServiceNames, stripeLink, visibleBills } from "./portalLogic";
+import { periodKeyLabel } from "@/ui2/features/billing/billingLogic";
 import "./portal.css";
 
 export interface BillsCardProps {
@@ -33,6 +34,7 @@ export interface BillsCardProps {
 export function BillsCard({ kind, title, bills, services, currency, email, compact, onMarkUnpaid, onConfirmPaid, onMarkReceived, onMarkNotReceived }: BillsCardProps) {
   const [q, setQ] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
+  const [toolsSlot, setToolsSlot] = useState<HTMLElement | null>(null);
   const gateway = process.env.NEXT_PUBLIC_STRIPE_GATEWAY;
   const all = useMemo(() => visibleBills(kind === "paycheck" ? bills : bills?.filter(() => true)), [bills, kind]);
   const shown = useMemo(() => (compact ? (bills ?? []) : all), [compact, bills, all]);
@@ -44,7 +46,7 @@ export function BillsCard({ kind, title, bills, services, currency, email, compa
   const flag = kind === "invoice" ? "StudentPaidFlag" : "StaffReceivedFlag";
 
   const cols: Column<BillRecord>[] = [
-    { id: "period", header: "Period", width: 110, sortValue: (b) => billPeriod(b), cell: (b) => <>{b.Month}/{b.Year}{b.SentAt && <span className="u2-sub">Sent {formatDate(b.SentAt) as string}</span>}</> },
+    { id: "period", header: "Period", width: 110, valueLabel: periodKeyLabel, sortValue: (b) => billPeriod(b), cell: (b) => <>{b.Month}/{b.Year}{b.SentAt && <span className="u2-sub">Sent {formatDate(b.SentAt) as string}</span>}</> },
     ...(compact ? [] : ([{ id: "service", header: "Service", tip: (b: BillRecord) => billServiceNames(b, services).join(", "), cell: (b: BillRecord) => billServiceNames(b, services).join(", ") }, { id: "hours", header: "Attended hrs", width: 90, numeric: true, sortValue: (b: BillRecord) => attendedHours(b), cell: (b: BillRecord) => attendedHours(b) }] satisfies Column<BillRecord>[])),
     { id: "amount", header: "Amount", width: 110, numeric: true, sortValue: (b) => Number(b.Amount), cell: (b) => `${b.Currency || "INR"} ${b.Amount}` },
     { id: "due", header: "Amount Due", width: 110, numeric: true, cell: (b) => `${b.Currency || "INR"} ${(amountDueInOwnCurrency(b) as number).toFixed(2)}` },
@@ -81,8 +83,12 @@ export function BillsCard({ kind, title, bills, services, currency, email, compa
   ];
   return (
     <Card title={title}>
-      <input type="search" className="u2-search" placeholder={compact ? "Search month or year…" : "Search service…"} aria-label={`Search ${title}`} value={q} onChange={(e) => setQ(e.target.value)} />
-      <DataTable caption={title} rows={rows} columns={cols} rowKey={idOf} initialSort={{ id: "period", dir: "desc" }} emptyText={shown.length === 0 ? `No ${kind}s yet.` : "No matches."} />
+      {/* TKT-0470: Filter and Group by on the left, a small search at the right of the same line. */}
+      <div className="u2-toolbar">
+        <div ref={setToolsSlot} />
+        <input type="search" className="u2-search u2-search--end" placeholder={compact ? "Search month or year…" : "Search service…"} aria-label={`Search ${title}`} value={q} onChange={(e) => setQ(e.target.value)} />
+      </div>
+      <DataTable toolsInto={toolsSlot} caption={title} rows={rows} columns={cols} rowKey={idOf} initialSort={{ id: "period", dir: "desc" }} emptyText={shown.length === 0 ? `No ${kind}s yet.` : "No matches."} />
     </Card>
   );
 }

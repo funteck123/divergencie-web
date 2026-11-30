@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file. See [commit
 ## [Unreleased]
 
 ### Changed
+- Student page (TKT-0470): Make default for the My Schedule view; calendar sessions in white on a darker colour, larger dates and day names; invoice search is a small box at the right of the Filter line; period groups read "2026 Nov"; Ctrl+Z undoes a mark when drawing on a ticket picture.
 - Student dashboard: the DC Classroom button sits in the title row beside How to use, at the same height (TKT-0468).
 - Dashboard resource buttons all carry the DC name: DC Timesheet, DC Progress Tracker, DC Syllabus Viewer, DC Recording Library, DC Work Folder (TKT-0466).
 

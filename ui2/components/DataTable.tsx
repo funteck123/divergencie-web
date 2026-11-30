@@ -26,6 +26,8 @@ export interface Column<T> {
   lines?: 2;
   /** What the Filter and Group tools use for this column. Defaults to sortValue. Set `filterable: false` to leave a column out. */
   filterValue?: (row: T) => string | number | null | undefined;
+  /** How a filter or group value reads on screen, when the value itself is only good for sorting (202611 reads "2026 Nov"). */
+  valueLabel?: (value: string) => string;
   filterable?: boolean;
 }
 
@@ -166,7 +168,7 @@ export function DataTable<T>({ rows, columns, rowKey, caption, initialSort, load
     }
     return g;
   }, [columns]);
-  const toolColumns = useMemo(() => columns.filter((c) => getters[c.id]).map((c) => ({ id: c.id, header: c.header, get: getters[c.id] as (r: T) => Cell })), [columns, getters]);
+  const toolColumns = useMemo(() => columns.filter((c) => getters[c.id]).map((c) => ({ id: c.id, header: c.header, get: getters[c.id] as (r: T) => Cell, show: c.valueLabel })), [columns, getters]);
   const filtered = useMemo(() => applyFilters(rows, getters, filters), [rows, getters, filters]);
 
   const sorted = useMemo(() => {
@@ -240,6 +242,8 @@ export function DataTable<T>({ rows, columns, rowKey, caption, initialSort, load
       </div>
     );
   }
+  const groupColumn = columns.find((c) => c.id === grouping);
+  const groupLabel = (key: string) => `${groupColumn?.header}: ${groupColumn?.valueLabel?.(key) ?? key}`;
   const tools = toolColumns.length > 0 && rows.length > 1 ? (
     <TableTools caption={caption} columns={toolColumns} rows={rows} filters={filters} onFilters={setFilters} group={grouping} onGroup={(id) => { setGroupChoice({ caption, id }); setFlipped(new Set()); }} shown={sorted.length}
       defaultGroup={defaultGroup} onMakeDefault={makeDefaultGroup ? () => { writeGroupDefault(window.localStorage, caption, grouping); setDefaultVersion((v) => v + 1); } : undefined} end={toolbarEnd} />
@@ -289,7 +293,7 @@ export function DataTable<T>({ rows, columns, rowKey, caption, initialSort, load
         {groups ? (
           groups.map((g) => (
             <section key={g.key} className="u2-group">
-              <GroupHeader label={`${columns.find((c) => c.id === grouping)?.header}: ${g.key}`} count={g.rows.length} open={groupOpen(g.key)} onToggle={() => flipGroup(g.key)} />
+              <GroupHeader label={groupLabel(g.key)} count={g.rows.length} open={groupOpen(g.key)} onToggle={() => flipGroup(g.key)} />
               {groupOpen(g.key) && <ul className="u2-cards" aria-label={`${caption}, ${g.key}`}>{cardItems(g.rows, g.key)}</ul>}
             </section>
           ))
@@ -385,7 +389,7 @@ export function DataTable<T>({ rows, columns, rowKey, caption, initialSort, load
         <tbody ref={bodyRef}>
           {groups ? (
             groups.map((g) => (
-              <GroupRows key={g.key} span={span} label={`${columns.find((c) => c.id === grouping)?.header}: ${g.key}`} count={g.rows.length} open={groupOpen(g.key)} onToggle={() => flipGroup(g.key)}>
+              <GroupRows key={g.key} span={span} label={groupLabel(g.key)} count={g.rows.length} open={groupOpen(g.key)} onToggle={() => flipGroup(g.key)}>
                 {groupOpen(g.key) ? renderList(g.rows, g.key) : null}
               </GroupRows>
             ))

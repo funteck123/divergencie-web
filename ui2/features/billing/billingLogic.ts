@@ -91,6 +91,8 @@ export function fxRateTitle(r: BillRecord): string | null {
 export const periodKey = (r: BillRecord) => r.Year * 100 + r.Month;
 export const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 export const periodLabel = (r: BillRecord) => `${MONTH_NAMES[r.Month - 1]} ${r.Year}`;
+/** A period key as people read it: "202611" is "2026 Nov" (TKT-0470). Anything else is left as it is. */
+export const periodKeyLabel = (key: string) => (/^\d{4}(0[1-9]|1[0-2])$/.test(key) ? `${key.slice(0, 4)} ${MONTH_NAMES[Number(key.slice(4)) - 1]}` : key);
 
 /** The invoice PDF calls the first day of the billing month its due date. */
 export const dueDateOf = (r: BillRecord) => new Date(r.Year, r.Month - 1, 1);

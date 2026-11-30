@@ -44,6 +44,18 @@ export function AnnotateImage({ src, onSave, onClose }: { src: string; onSave: (
 
   useEffect(() => { if (ready) paint(strokes); }, [ready, strokes, paint]);
 
+  // TKT-0470: Ctrl+Z (Cmd+Z on a Mac) takes away the last mark, like the Undo button.
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === "z") {
+        e.preventDefault();
+        setStrokes((s) => s.slice(0, -1));
+      }
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, []);
+
   const at = (e: PointerEvent<HTMLCanvasElement>) => toPicturePoint(e.clientX, e.clientY, e.currentTarget.getBoundingClientRect(), e.currentTarget.width, e.currentTarget.height);
 
   function down(e: PointerEvent<HTMLCanvasElement>) {

@@ -8,6 +8,7 @@ import { normalizeTimezone, tzAbbrFor } from "@/lib/timezones";
 import { Badge } from "@/ui2/components/Badge";
 import { Button } from "@/ui2/components/Button";
 import { Combobox } from "@/ui2/components/Combobox";
+import { DefaultViewButton, useDefaultView } from "@/ui2/lib/defaultView";
 import { DataTable, type Column } from "@/ui2/components/DataTable";
 import { CheckField } from "@/ui2/components/Field";
 import { Sheet } from "@/ui2/components/Sheet";
@@ -50,6 +51,7 @@ const VIEWS: { id: View; label: string }[] = [{ id: "weekly", label: "Weekly" },
 /** "My Schedule": weekly slots, month calendar, a list with attendance and reschedule, and the schedule image. */
 export function ScheduleCard({ user, services, scheduleItems, attendance, rescheduleRequests, subject, readOnly = false, rangeMode = "select", attendanceMode = "panel", showImage = true, showDay = false, ownTimezone = true, onChanged }: ScheduleCardProps) {
   const [view, setView] = useState<View>("calendar");
+  const defaultView = useDefaultView(`schedule-${user.UserType}`, view, "calendar", (v) => setView(v as View)); // TKT-0470
   const [range, setRange] = useState<Range>("upcoming");
   const [showPast, setShowPast] = useState(false);
   const [q, setQ] = useState("");
@@ -107,11 +109,14 @@ export function ScheduleCard({ user, services, scheduleItems, attendance, resche
     <Card
       title={subject ? `Schedule: ${subject.Name}` : "My Schedule"}
       actions={
-        <div className="u2-seg" role="group" aria-label="Schedule view">
-          {views.map((v) => (
-            <button key={v.id} type="button" className="u2-seg__btn" aria-pressed={view === v.id} data-on={view === v.id} onClick={() => setView(v.id)}>{v.label}</button>
-          ))}
-        </div>
+        <>
+          <DefaultViewButton state={defaultView} />
+          <div className="u2-seg" role="group" aria-label="Schedule view">
+            {views.map((v) => (
+              <button key={v.id} type="button" className="u2-seg__btn" aria-pressed={view === v.id} data-on={view === v.id} onClick={() => setView(v.id)}>{v.label}</button>
+            ))}
+          </div>
+        </>
       }
     >
       {view === "list" && (

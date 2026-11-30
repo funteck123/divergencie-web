@@ -5,7 +5,7 @@ import { useId, useMemo, useState, type ReactNode } from "react";
 import { Button } from "./Button";
 import { activeFilterCount, distinctValues, toggleFilter, type Cell, type Filters } from "./tableTools";
 
-export interface ToolColumn<T> { id: string; header: string; get: (r: T) => Cell }
+export interface ToolColumn<T> { id: string; header: string; get: (r: T) => Cell; show?: (value: string) => string }
 
 const MAX_SHOWN = 200;
 /** A column is good to group by when it has a handful of values, not one per row. */
@@ -69,7 +69,7 @@ export function TableTools<T>({ caption, columns, rows, filters, onFilters, grou
 
       {Object.entries(filters).filter(([, s]) => s.size > 0).map(([id, set]) => (
         <button key={id} type="button" className="u2-tt__chip" aria-label={`Remove filter ${label(id)}`} onClick={() => onFilters(Object.fromEntries(Object.entries(filters).filter(([k]) => k !== id)))}>
-          {label(id)}: {[...set].join(", ")} <span aria-hidden="true">✕</span>
+          {label(id)}: {[...set].map((v) => columns.find((c) => c.id === id)?.show?.(v) ?? v).join(", ")} <span aria-hidden="true">✕</span>
         </button>
       ))}
       {/* TKT-0429: the plain "N rows" repeated the count the page already shows, so it is spoken but not drawn; a filtered "5 of 26 rows" is shown. */}
@@ -92,7 +92,8 @@ function Section<T>({ column, rows, filters, onFilters }: { column: ToolColumn<T
   const [q, setQ] = useState("");
   const chosen = filters[column.id];
   const values = useMemo(() => (openSection ? distinctValues(rows, column.get) : []), [openSection, rows, column]);
-  const shown = values.filter((v) => v.value.toLowerCase().includes(q.trim().toLowerCase()));
+  const text = (v: string) => column.show?.(v) ?? v;
+  const shown = values.filter((v) => text(v.value).toLowerCase().includes(q.trim().toLowerCase()));
   return (
     <details onToggle={(e) => setOpenSection((e.target as HTMLDetailsElement).open)}>
       <summary>{column.header}{chosen?.size ? ` (${chosen.size} chosen)` : ""}</summary>
@@ -102,7 +103,7 @@ function Section<T>({ column, rows, filters, onFilters }: { column: ToolColumn<T
           {shown.slice(0, MAX_SHOWN).map((v) => (
             <label key={v.value} className="u2-tt__value">
               <input type="checkbox" checked={!!chosen?.has(v.value)} onChange={() => onFilters(toggleFilter(filters, column.id, v.value))} />
-              <span>{v.value}</span>
+              <span>{text(v.value)}</span>
               <span className="u2-muted">{v.count}</span>
             </label>
           ))}

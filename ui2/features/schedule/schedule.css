@@ -8,11 +8,11 @@
   .u2-cal__legend { display: flex; gap: var(--u2-space-3); flex-wrap: wrap; font-size: var(--u2-text-xs); color: var(--u2-color-text-muted); }
   .u2-cal__legend i { display: inline-block; width: 10px; height: 10px; border-radius: var(--u2-radius); }
   .u2-cal__grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
-  .u2-cal__dow { text-align: center; font-size: var(--u2-text-xs); color: var(--u2-color-text-muted); }
+  .u2-cal__dow { text-align: center; font-size: var(--u2-text-sm); font-weight: var(--u2-weight-semibold); color: var(--u2-color-text); }
   .u2-cal__cell { min-width: 0; grid-template-columns: minmax(0, 1fr); min-height: 92px; max-height: 150px; overflow: hidden; display: grid; align-content: start; gap: 3px; padding: 4px; background: var(--u2-color-surface); border: 1px solid var(--u2-color-border); border-radius: var(--u2-radius); cursor: default; }
   .u2-cal__cell--out { background: transparent; opacity: 0.4; }
   .u2-cal__cell--today { border-color: var(--u2-color-brand); box-shadow: inset 0 0 0 1px var(--u2-color-brand); }
-  .u2-cal__day { font-size: var(--u2-text-xs); color: var(--u2-color-text-muted); }
+  .u2-cal__day { font-size: var(--u2-text-lg); font-weight: var(--u2-weight-semibold); color: var(--u2-color-text); }
   .u2-cal__cell--today .u2-cal__day { color: var(--u2-color-brand); font-weight: var(--u2-weight-bold); }
   .u2-chip { display: block; width: 100%; text-align: left; border: 0; border-radius: var(--u2-radius); padding: 2px 6px; font-size: var(--u2-text-xs); font-weight: var(--u2-weight-semibold); cursor: pointer; line-height: 1.35; }
   .u2-chip:disabled { cursor: default; }

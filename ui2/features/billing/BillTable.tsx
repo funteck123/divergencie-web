@@ -23,8 +23,7 @@ import { BillSheet } from "./BillSheet";
 import { copyItems } from "./billActions";
 import {
   KINDS, LANES, MODE_LABEL, NO_BATCH, STATUS_FILTER_LABEL, activeFilterCount, applyFilters, duplicateMonths, emptyFilters, fxRateTitle, groupBills, isSettled, laneOf, needsApproval, periodKey, personSummary, unsendWarning,
-  type BillFilters, type BillKind, type Mode, type StatusFilter,
-} from "./billingLogic";
+  type BillFilters, type BillKind, type Mode, type StatusFilter, periodKeyLabel } from "./billingLogic";
 import "./billing.css";
 import "@/ui2/features/accounts/accounts.css";
 
@@ -176,7 +175,7 @@ export function BillTable({ kind, users, services, viewsInto }: { kind: BillKind
         </Button>
       ) : nameOfService(String(r.ServiceID), r.BatchID)),
     },
-    { id: "period", header: "Period", width: 76, sortValue: (r) => periodKey(r), cell: (r) => `${r.Month}/${r.Year}` },
+    { id: "period", header: "Period", width: 76, valueLabel: periodKeyLabel, sortValue: (r) => periodKey(r), cell: (r) => `${r.Month}/${r.Year}` },
     {
       id: "amount", header: "Amount", width: 124, numeric: true, sortValue: (r) => Number(r.Amount),
       cell: (r) => {

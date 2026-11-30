@@ -30,6 +30,8 @@
   @media (max-width: 639px) { .u2-classroom { justify-self: stretch; align-self: stretch; } }
   .u2-titlebar-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--u2-space-2); }
   .u2-titlebar-actions { align-items: stretch; }
+  .u2-search.u2-search--end { margin-left: auto; min-width: 0; flex: 0 1 260px; }
+  @media (max-width: 639px) { .u2-search.u2-search--end { flex: 1 1 100%; } }
   .u2-classroom.u2-classroom--bar { align-self: stretch; justify-self: auto; min-height: 0; gap: var(--u2-space-2); padding: 0 var(--u2-space-3); font-size: var(--u2-text-sm); }
   .u2-classroom--bar svg { width: 14px; height: 14px; }
 }
