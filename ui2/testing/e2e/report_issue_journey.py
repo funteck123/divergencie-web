@@ -16,6 +16,7 @@ def report(width, touch):
         s.goto("/v2/management/enrollments")
         pg = s.page
         pg.get_by_role("button", name=re.compile("^Enroll a Student")).wait_for(timeout=60000)
+        pg.add_style_tag(content="nextjs-portal { display: none !important; }")  # the dev server's own overlay, not part of the app
         pg.get_by_role("button", name="Take a screenshot and report an issue").click()
         d = pg.get_by_role("dialog", name="Report an Issue")
         d.wait_for(timeout=90000)
@@ -23,8 +24,18 @@ def report(width, touch):
         preview.wait_for(timeout=20000)
         before = preview.get_attribute("src")
         out["categories"] = d.get_by_label("Category").locator("option").all_inner_texts()
-        out["title_above_message"] = d.get_by_label("Title (optional)").bounding_box()["y"] < d.get_by_label("What went wrong?").bounding_box()["y"]
-        d.get_by_label("Title (optional)").fill("Fees look wrong")
+        out["title_above_message"] = d.get_by_label("Title", exact=True).bounding_box()["y"] < d.get_by_label("What went wrong?").bounding_box()["y"]
+        send = d.get_by_role("button", name="Send")
+        out["send_off_when_empty"] = not send.is_enabled()
+        d.get_by_label("Title", exact=True).fill("Fees look wrong")
+        out["send_on_with_title_only"] = send.is_enabled()
+        d.get_by_label("Title", exact=True).fill("")
+        d.get_by_label("What went wrong?").fill("only the description")
+        out["send_on_with_message_only"] = send.is_enabled()
+        d.get_by_label("What went wrong?").fill("")
+        out["word_optional"] = "optional" in d.inner_text().lower()
+        out["link_hint"] = d.get_by_text("A document link").count()
+        d.get_by_label("Title", exact=True).fill("Fees look wrong")
         d.get_by_label("Category").select_option("Finance")
         d.get_by_label("What went wrong?").fill("See the circled part")
         if SHOTS: pg.screenshot(path=f"{SHOTS}/report_{width}.png")
@@ -82,7 +93,7 @@ if __name__ == "__main__":
         o = report(width, touch)
         print(width, o)
         if not (o["categories"] == ["General", "Finance", "IT", "Operations", "HR", "Marketing"] and o["title_above_message"] and o["strokes"] == "3" and o["strokes_after_undo"] == "2"
-                and o["draw_view_fits"] and o["report_still_open"] and o["picture_changed"] and o["sent"] == ("Fees look wrong", "Finance", True) and not o["errors"]): bad.append(width)
+                and o["draw_view_fits"] and o["report_still_open"] and o["picture_changed"] and o["send_off_when_empty"] and o["send_on_with_title_only"] and o["send_on_with_message_only"] and not o["word_optional"] and o["link_hint"] == 0 and o["sent"] == ("Fees look wrong", "Finance", True) and not o["errors"]): bad.append(width)
     for group in (False, True):
         o = align(group)
         print("align", "batch" if group else "none", o)

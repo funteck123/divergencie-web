@@ -44,7 +44,7 @@ export function TableTools<T>({ caption, columns, rows, filters, onFilters, grou
           <Button size="sm" variant="ghost" aria-haspopup="dialog">{n ? `Filter (${n})` : "Filter"}</Button>
         </Popover.Trigger>
         <Popover.Portal>
-          <Popover.Content className="u2-portal u2-tt__panel" align="start" sideOffset={4} aria-label={`Filter ${caption}`}>
+          <Popover.Content className="u2-portal u2-tt__panel" align="start" sideOffset={4} collisionPadding={8} aria-label={`Filter ${caption}`}>
             {open && <FilterSections columns={columns} rows={rows} filters={filters} onFilters={onFilters} />}
             <div className="u2-tt__foot">
               <Button size="sm" variant="ghost" disabled={n === 0} disabledReason="Nothing is filtered." onClick={() => onFilters({})}>Clear filters</Button>

@@ -16,7 +16,7 @@ import { useUsers } from "@/ui2/queries/users";
 import "@/ui2/features/accounts/accounts.css";
 import "@/ui2/features/billing/billing.css";
 import "@/ui2/features/services/services.css";
-import { ageLabel, headline, onHoldCount, openCount, senderLabel, ticketAgeDays, visibleTickets } from "./ticketLogic";
+import { ageLabel, headline, raisedBy, onHoldCount, openCount, senderLabel, ticketAgeDays, visibleTickets } from "./ticketLogic";
 
 export function TicketsView() {
   const tickets = useTickets();
@@ -56,7 +56,7 @@ export function TicketsView() {
       <button type="button" className="u2-namebtn" title="Open this ticket" onClick={() => setOpenId(t.TicketID)}>
         {headline(t)}
       </button>
-      <span className="u2-muted">{label(t.SenderUserID)}{t.Category ? ` · ${t.Category}` : ""}</span>
+      <span className="u2-muted">{raisedBy(t, label)}{t.Category ? ` · ${t.Category}` : ""}</span>
       <div className="u2-card__actions">{actions(t)}</div>
     </div>
   );
@@ -71,7 +71,7 @@ export function TicketsView() {
         </>
       ),
     },
-    { id: "sender", header: "Sender", width: 190, sortValue: (t) => label(t.SenderUserID), tip: (t) => label(t.SenderUserID), cell: (t) => label(t.SenderUserID) },
+    { id: "sender", header: "Sender", width: 190, lines: 2, sortValue: (t) => raisedBy(t, label), tip: (t) => raisedBy(t, label), cell: (t) => raisedBy(t, label) },
     { id: "category", header: "Category", width: 100, sortValue: (t) => t.Category ?? "", cell: (t) => t.Category || "—" },
     { id: "message", header: "Message", tip: (t) => (t.Title ? `${t.Title}\n${t.Message}` : t.Message), cell: (t) => (
       <button type="button" className="u2-namebtn" title="Open this ticket" onClick={() => setOpenId(t.TicketID)}>
@@ -145,7 +145,7 @@ function ThreadSheet({ ticketId, label, onClose }: { ticketId: string | null; la
   const { data } = useTickets();
   const t = ticketId ? data?.find((x) => x.TicketID === ticketId) ?? null : null;
   return (
-    <Sheet open={!!ticketId} onOpenChange={(o) => !o && onClose()} title={t ? `Ticket ${t.TicketID}` : "Ticket"} subtitle={t ? label(t.SenderUserID) : undefined} wide>
+    <Sheet open={!!ticketId} onOpenChange={(o) => !o && onClose()} title={t ? `Ticket ${t.TicketID}` : "Ticket"} subtitle={t ? raisedBy(t, label) : undefined} wide>
       {t && <Thread key={t.TicketID} t={t} label={label} />}
     </Sheet>
   );

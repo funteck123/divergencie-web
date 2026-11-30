@@ -100,7 +100,7 @@ def shell(s):
     o = {}
     # one tap on every width (TKT-0329): on a phone the button is called "Report issue" and sits beside Menu
     s.page.get_by_role("button", name=re.compile("^Report (an )?[Ii]ssue$")).click()
-    s.page.get_by_label("What went wrong?").fill("Page is slow"); s.page.get_by_label("Attachment URL (optional)").fill("https://shot")
+    s.page.get_by_label("What went wrong?").fill("Page is slow"); s.page.get_by_label("Attachment URL").fill("https://shot")
     s.page.get_by_role("button", name="Send", exact=True).click(); s.page.get_by_text("Sent. Thanks, we'll take a look.").wait_for()
     s.page.get_by_role("button", name="Close").first.click()
     # TKT-0360: while impersonating, the skip link would cover the amber banner when focused, so it is not shown at all

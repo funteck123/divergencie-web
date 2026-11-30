@@ -66,6 +66,13 @@
   .u2-facts > div { display: grid; grid-template-columns: minmax(96px, 150px) minmax(0, 1fr); gap: var(--u2-space-2); align-content: start; }
   .u2-facts dt { color: var(--u2-color-text-muted); }
   .u2-facts dd { margin: 0; overflow-wrap: anywhere; }
+  /* TKT-0461: My Info in named blocks, each label above its value, so a long email wraps inside its own block and never runs into the next one. */
+  .u2-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: var(--u2-space-5) var(--u2-space-6); }
+  .u2-info__group { min-width: 0; display: grid; align-content: start; gap: var(--u2-space-2); }
+  .u2-info__name { margin: 0; padding-bottom: var(--u2-space-1); border-bottom: 1px solid var(--u2-color-border); font-size: var(--u2-text-sm); font-weight: var(--u2-weight-semibold); }
+  .u2-info__list { margin: 0; display: grid; gap: var(--u2-space-3); }
+  .u2-info__list dt { color: var(--u2-color-text-muted); font-size: var(--u2-text-xs); }
+  .u2-info__list dd { margin: 0; overflow-wrap: anywhere; }
   /* A table cell that opens a record (an account name, a ticket message): plain text, no box, so a row is not full of buttons. */
   .u2-namebtn { padding: 0; border: 0; background: none; font: inherit; font-weight: var(--u2-weight-semibold); color: var(--u2-color-text); cursor: pointer; text-align: left; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
   .u2-namebtn:hover { color: var(--u2-color-brand); }

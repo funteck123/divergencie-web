@@ -188,6 +188,8 @@ export interface MyTicket {
 export interface TicketRecord {
   TicketID: string;
   SenderUserID: string;
+  /** Set when Management raised the ticket while viewing this account. */
+  ImpersonatedUserID?: string;
   Title?: string;
   Category?: string;
   Message: string;

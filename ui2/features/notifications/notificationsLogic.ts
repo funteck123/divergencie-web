@@ -59,7 +59,7 @@ export function buildNotifications(i: NotificationInput): NotificationItem[] {
       id: `resched:${r.RescheduleRequestID}`, kind: "reschedule", title: r.RequesterName, detail: `Wants ${r.RequestedDate} at ${r.RequestedTime}`, at: "", href: "/v2/management/schedule",
     })),
     ...i.tickets.filter(ticketNeedsReply).map((t): NotificationItem => ({
-      id: `ticket:${t.TicketID}`, kind: "ticket", title: t.TicketID, detail: clip(t.Message.replace(/\s+/g, " ")), at: t.CreatedAt, href: "/v2/management/tickets",
+      id: `ticket:${t.TicketID}`, kind: "ticket", title: t.TicketID, detail: clip((t.Title || t.Message).replace(/\s+/g, " ")), at: t.CreatedAt, href: "/v2/management/tickets",
     })),
   ];
   return items.sort((a, b) => time(b.at) - time(a.at) || a.id.localeCompare(b.id));

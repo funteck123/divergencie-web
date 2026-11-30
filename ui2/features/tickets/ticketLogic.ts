@@ -14,13 +14,17 @@ export const senderLabel = (users: readonly UserRecord[], id: string) => {
 /** The line that names a ticket in a list: its title, or else the first line of the message. */
 export const headline = (t: Pick<TicketRecord, "Title" | "Message">) => t.Title || t.Message.split("\n")[0] || "";
 
+/** Who raised it. A ticket raised while impersonating says so, with the account that was being viewed. */
+export const raisedBy = (t: Pick<TicketRecord, "SenderUserID" | "ImpersonatedUserID">, label: (id: string) => string) =>
+  t.ImpersonatedUserID ? `${label(t.SenderUserID)} impersonating ${label(t.ImpersonatedUserID)}` : label(t.SenderUserID);
+
 /** Same rules as the classic list: closed hidden unless asked, on hold hidden unless asked, newest first. */
 export function visibleTickets(tickets: readonly TicketRecord[], f: TicketFilters, label: (id: string) => string): TicketRecord[] {
   const needle = f.search.trim().toLowerCase();
   return tickets
     .filter((t) => f.showClosed || !t.ClosedAt)
     .filter((t) => f.showOnHold || t.ClosedAt || !t.OnHold)
-    .filter((t) => !needle || label(t.SenderUserID).toLowerCase().includes(needle) || t.Message.toLowerCase().includes(needle) || (t.Title ?? "").toLowerCase().includes(needle) || (t.Category ?? "").toLowerCase() === needle)
+    .filter((t) => !needle || raisedBy(t, label).toLowerCase().includes(needle) || t.Message.toLowerCase().includes(needle) || (t.Title ?? "").toLowerCase().includes(needle) || (t.Category ?? "").toLowerCase() === needle)
     .sort((a, b) => new Date(b.CreatedAt).getTime() - new Date(a.CreatedAt).getTime());
 }
 

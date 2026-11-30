@@ -33,7 +33,7 @@
     .u2-minitracker h2 { margin: 0; font-size: var(--u2-text-md, 1rem); }
     .u2-minitracker__big { margin: 0; font-size: var(--u2-text-lg, 1.125rem); }
     .u2-minitracker__bars { display: flex; align-items: flex-end; gap: var(--u2-space-1); height: 56px; border-bottom: 1px solid var(--u2-color-border); }
-    .u2-minitracker__bars > span { flex: 1 1 0; background: var(--u2-color-brand); border-radius: 2px 2px 0 0; }
+    .u2-minitracker__bars > span { flex: 1 1 0; background: var(--u2-color-brand); border-radius: var(--u2-radius) var(--u2-radius) 0 0; }
   }
   .u2-solver-picker { max-width: var(--u2-solver-width, 960px); display: grid; gap: var(--u2-space-3); padding: var(--u2-space-4); background: var(--u2-color-surface); border: 1px solid var(--u2-color-border); border-radius: var(--u2-radius); }
   .u2-solver-picker__go { position: sticky; bottom: 0; display: flex; gap: var(--u2-space-2); align-items: stretch; padding: var(--u2-space-2) 0; background: var(--u2-color-surface); }

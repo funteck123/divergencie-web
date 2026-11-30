@@ -92,7 +92,8 @@ function TicketThread({ ticket: t, onBack }: { ticket: MyTicket; onBack: () => v
       </div>
       <div className="u2-mytickets__msg u2-mytickets__msg--you">
         <span className="u2-muted">You</span>
-        <p className="u2-prewrap">{t.Message}</p>
+        {t.Title && <strong className="u2-strong">{t.Title}</strong>}
+        {t.Message && <p className="u2-prewrap">{t.Message}</p>}
         {t.AttachmentURL && <LinkButton href={t.AttachmentURL} target="_blank">Attachment</LinkButton>}
         {t.HasImage && <TicketPicture ticketId={t.TicketID} label="Show my picture" />}
       </div>

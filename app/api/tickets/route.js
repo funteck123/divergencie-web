@@ -5,7 +5,7 @@ import { logAudit } from "@/lib/logging";
 import { parseImage, compressImage, saveTicketImage, ticketImageUrl } from "@/lib/ticketImage";
 import { sanitizeMeta, serverMeta } from "@/lib/ticketMeta";
 import { cleanCategory, cleanTitle } from "@/lib/ticketFields";
-import { canOpen, senderView, ticketsFor, MAX_REPLY, MAX_REPLIES } from "@/lib/ticketView";
+import { ticketOwner, canOpen, senderView, ticketsFor, MAX_REPLY, MAX_REPLIES } from "@/lib/ticketView";
 
 // Generic issue-reporting ticket — any authenticated account (any UserType,
 // including Trial/Interview) can raise one; only Management can close it.
@@ -72,8 +72,10 @@ export async function POST(req) {
   }
 
   const { message, attachmentUrl, image, meta, title, category } = body;
-  if (!message || !message.trim()) {
-    return NextResponse.json({ error: "message is required." }, { status: 400 });
+  // TKT-0461: a title or a description is enough; one of the two must be there.
+  const text = typeof message === "string" ? message.trim() : "";
+  if (!text && !cleanTitle(title)) {
+    return NextResponse.json({ error: "Add a title or say what went wrong." }, { status: 400 });
   }
 
   let jpeg = null;
@@ -90,11 +92,10 @@ export async function POST(req) {
   const db = await readDB();
   const ticket = {
     TicketID: await nextId(db, "TKT"),
-    SenderUserID: session.userId,
-    SenderUserType: session.userType,
+    ...ticketOwner(session),
     Title: cleanTitle(title),
     Category: cleanCategory(category),
-    Message: message.trim(),
+    Message: text,
     AttachmentURL: (attachmentUrl || "").trim(),
     HasImage: false,
     Meta: { client: sanitizeMeta(meta), server: serverMeta(req) },
@@ -117,7 +118,7 @@ export async function POST(req) {
   db.tickets.push(ticket);
   await writeDB(db, ["tickets"]);
 
-  return NextResponse.json({ ticket: session.userType === "Management" ? ticket : senderView(ticket), ...(jpeg ? { imageSaved } : {}) });
+  return NextResponse.json({ ticket: session.userType === "Management" ? ticket : senderView(ticket), ...(session.impersonatorUserId ? { asAdmin: true } : {}), ...(jpeg ? { imageSaved } : {}) });
 }
 
 // body: { ticketId, action?: "close" | "reopen" | "edit" | "hold" | "unhold", message?, attachmentUrl?, closeMessage?, holdReason? }
@@ -141,15 +142,24 @@ export async function PATCH(req) {
 
   const { ticketId, action, message, attachmentUrl, closeMessage, holdReason, noteText } = await req.json();
   if (!ticketId) return NextResponse.json({ error: "ticketId is required." }, { status: 400 });
-  if (action !== undefined && !["close", "reopen", "edit", "hold", "unhold", "note"].includes(action)) {
-    return NextResponse.json({ error: "action must be close, reopen, edit, hold, unhold, or note." }, { status: 400 });
+  if (action !== undefined && !["close", "reopen", "edit", "hold", "unhold", "note", "impersonated"].includes(action)) {
+    return NextResponse.json({ error: "action must be close, reopen, edit, hold, unhold, note, or impersonated." }, { status: 400 });
   }
 
   const db = await readDB();
   const ticket = (db.tickets || []).find((t) => t.TicketID === ticketId);
   if (!ticket) return NextResponse.json({ error: "Ticket not found." }, { status: 404 });
 
-  if (action === "edit") {
+  // For a ticket raised while impersonating before that was recorded: it moves to the Management user who does this, marked with the account it was raised from.
+  if (action === "impersonated") {
+    if (ticket.ImpersonatedUserID || ticket.SenderUserType === "Management") {
+      return NextResponse.json({ error: "That ticket was not raised from another account." }, { status: 409 });
+    }
+    const before = { SenderUserID: ticket.SenderUserID, SenderUserType: ticket.SenderUserType };
+    Object.assign(ticket, ticketOwner({ userId: ticket.SenderUserID, userType: ticket.SenderUserType, impersonatorUserId: session.userId }));
+    await writeDB(db, ["tickets"]);
+    await logAudit({ actorUserId: session.userId, action: "edit", entityType: "Ticket", entityId: ticket.TicketID, summary: `Marked ticket ${ticket.TicketID} as raised while impersonating ${before.SenderUserID}`, snapshot: { before } });
+  } else if (action === "edit") {
     if (!message || !message.trim()) {
       return NextResponse.json({ error: "message is required to edit a ticket." }, { status: 400 });
     }

@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file. See [commit
 
 ## [Unreleased]
 
+### Report an issue and My Info; tickets raised while impersonating (TKT-0461, 30 Nov 2026)
+- A title or a description is enough to send a report (not both). The word "optional" and the link hint are gone.
+- My Info is laid out in named blocks (Account, Study, Work, Contact, Region, Links), each label above its value, so a long email wraps inside its own block.
+- A ticket raised while Management is impersonating an account now belongs to the Management user and is marked "impersonating <account>". That account cannot see it, its picture or its replies. `PATCH {action: "impersonated"}` marks an older ticket the same way, with an audit entry.
+
+### Fixes: two older failures (30 Nov 2026)
+- The table Filter panel stays inside the window, so its Done button can be reached on a short screen.
+- The solver's small progress bars use the corner token instead of a raw 2 px radius.
+
 ### Report an issue: title, category and drawing on the picture; names lined up on Enrollments (TKT-0459, 30 Nov 2026)
 - The report box has an optional Title above "What went wrong?" and a Category (General, Finance, IT, Operations, HR, Marketing). Both are stored on the ticket, shown on the Tickets screen and My tickets, and found by search. A ticket sent without them is General with no title.
 - Clicking the picture (or "Draw on it") opens a drawing view: pen, box and arrow in three colours, with undo and clear. Save puts the drawing on the picture; the ticket is then sent as before.

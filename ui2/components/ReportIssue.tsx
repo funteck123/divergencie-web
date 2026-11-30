@@ -30,6 +30,7 @@ export function ReportIssueDialog({ open, onOpenChange, shot = null, meta }: { o
   const [image, setImage] = useState<string | null>(shot);
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
   const [pictureLost, setPictureLost] = useState(false);
+  const [asAdmin, setAsAdmin] = useState(false);
   const [error, setError] = useState("");
   const fileInput = useRef<HTMLInputElement>(null);
 
@@ -55,12 +56,13 @@ export function ReportIssueDialog({ open, onOpenChange, shot = null, meta }: { o
   }
 
   async function submit() {
-    if (!message.trim()) return;
+    if (!message.trim() && !title.trim()) return;
     setState("sending");
     setError("");
     try {
-      const res = await apiFetch<{ imageSaved?: boolean }>("/api/tickets", { method: "POST", body: { title, category, message, attachmentUrl, image: image ?? undefined, meta: meta ?? collectTicketMeta() } });
+      const res = await apiFetch<{ imageSaved?: boolean; asAdmin?: boolean }>("/api/tickets", { method: "POST", body: { title, category, message, attachmentUrl, image: image ?? undefined, meta: meta ?? collectTicketMeta() } });
       setPictureLost(res.imageSaved === false);
+      setAsAdmin(res.asAdmin === true);
       setState("sent");
       void qc.invalidateQueries({ queryKey: keys.myTickets });
     } catch (e) {
@@ -78,7 +80,7 @@ export function ReportIssueDialog({ open, onOpenChange, shot = null, meta }: { o
           {state === "sent" ? (
             <>
               <p className="u2-dialog__body" role="status">
-                {pictureLost ? "Sent, but the picture could not be saved. Please say so in a reply." : "Sent. Thanks, we'll take a look."} You can follow the answer under My tickets.
+                {pictureLost ? "Sent, but the picture could not be saved. Please say so in a reply." : "Sent. Thanks, we'll take a look."} {asAdmin ? "It was raised under your admin account, so this account cannot see it." : "You can follow the answer under My tickets."}
               </p>
               <div className="u2-dialog__actions">
                 <Dialog.Close asChild>
@@ -88,7 +90,7 @@ export function ReportIssueDialog({ open, onOpenChange, shot = null, meta }: { o
             </>
           ) : (
             <>
-              <Field label="Title (optional)">
+              <Field label="Title">
                 <TextInput value={title} maxLength={MAX_TITLE} onChange={(e) => setTitle(e.target.value)} />
               </Field>
               <Field label="Category">
@@ -127,7 +129,7 @@ export function ReportIssueDialog({ open, onOpenChange, shot = null, meta }: { o
                   }}
                 />
               </div>
-              <Field label="Attachment URL (optional)" hint="A document link, if a picture is not enough.">
+              <Field label="Attachment URL">
                 <TextInput value={attachmentUrl} onChange={(e) => setAttachmentUrl(e.target.value)} />
               </Field>
               {error && <p role="alert" className="u2-dialog__error">{error}</p>}
@@ -135,7 +137,7 @@ export function ReportIssueDialog({ open, onOpenChange, shot = null, meta }: { o
                 <Dialog.Close asChild>
                   <Button variant="ghost">Cancel</Button>
                 </Dialog.Close>
-                <Button variant="primary" loading={state === "sending"} disabled={!message.trim()} disabledReason="Describe the problem first." onClick={() => void submit()}>
+                <Button variant="primary" loading={state === "sending"} disabled={!message.trim() && !title.trim()} disabledReason="Add a title or say what went wrong." onClick={() => void submit()}>
                   Send
                 </Button>
               </div>

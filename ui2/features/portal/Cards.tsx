@@ -34,6 +34,24 @@ export function Card({ title, children, actions }: { title: string; children: Re
 
 const link = (url?: string) => (url ? <LinkButton href={url} target="_blank" title={url}>Open ↗</LinkButton> : "—");
 
+/** TKT-0461: which block of the My Info panel each detail belongs to. A detail with no entry here is shown under Account, so none can go missing. */
+const INFO_GROUPS: [string, string[]][] = [
+  ["Account", ["Account ID", "Name", "Type", "Status"]],
+  ["Study", ["Course", "Batch", "School", "Linked children"]],
+  ["Work", ["Role", "Department", "Passport / IC Number"]],
+  ["Contact", ["Email", "WhatsApp Number", "Parent WhatsApp Number"]],
+  ["Region", ["Location", "Timezone", "Currency"]],
+  ["Links", ["Timesheet", "Progress Tracker", "Work Folder"]],
+];
+
+export function infoGroups<V>(rows: readonly [string, V][]): { name: string; rows: [string, V][] }[] {
+  const known = new Set(INFO_GROUPS.flatMap(([, keys]) => keys));
+  return INFO_GROUPS.map(([name, keys]) => ({
+    name,
+    rows: [...keys.flatMap((key) => rows.filter(([k]) => k === key)), ...(name === "Account" ? rows.filter(([k]) => !known.has(k)) : [])],
+  })).filter((g) => g.rows.length > 0);
+}
+
 /** The person's own details. Which rows show depends on the account type, as in classic. */
 export function MyInfoCard({ user, linkedChildren }: { user: UserRecord; linkedChildren?: readonly UserRecord[] }) {
   const t = user.UserType;
@@ -49,16 +67,24 @@ export function MyInfoCard({ user, linkedChildren }: { user: UserRecord; linkedC
     rows.push(["WhatsApp Number", formatInternationalNumber(user.WhatsAppNumber) || "—"], ["Parent WhatsApp Number", formatInternationalNumber(user.ParentWhatsAppNumber) || "—"], ["Email", user.Email || "—"], ["School", user.School || "—"], ["Location", user.Location || "—"], ["Timesheet", link(user.TimesheetURL)], ["Progress Tracker", link(user.ProgressTrackerURL)]);
   if (t === "Staff") rows.push(["Work Folder", link(user.WorkFolderURL)], ["Timesheet", link(user.TimesheetURL)]);
   if (linkedChildren) rows.push(["Linked children", linkedChildren.length ? linkedChildren.map((c) => `${c.Name} (${c.UserID})`).join(", ") : "—"]);
+  const groups = infoGroups(rows);
   return (
     <Card title="My Info">
-      <dl className="u2-facts">
-        {rows.map(([k, v], i) => (
-          <div key={`${k}${i}`}>
-            <dt>{k}</dt>
-            <dd>{v ?? "—"}</dd>
-          </div>
+      <div className="u2-info">
+        {groups.map((g) => (
+          <section key={g.name} className="u2-info__group" aria-label={g.name}>
+            <h3 className="u2-info__name">{g.name}</h3>
+            <dl className="u2-info__list">
+              {g.rows.map(([k, v], i) => (
+                <div key={`${k}${i}`}>
+                  <dt>{k}</dt>
+                  <dd>{v ?? "—"}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
         ))}
-      </dl>
+      </div>
     </Card>
   );
 }
