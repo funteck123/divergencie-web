@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file. See [commit
 
 ## [Unreleased]
 
+### Students: a short guide to their page (30 Nov 2026)
+- A "How to use" button on the student dashboard opens a tour that rings each part and explains it in a line or two: My Info, Enrollments, Resources, Guides, Schedule, Invoices and Report an Issue. Back, Next, Close, arrow keys and Escape.
+- A student who has not seen it on that device gets a one-time "New here?" invitation. The tour never starts by itself.
+- Checks: `ui2/testing/e2e/student_guide_journey.py`, `ui2/lib/tourLayout.test.ts`.
+
 ### Welcome message: DC Portal, and a line for teachers (30 Nov 2026)
 - "Study Portal" is now "DC Portal". Students read "Let us help you achieve your A*!"; teachers, staff and parents read "Let us help students achieve A*!".
 

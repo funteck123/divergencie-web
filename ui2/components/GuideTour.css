@@ -1,0 +1,14 @@
+/* Specificity lift: see DESIGN_RULES.md ("CSS specificity lift"). */
+:not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#) {
+  .u2-tour__catch { position: fixed; inset: 0; z-index: var(--u2-z-sheet); }
+  .u2-tour__catch--dim { background: var(--u2-color-scrim); }
+  /* The ring dims everything outside itself, so the part being explained stays at full brightness. */
+  .u2-tour__ring { position: fixed; z-index: var(--u2-z-sheet); pointer-events: none; border: 2px solid var(--u2-color-accent); border-radius: var(--u2-radius); box-shadow: 0 0 0 9999px var(--u2-color-scrim); }
+  .u2-tour__card { position: fixed; z-index: calc(var(--u2-z-sheet) + 1); width: min(360px, calc(100vw - 24px)); display: grid; gap: var(--u2-space-2); padding: var(--u2-space-4); background: var(--u2-color-surface); color: var(--u2-color-text); border-radius: var(--u2-radius); box-shadow: var(--u2-shadow-lg); }
+  .u2-tour__title { margin: 0; font-size: var(--u2-text-md); font-weight: var(--u2-weight-semibold); }
+  .u2-tour__text { margin: 0; font-size: var(--u2-text-sm); line-height: 1.5; }
+  .u2-tour__actions { display: flex; align-items: center; gap: var(--u2-space-2); }
+  .u2-tour__spacer { flex: 1; }
+  .u2-tour__invite { display: flex; flex-wrap: wrap; align-items: center; gap: var(--u2-space-2) var(--u2-space-3); }
+  .u2-tour__invite p { margin: 0; flex: 1 1 240px; }
+}

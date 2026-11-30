@@ -126,14 +126,14 @@ export function AppShell({ user, tabs, children }: { user: SessionUser; tabs?: r
           ) : phone ? (
             <>
               {/* One tap, not two (TKT-0329): reporting a problem must not hide inside the menu. */}
-              <Button variant="ghost" size="sm" onClick={() => openReport()}>
+              <Button variant="ghost" size="sm" data-tour="report" onClick={() => openReport()}>
                 Report issue
               </Button>
               <RowMenu label="Menu" trigger="Menu ▾" items={menu.filter((i) => i.label !== "Report an Issue")} />
             </>
           ) : (
             <>
-              <Button variant="ghost" size="sm" onClick={() => openReport()}>
+              <Button variant="ghost" size="sm" data-tour="report" onClick={() => openReport()}>
                 Report an Issue
               </Button>
               {!admin && (
