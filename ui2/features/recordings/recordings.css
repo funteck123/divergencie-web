@@ -1,39 +1,69 @@
-/* Recording Library (TKT-0358). Same tokens and radius as the rest of the portal; spacing only from the scale. */
+/* Recording Library (TKT-0358, Khan-style layout TKT-0467). Same tokens and radius as the rest of the portal; spacing only from the scale. */
 /* Specificity lift: see DESIGN_RULES.md ("CSS specificity lift"). */
 :not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#) {
-  .u2-rec { display: grid; gap: var(--u2-space-6); }
+  .u2-rec { display: grid; gap: var(--u2-space-4); }
   .u2-rec .u2-seg { flex-wrap: wrap; overflow: visible; gap: var(--u2-space-2); }
   .u2-rec .u2-seg__btn { height: auto; min-height: var(--u2-control-h); padding-block: var(--u2-space-2); text-align: left; white-space: normal; flex-shrink: 1; max-width: 100%; }
-  .u2-rec__top { display: grid; gap: var(--u2-space-4); }
-  .u2-rec__nav { display: flex; flex-wrap: wrap; gap: var(--u2-space-3); }
-  .u2-rec__grouphead { display: flex; align-items: center; gap: var(--u2-space-3); width: 100%; min-height: var(--u2-control-h); padding: var(--u2-space-3) var(--u2-space-4); text-align: left; font: inherit; font-weight: var(--u2-weight-semibold); color: var(--u2-color-text); background: var(--u2-color-bg-subtle); border: 1px solid var(--u2-color-border); border-radius: var(--u2-radius); cursor: pointer; }
-  .u2-rec__grouphead:hover { background: var(--u2-color-selected); }
-  .u2-rec__grouphead:focus-visible { outline: 2px solid var(--u2-color-focus); outline-offset: 2px; }
-  .u2-rec__chapter { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
-  .u2-rec__count { color: var(--u2-color-text-muted); font-size: var(--u2-text-sm); font-variant-numeric: tabular-nums; }
-  .u2-rec__chev { color: var(--u2-color-text-muted); }
-  .u2-rec__layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 380px); gap: var(--u2-space-6); align-items: start; }
-  .u2-rec__player { display: grid; gap: var(--u2-space-4); position: sticky; top: calc(var(--u2-sticky-top, var(--u2-bar-height)) + var(--u2-space-4)); }
+  .u2-rec__top { display: grid; gap: var(--u2-space-3); justify-items: start; }
+  .u2-rec__course { display: grid; grid-template-columns: minmax(220px, 300px) minmax(0, 1fr); gap: var(--u2-space-6); align-items: start; }
+  .u2-rec__rail { display: grid; background: var(--u2-color-surface); border: 1px solid var(--u2-color-border); border-radius: var(--u2-radius); max-height: calc(100vh - var(--u2-bar-height) - var(--u2-space-8)); overflow-y: auto; position: sticky; top: calc(var(--u2-sticky-top, var(--u2-bar-height)) + var(--u2-space-3)); }
+  .u2-rec__railhead, .u2-rec__railitem { display: grid; gap: 2px; width: 100%; padding: var(--u2-space-3) var(--u2-space-4); text-align: left; font: inherit; color: var(--u2-color-text); background: none; border: 0; border-bottom: 1px solid var(--u2-color-border); border-left: 4px solid transparent; cursor: pointer; }
+  .u2-rec__railitem:hover, .u2-rec__railhead:hover { background: var(--u2-color-selected); }
+  .u2-rec__railitem[aria-current="page"], .u2-rec__railhead[aria-current="page"] { background: var(--u2-color-surface-tint); border-left-color: var(--u2-color-brand); }
+  .u2-rec__railname { font-weight: var(--u2-weight-bold); }
+  .u2-rec__chapter { overflow-wrap: anywhere; }
+  .u2-rec__panel { display: grid; gap: var(--u2-space-3); align-content: start; min-width: 0; }
+  .u2-rec__panel p { margin: 0; }
+  .u2-rec__units { display: grid; margin: 0; padding: 0; list-style: none; background: var(--u2-color-surface); border: 1px solid var(--u2-color-border); border-radius: var(--u2-radius); }
+  .u2-rec__unitrow { display: grid; grid-template-columns: minmax(160px, 260px) minmax(0, 1fr); gap: var(--u2-space-3); align-items: center; padding: var(--u2-space-3) var(--u2-space-4); border-bottom: 1px solid var(--u2-color-border); }
+  .u2-rec__unitrow:last-child { border-bottom: 0; }
+  .u2-rec__unitname { text-align: left; }
+  .u2-rec__squares { display: flex; flex-wrap: wrap; gap: var(--u2-space-1); }
+  .u2-rec__square { display: inline-grid; place-items: center; width: var(--u2-space-6); aspect-ratio: 1; padding: 0; font: inherit; font-size: var(--u2-text-xs); font-style: normal; color: var(--u2-color-on-brand); background: var(--u2-color-surface); border: 2px solid var(--u2-color-border-strong); border-radius: var(--u2-radius); vertical-align: middle; }
+  button.u2-rec__square { cursor: pointer; }
+  button.u2-rec__square:hover { border-color: var(--u2-color-brand); }
+  .u2-rec__square[data-done="true"] { background: var(--u2-color-brand); border-color: var(--u2-color-brand); }
+  .u2-rec__legend { display: flex; flex-wrap: wrap; gap: var(--u2-space-4); margin: 0; font-size: var(--u2-text-sm); color: var(--u2-color-text-muted); }
+  .u2-rec__crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--u2-space-2); font-size: var(--u2-text-sm); }
+  .u2-rec__crumb { padding: var(--u2-space-1) 0; font: inherit; font-weight: var(--u2-weight-semibold); color: var(--u2-color-brand); background: none; border: 0; cursor: pointer; overflow-wrap: anywhere; }
+  .u2-rec__crumb:hover { text-decoration: underline; }
+  .u2-rec__crumb:focus-visible, .u2-rec__square:focus-visible, .u2-rec__item:focus-visible, .u2-rec__railitem:focus-visible, .u2-rec__railhead:focus-visible { outline: 2px solid var(--u2-color-focus); outline-offset: 2px; }
+  .u2-rec__lesson { display: grid; gap: var(--u2-space-3); min-width: 0; }
+  .u2-rec__layout { display: grid; grid-template-columns: minmax(240px, 320px) minmax(0, 1fr); gap: var(--u2-space-6); align-items: start; }
+  .u2-rec__layout[data-list="false"] { grid-template-columns: auto minmax(0, 1fr); }
+  .u2-rec__side { display: grid; gap: var(--u2-space-2); align-content: start; justify-items: stretch; }
+  .u2-rec__toggle { justify-self: start; }
+  .u2-rec__player { display: grid; gap: var(--u2-space-3); min-width: 0; align-content: start; }
   .u2-rec__frame { position: relative; width: 100%; aspect-ratio: 16 / 9; background: var(--u2-color-brand); border: 1px solid var(--u2-color-border); border-radius: var(--u2-radius); overflow: hidden; }
+  .u2-rec__frame { max-width: max(320px, calc((100vh - 400px) * 16 / 9)); }
   .u2-rec__frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-  .u2-rec__info { display: grid; gap: var(--u2-space-2); padding: 0 var(--u2-space-1); }
+  .u2-rec__nav { display: flex; flex-wrap: wrap; gap: var(--u2-space-3); }
+  .u2-rec__about { margin: var(--u2-space-2) 0 0; font-size: var(--u2-text-md); border-bottom: 3px solid var(--u2-color-brand); justify-self: start; }
   .u2-rec__sub { color: var(--u2-color-text-muted); font-size: var(--u2-text-sm); }
   .u2-rec__title { margin: 0; font-size: var(--u2-text-xl); line-height: var(--u2-leading-tight); color: var(--u2-color-text); text-wrap: balance; }
   .u2-rec__chips { display: flex; flex-wrap: wrap; gap: var(--u2-space-2); }
-  .u2-rec__list { display: grid; gap: var(--u2-space-6); align-content: start; max-height: calc(100vh - var(--u2-sticky-top, var(--u2-bar-height)) - var(--u2-space-8)); overflow-y: auto; padding-right: var(--u2-space-1); }
-  .u2-rec__group { display: grid; gap: var(--u2-space-2); }
-  .u2-rec__items { display: grid; gap: var(--u2-space-2); margin: 0; padding: 0; list-style: none; }
-  .u2-rec__item { display: grid; gap: var(--u2-space-1); width: 100%; min-height: var(--u2-control-h); padding: var(--u2-space-3) var(--u2-space-4); text-align: left; font: inherit; color: var(--u2-color-text); background: var(--u2-color-surface); border: 1px solid var(--u2-color-border); border-radius: var(--u2-radius); cursor: pointer; }
+  .u2-rec__items { display: grid; gap: var(--u2-space-1); margin: 0; padding: 0; list-style: none; }
+  .u2-rec__item { display: flex; align-items: center; gap: var(--u2-space-3); width: 100%; min-height: var(--u2-control-h); padding: var(--u2-space-2) var(--u2-space-3); text-align: left; font: inherit; color: var(--u2-color-text); background: var(--u2-color-surface); border: 1px solid var(--u2-color-border); border-radius: var(--u2-radius); cursor: pointer; }
   .u2-rec__item:hover { background: var(--u2-color-selected); }
-  .u2-rec__item:focus-visible { outline: 2px solid var(--u2-color-focus); outline-offset: 2px; }
   .u2-rec__item[aria-current="true"] { background: var(--u2-color-surface-tint); border-color: var(--u2-color-brand); }
+  .u2-rec__icon { flex: none; display: grid; place-items: center; width: var(--u2-space-8); aspect-ratio: 1; font-size: var(--u2-text-xs); color: var(--u2-color-brand); border: 1px solid var(--u2-color-border-strong); border-radius: var(--u2-radius); }
+  .u2-rec__icon[data-done="true"] { color: var(--u2-color-on-brand); background: var(--u2-color-brand); border-color: var(--u2-color-brand); }
+  .u2-rec__itemtext { display: grid; gap: 2px; min-width: 0; flex: 1 1 auto; }
   .u2-rec__itemtitle { font-weight: var(--u2-weight-semibold); overflow-wrap: anywhere; }
   .u2-rec__itemmeta { color: var(--u2-color-text-muted); font-size: var(--u2-text-xs); font-variant-numeric: tabular-nums; }
+  .u2-rec__upnext { position: sticky; bottom: 0; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: var(--u2-space-3); padding: var(--u2-space-3); background: var(--u2-color-surface); border: 1px solid var(--u2-color-border); border-radius: var(--u2-radius); box-shadow: var(--u2-shadow-md); }
+  .u2-rec__upnext { padding-left: calc(var(--u2-space-12) + var(--u2-space-3)); }
+  .u2-rec__nexttitle { flex: 1 1 auto; min-width: 0; text-align: right; font-size: var(--u2-text-sm); overflow-wrap: anywhere; }
   .u2-rec__empty { max-width: 560px; }
   .u2-rec__empty p { margin: 0; }
   @media (max-width: 900px) {
-    .u2-rec__layout { grid-template-columns: minmax(0, 1fr); }
-    .u2-rec__player { position: static; }
-    .u2-rec__list { max-height: none; overflow: visible; padding-right: 0; }
+    .u2-rec__course, .u2-rec__layout, .u2-rec__layout[data-list="false"] { grid-template-columns: minmax(0, 1fr); }
+    .u2-rec__rail { position: static; max-height: 260px; }
+    .u2-rec__player { order: 1; }
+    .u2-rec__side { order: 2; }
+    .u2-rec__unitrow { grid-template-columns: minmax(0, 1fr); gap: var(--u2-space-2); }
+    .u2-rec__nexttitle { display: none; }
+    .u2-rec__frame { max-width: 100%; }
+    .u2-rec__upnext { padding-left: var(--u2-space-3); }
   }
 }

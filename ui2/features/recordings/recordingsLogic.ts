@@ -9,6 +9,7 @@ export interface CourseOption {
 export interface ChapterGroup {
   key: string;
   chapterNo: number;
+  name: string;
   heading: string;
   rows: RecordingRecord[];
 }
@@ -36,19 +37,35 @@ export function filterRecordings(rows: readonly RecordingRecord[], opts: { q: st
   return rows.filter((r) => courseKeyOf(r) === opts.course && (!q || `${r.Title} ${r.ChapterName} ${r.Batch}`.toLowerCase().includes(q)));
 }
 
-/** Chapters in syllabus order, lessons inside a chapter in teaching order (by recording date). Call it with one course's rows. */
+/** "Motion forces and energy" and "Motion, forces and energy" are one chapter: compare names without punctuation or case. */
+export const chapterKey = (name: string) => (name || "Other recordings").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+
+/**
+ * One group per chapter NAME, in syllabus order, lessons inside in teaching order (by date, then the number in the title). A group takes the chapter number and
+ * the spelling most of its recordings use, so older recordings filed without a number join their chapter. Call it with one course's rows.
+ */
 export function groupByChapter(rows: readonly RecordingRecord[]): ChapterGroup[] {
-  const m = new Map<string, ChapterGroup>();
+  const m = new Map<string, RecordingRecord[]>();
   for (const r of rows) {
-    const key = `${r.ChapterNo}|${r.ChapterName}`;
-    const g = m.get(key) ?? { key, chapterNo: r.ChapterNo, heading: `${r.ChapterNo > 0 ? `Chapter ${r.ChapterNo} · ` : ""}${r.ChapterName || "Other recordings"}`, rows: [] };
-    g.rows.push(r);
-    m.set(key, g);
+    const key = chapterKey(r.ChapterName);
+    m.set(key, [...(m.get(key) ?? []), r]);
   }
-  const groups = [...m.values()].sort((a, b) => (a.chapterNo || 999) - (b.chapterNo || 999) || a.heading.localeCompare(b.heading));
-  for (const g of groups) g.rows.sort((a, b) => a.Date.localeCompare(b.Date) || a.Title.localeCompare(b.Title));
-  return groups;
+  const most = <T,>(list: readonly T[]) => [...list].sort((a, b) => list.filter((x) => x === b).length - list.filter((x) => x === a).length)[0];
+  const groups = [...m].map(([key, list]) => {
+    const chapterNo = most(list.map((r) => r.ChapterNo).filter((n) => n > 0)) ?? 0;
+    const name = most(list.map((r) => r.ChapterName).filter(Boolean)) ?? "Other recordings";
+    const sorted = [...list].sort((a, b) => (a.Date || "9999").localeCompare(b.Date || "9999") || a.Title.localeCompare(b.Title, undefined, { numeric: true }));
+    return { key, chapterNo, name, heading: `${chapterNo > 0 ? `Chapter ${chapterNo} · ` : ""}${name}`, rows: sorted };
+  });
+  return groups.sort((a, b) => (a.chapterNo || 999) - (b.chapterNo || 999) || a.name.localeCompare(b.name));
 }
+
+export const watchedCount = (rows: readonly RecordingRecord[], watched: Readonly<Record<string, string>>) => rows.filter((r) => watched[r.RecordingID]).length;
+
+/** Watched enough to count, from the player's own clock: 80 per cent of the video (the owner chose this, and a button as well). */
+export const WATCHED_AT = 0.8;
+export const reachedWatched = (currentTime: unknown, duration: unknown) =>
+  typeof currentTime === "number" && typeof duration === "number" && duration > 0 && currentTime / duration >= WATCHED_AT;
 
 /** The lesson before and after the current one, walking through the chapters in order. */
 export function neighbours(groups: readonly ChapterGroup[], id: string | undefined): { prev?: RecordingRecord; next?: RecordingRecord; index: number; total: number } {
@@ -66,4 +83,4 @@ export function durationLabel(min: number): string {
 }
 
 /** The embed address: the privacy-friendly YouTube host, no related videos from other channels. */
-export const embedUrl = (id: string) => `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?rel=0&modestbranding=1`;
+export const embedUrl = (id: string) => `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?rel=0&modestbranding=1&enablejsapi=1`;

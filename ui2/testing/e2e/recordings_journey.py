@@ -1,4 +1,4 @@
-"""TKT-0358: the student Recording Library, laid out like a course: one course at a time, one chapter open at a time, Previous and Next lesson.
+"""TKT-0358 / TKT-0467: the Recording Library as a course: course page (a square per lesson), chapter page, lesson page with Up next, watched marks (button and 80 per cent).
 Fake data (harness); the YouTube player is replaced by a stub page so nothing leaves the machine."""
 import json, os, re, sys
 sys.path.insert(0, os.path.dirname(__file__))
@@ -18,66 +18,73 @@ RECS = [
     rec(6, "Waves Practice 2", "Physics", "9702", "", 7, "Waves", "2023-02-24", 45.5),
 ]
 
-def run(width, recs, out, label):
-    base = P.handler_for(USER, "student")
+STUB = """<html><body>player stub<script>
+addEventListener('message', e => { if (String(e.data).includes('listening') && location.href.includes('vid00000002')) parent.postMessage(JSON.stringify({event:'infoDelivery', info:{currentTime: 90, duration: 100}}), '*'); });
+</script></body></html>"""
+
+def run(width, out, label):
+    base = P.handler_for(USER, "student"); marks = {}
     def h(method, path, body, st):
-        if path.startswith("/api/recordings"): return 200, {"recordings": recs}
+        if path.startswith("/api/recordings/progress"):
+            if method == "POST":
+                if body["watched"]: marks[body["id"]] = "t"
+                else: marks.pop(body["id"], None)
+                return 200, {"saved": True, "watched": marks}
+            return 200, {"watched": marks}
+        if path.startswith("/api/recordings"): return 200, {"recordings": RECS}
         return base(method, path, body, st)
     with Session(user=USER, state={}, width=width, height=900) as s:
-        s.page.route(re.compile(r"https://www\.youtube-nocookie\.com/.*"), lambda r: r.fulfill(status=200, content_type="text/html", body="<html><body>player stub</body></html>"))
+        pg = s.page
+        pg.route(re.compile(r"https://www\.youtube-nocookie\.com/.*"), lambda r: r.fulfill(status=200, content_type="text/html", body=STUB))
         s.on(r"^/api/", h)
         r = {}
-        if width == 1280 and recs:
-            s.goto("/v2/student")
-            pill = s.page.get_by_role("link", name="Recording Library"); pill.wait_for(timeout=60000)
-            r["pill_href"] = pill.get_attribute("href")
         s.goto("/v2/recordings")
-        s.page.get_by_role("heading", name="Recording Library").wait_for(timeout=60000)
-        if not recs:
-            r["empty_state"] = s.page.get_by_text("No recordings yet").count(); r["no_iframe"] = s.page.locator("iframe").count() == 0
-            s.page.screenshot(path=f"snapshots/v2-recordings-empty-{width}.png"); r["errors"] = s.errors; out[label] = r; return
-        s.page.locator("iframe").wait_for()
-        items = lambda: s.page.locator(".u2-rec__item").count()
-        src = lambda: s.page.locator("iframe").get_attribute("src")
-        r["course_buttons"] = s.page.locator("[aria-label=Course] button").all_inner_texts()
-        r["no_all_subjects_button"] = s.page.get_by_role("button", name="All subjects").count() == 0
-        r["first_course_items"] = items()              # Probability and Statistics 1 has one recording
-        r["first_course_chapters"] = s.page.locator(".u2-rec__chapter").all_inner_texts()
-        # choose the Pure Mathematics 1 course: only its chapters show, one chapter open
-        s.page.get_by_role("button", name=re.compile("Pure Mathematics 1")).click(); s.page.wait_for_timeout(300)
-        r["pure_chapters"] = s.page.locator(".u2-rec__chapter").all_inner_texts()
-        r["pure_open_chapters"] = s.page.locator(".u2-rec__grouphead[aria-expanded=true]").count()
-        r["pure_items_visible"] = items()              # only the open chapter's lessons (Quadratics: 2)
-        r["pure_first_title"] = s.page.locator(".u2-rec__title").inner_text()
-        r["prev_disabled_at_first"] = s.page.get_by_role("button", name="Previous lesson").is_disabled()
-        r["lesson_counter"] = s.page.locator(".u2-rec__sub").inner_text()
-        # opening another chapter closes the first one
-        s.page.get_by_role("button", name=re.compile("Chapter 2")).click(); s.page.wait_for_timeout(200)
-        r["after_open_ch2_open_count"] = s.page.locator(".u2-rec__grouphead[aria-expanded=true]").count()
-        r["after_open_ch2_items"] = items()
-        # next lesson walks across the chapter
-        s.page.locator(".u2-rec__item").first.click(); s.page.wait_for_timeout(200)
-        r["clicked_title"] = s.page.locator(".u2-rec__title").inner_text(); r["src_has_vid3"] = "vid00000003" in src()
-        s.page.get_by_role("button", name="Previous lesson").click(); s.page.wait_for_timeout(200)
-        r["prev_goes_to"] = s.page.locator(".u2-rec__title").inner_text()
-        s.page.get_by_role("button", name="Next lesson").click(); s.page.wait_for_timeout(200)
-        r["next_goes_to"] = s.page.locator(".u2-rec__title").inner_text()
-        r["next_disabled_at_last"] = s.page.get_by_role("button", name="Next lesson").is_disabled()
-        r["url_has_v_and_course"] = "v=vid00000003" in s.page.url and "course=" in s.page.url
-        # search inside the course opens the matching chapters
-        s.page.get_by_label("Search this course").fill("quad"); s.page.wait_for_timeout(300)
-        r["search_items"] = items(); s.page.get_by_label("Search this course").fill("zzzz"); s.page.wait_for_timeout(300)
-        r["no_match_state"] = s.page.get_by_text("No recordings match").count()
-        s.page.get_by_role("button", name="Clear search").click(); s.page.wait_for_timeout(300)
-        # physics course (no component)
-        s.page.get_by_role("button", name="A Level Physics 9702", exact=True).click(); s.page.wait_for_timeout(300)
-        r["physics_chapters"] = s.page.locator(".u2-rec__chapter").all_inner_texts()
+        pg.get_by_role("heading", name="Recording Library").wait_for(timeout=60000)
+        pg.get_by_role("button", name=re.compile("Pure Mathematics 1")).first.click()
+        pg.locator(".u2-rec__units").wait_for()
+        r["units"] = pg.locator(".u2-rec__unitname").all_inner_texts()
+        r["squares"] = pg.locator(".u2-rec__units .u2-rec__square").count()
+        r["no_player_on_course_page"] = pg.locator("iframe").count() == 0
+        pg.locator(".u2-rec__unitname").first.click()
+        r["chapter_page"] = (pg.locator(".u2-rec__item").count(), "unit=" in pg.url)
+        pg.locator(".u2-rec__item").first.click(); pg.locator("iframe").wait_for()
+        title = lambda: pg.locator(".u2-rec__player .u2-rec__title").inner_text()
+        r["lesson"] = (title(), "v=vid00000001" in pg.url)
+        r["prev_disabled_at_first"] = pg.get_by_role("button", name="Previous lesson").is_disabled()
+        pg.get_by_role("button", name="Mark as watched").click()
+        pg.get_by_role("button", name="Watched ✓").wait_for(); r["button_saves"] = "vid00000001" in marks
+        pg.get_by_role("button", name="Next lesson").click()
+        r["next"] = title()
+        for _ in range(30):
+            if "vid00000002" in marks: break
+            pg.wait_for_timeout(500)
+        r["eighty_percent_saves"] = "vid00000002" in marks
+        pg.go_back(); pg.wait_for_timeout(600); r["back_goes_to_previous_lesson"] = title()
+        pg.go_back(); pg.wait_for_timeout(600); r["back_again_is_chapter_page"] = pg.locator("iframe").count() == 0 and "unit=" in pg.url
+        pg.go_back(); pg.wait_for_timeout(600)
+        r["course_squares_watched"] = pg.locator('.u2-rec__units .u2-rec__square[data-done="true"]').count()
+        pg.get_by_label("Search this course").fill("functions"); pg.wait_for_timeout(400)
+        r["search_items"] = pg.locator(".u2-rec__item").count()
+        pg.get_by_label("Search this course").fill("zzzz"); pg.wait_for_timeout(400)
+        r["no_match"] = pg.get_by_text("No recordings match").count()
         r["hscroll"] = s.hscroll(); r["errors"] = s.errors
-        s.page.screenshot(path=f"snapshots/v2-recordings-course-{width}.png")
+        pg.get_by_role("button", name="Clear search").click(); pg.wait_for_timeout(300)
+        os.makedirs("snapshots/t467", exist_ok=True)
+        pg.screenshot(path=f"snapshots/t467/course_{width}.png")
+        pg.locator(".u2-rec__units .u2-rec__square").first.click(); pg.locator("iframe").wait_for(); pg.wait_for_timeout(500)
+        pg.screenshot(path=f"snapshots/t467/lesson_{width}.png")
         out[label] = r
 
 def main():
     out = {}
-    run(1280, RECS, out, "desktop"); run(390, RECS, out, "phone"); run(1280, [], out, "empty")
+    run(1280, out, "desktop"); run(390, out, "phone")
     print(json.dumps(out, indent=1, ensure_ascii=False))
+    bad = []
+    for k, r in out.items():
+        ok = (r["squares"] == 3 and r["no_player_on_course_page"] and r["chapter_page"] == (2, True) and r["lesson"] == ("Quadratics 3", True) and r["prev_disabled_at_first"] and r["button_saves"]
+              and r["next"] == "Quadratics 4" and r["eighty_percent_saves"] and r["back_goes_to_previous_lesson"] == "Quadratics 3" and r["back_again_is_chapter_page"] and r["course_squares_watched"] == 2
+              and r["search_items"] == 1 and r["no_match"] == 1 and not r["hscroll"] and not r["errors"])
+        if not ok: bad.append(k)
+    print("PASS" if not bad else f"FAIL {bad}")
+    sys.exit(1 if bad else 0)
 if __name__ == "__main__": main()

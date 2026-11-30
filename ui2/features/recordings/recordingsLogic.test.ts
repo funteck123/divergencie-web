@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { RecordingRecord } from "@/ui2/queries/recordings";
-import { courseKeyOf, courseLabel, coursesOf, durationLabel, embedUrl, filterRecordings, groupByChapter, neighbours } from "./recordingsLogic";
+import { courseKeyOf, courseLabel, coursesOf, durationLabel, embedUrl, filterRecordings, groupByChapter, neighbours , reachedWatched } from "./recordingsLogic";
 
 const r = (o: Partial<RecordingRecord>): RecordingRecord => ({ RecordingID: "a", YouTubeId: "aaaaaaaaaaa", Title: "Quadratics 3", Level: "A Level", Subject: "Mathematics", SubjectCode: "9709", Component: "Pure Mathematics 1", ChapterNo: 1, ChapterName: "Quadratics", Date: "2023-03-06", Batch: "B8", DurationMin: 33.3, ...o });
 const pure = (id: string, title: string, chNo: number, ch: string, date: string) => r({ RecordingID: id, Title: title, ChapterNo: chNo, ChapterName: ch, Date: date });
@@ -42,5 +42,21 @@ describe("recordings logic", () => {
     expect(neighbours(g, "1").prev?.RecordingID).toBe("2");
   });
   it("durations read like a person would say them", () => expect([0, 33.3, 60, 70.3, 105.7].map(durationLabel)).toEqual(["", "33 min", "1 h", "1 h 10 min", "1 h 46 min"]));
-  it("the embed address uses the no-cookie host and escapes the id", () => expect(embedUrl("a/b")).toBe("https://www.youtube-nocookie.com/embed/a%2Fb?rel=0&modestbranding=1"));
+  it("the embed address uses the no-cookie host and escapes the id", () => expect(embedUrl("a/b")).toBe("https://www.youtube-nocookie.com/embed/a%2Fb?rel=0&modestbranding=1&enablejsapi=1"));
+});
+
+describe("one chapter per name (TKT-0467)", () => {
+  const r = (id: string, ch: string, no: number, date = "", title = id) => ({ RecordingID: id, YouTubeId: id, Title: title, Level: "IGCSE", Subject: "Physics", SubjectCode: "0625", ChapterNo: no, ChapterName: ch, Date: date, Batch: "", DurationMin: 10 });
+  it("merges spellings and unnumbered recordings, in date then number order", () => {
+    const g = groupByChapter([r("a", "Motion forces and energy", 1, "2023-01-02"), r("b", "Motion, forces and energy", 1, "2023-01-01"), r("c", "Motion, forces and energy", 0, "", "Lesson 10"), r("d", "Motion, forces and energy", 1, "", "Lesson 9")]);
+    expect(g).toHaveLength(1);
+    expect(g[0]!.heading).toBe("Chapter 1 · Motion, forces and energy");
+    expect(g[0]!.rows.map((x) => x.Title)).toEqual(["b", "a", "Lesson 9", "Lesson 10"]);
+  });
+  it("counts a lesson as watched at 80 per cent", () => {
+    expect(reachedWatched(79, 100)).toBe(false);
+    expect(reachedWatched(80, 100)).toBe(true);
+    expect(reachedWatched(5, 0)).toBe(false);
+    expect(reachedWatched(undefined, 100)).toBe(false);
+  });
 });
