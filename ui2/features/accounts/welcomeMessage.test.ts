@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { WELCOME_WITTY_LINE, buildWelcomeMessage, firstLookStep } from "./welcomeMessage";
+import { WELCOME_CLOSING_LINE, buildWelcomeMessage, firstLookStep } from "./welcomeMessage";
 
 // TKT-0435: the welcome message for a new account.
 const user = { UserID: "STU-0101", Name: "Priya Nair", UserType: "Student", Timezone: "Asia/Kolkata" };
@@ -23,7 +23,7 @@ describe("welcome message", () => {
     expect(m).toMatch(/1\. Open the portal link/);
     expect(m).toMatch(/2\. Check your Schedule/);
     expect(m).toMatch(/3\. Press Report an Issue/);
-    expect(m).toContain(WELCOME_WITTY_LINE);
+    expect(m).toContain(WELCOME_CLOSING_LINE);
     expect(m.trim().endsWith("The DivergenCIE Team")).toBe(true);
   });
   it("uses no em dash and no brackets, as the owner's writing rule asks", () => {

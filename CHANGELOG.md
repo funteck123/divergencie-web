@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file. See [commit
 
 ## [Unreleased]
 
+### Welcome message: new closing line (30 Nov 2026)
+- The copied welcome message now ends "Welcome to the team. Let us help you achieve your A*!" instead of the line about the examiner.
+
 ### Next.js 16.4.6 (security advisories, 30 Nov 2026)
 - `next` and `eslint-config-next` 16.4.3 to 16.4.6: seven moderate advisories for `next` no longer show in `npm audit`. Still open: `pdfjs-dist` (high, needs a major version) and the Sentry packages (moderate).
 - Checked: unit tests, build, and all browser journeys. The journeys that failed also fail on the old version or were fixed separately.

@@ -20,8 +20,8 @@ export function firstLookStep(userType: string): string {
   }
 }
 
-/** The one witty line. It is the team's own promise, with a wink. Change it here, in one place. */
-export const WELCOME_WITTY_LINE = "Welcome to the team. We do not just teach the syllabus, we teach you to think like the examiner. Please do not tell the examiner.";
+/** The closing line of the welcome message. Change it here, in one place. */
+export const WELCOME_CLOSING_LINE = "Welcome to the team. Let us help you achieve your A*!";
 
 export function buildWelcomeMessage(user: Pick<UserRecord, "Name" | "UserID" | "UserType" | "Timezone">, creds: { username: string; password?: string }, origin: string, now: Date = new Date()): string {
   return [
@@ -42,7 +42,7 @@ export function buildWelcomeMessage(user: Pick<UserRecord, "Name" | "UserID" | "
     `2. ${firstLookStep(user.UserType)}`,
     "3. Press Report an Issue at the top of any page if something looks wrong. We read every one.",
     "",
-    WELCOME_WITTY_LINE,
+    WELCOME_CLOSING_LINE,
     "",
     "The DivergenCIE Team",
   ].join("\n");
