@@ -1,5 +1,6 @@
 // Runs every new-UI journey (ui2/testing/e2e/*_*.py) against a running server (U2_BASE, default http://localhost:3111).
 //   npm run e2e:ui2            development or production server, started by you: next dev|start -p 3111
+// whiteboard_live_check.py saves boards to the live site with the Management key, so it runs only when named: npm run e2e:ui2 -- whiteboard_live
 // A journey passes when it exits 0 and prints no "errors [<anything>]" line. Journeys answer every /api call with fake data.
 import { spawnSync } from "child_process";
 import fs from "fs";
@@ -8,7 +9,7 @@ import { fileURLToPath } from "url";
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
 const only = process.argv[2];
-const files = fs.readdirSync(dir).filter((f) => f.endsWith(".py") && f !== "harness.py" && f !== "perf_budgets.py" && (!only || f.includes(only))).sort();
+const files = fs.readdirSync(dir).filter((f) => f.endsWith(".py") && f !== "harness.py" && f !== "perf_budgets.py" && (f !== "whiteboard_live_check.py" || only) && (!only || f.includes(only))).sort();
 // Tables become card lists on a phone (by design), so journeys that drive the table run from 768px up. Their pages are still scanned at phone width by the sweep.
 const DESKTOP_ONLY = new Set([
   "accounts_import.py", "accounts_journey.py", "accounts_phase2.py", "billing_journey.py",
