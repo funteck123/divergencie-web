@@ -16,7 +16,7 @@ import { useUsers } from "@/ui2/queries/users";
 import "@/ui2/features/accounts/accounts.css";
 import "@/ui2/features/billing/billing.css";
 import "@/ui2/features/services/services.css";
-import { ageLabel, onHoldCount, openCount, senderLabel, ticketAgeDays, visibleTickets } from "./ticketLogic";
+import { ageLabel, headline, onHoldCount, openCount, senderLabel, ticketAgeDays, visibleTickets } from "./ticketLogic";
 
 export function TicketsView() {
   const tickets = useTickets();
@@ -54,9 +54,9 @@ export function TicketsView() {
         <span className="u2-muted">{formatDateTime(t.CreatedAt) as string}</span>
       </div>
       <button type="button" className="u2-namebtn" title="Open this ticket" onClick={() => setOpenId(t.TicketID)}>
-        {t.Message.split("\n")[0]}
+        {headline(t)}
       </button>
-      <span className="u2-muted">{label(t.SenderUserID)}</span>
+      <span className="u2-muted">{label(t.SenderUserID)}{t.Category ? ` · ${t.Category}` : ""}</span>
       <div className="u2-card__actions">{actions(t)}</div>
     </div>
   );
@@ -72,9 +72,10 @@ export function TicketsView() {
       ),
     },
     { id: "sender", header: "Sender", width: 190, sortValue: (t) => label(t.SenderUserID), tip: (t) => label(t.SenderUserID), cell: (t) => label(t.SenderUserID) },
-    { id: "message", header: "Message", tip: (t) => t.Message, cell: (t) => (
+    { id: "category", header: "Category", width: 100, sortValue: (t) => t.Category ?? "", cell: (t) => t.Category || "—" },
+    { id: "message", header: "Message", tip: (t) => (t.Title ? `${t.Title}\n${t.Message}` : t.Message), cell: (t) => (
       <button type="button" className="u2-namebtn" title="Open this ticket" onClick={() => setOpenId(t.TicketID)}>
-        {t.Message.split("\n")[0]}
+        {headline(t)}
       </button>
     ) },
     { id: "notes", header: "Notes", width: 56, align: "center", sortValue: (t) => t.Notes?.length ?? 0, cell: (t) => t.Notes?.length || "—" },
@@ -187,11 +188,14 @@ function Thread({ t, label }: { t: TicketRecord; label: (id: string) => string }
     <div className="u2-form">
       <div className="u2-rowactions">
         {t.ClosedAt ? <Badge kind="success">Closed {formatDateTime(t.ClosedAt) as string}</Badge> : t.OnHold ? <Badge kind="neutral">On hold</Badge> : <Badge kind="warning">Open</Badge>}
+        {t.Category && <Badge kind="neutral">{t.Category}</Badge>}
         <span className="u2-muted">Created {formatDateTime(t.CreatedAt) as string}</span>
         {t.AttachmentURL && <LinkButton href={t.AttachmentURL} target="_blank">Attachment</LinkButton>}
       </div>
       {t.OnHold && !t.ClosedAt && t.OnHoldReason && <p className="u2-warnbox u2-prewrap">On hold: {t.OnHoldReason}</p>}
       {t.CloseMessage && <p className="u2-bill-hint u2-prewrap">Resolution: {t.CloseMessage}</p>}
+
+      {t.Title && <strong className="u2-strong">{t.Title}</strong>}
 
       {mode === "edit" ? (
         <Field label="Message">

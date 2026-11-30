@@ -337,7 +337,7 @@ export function DataTable<T>({ rows, columns, rowKey, caption, initialSort, load
     <>
     {toolsNode}
     <div className="u2-table__wrap" tabIndex={0} role="region" aria-label={caption} ref={wrapRef} onScroll={windowed ? onScroll : undefined}>
-      <table className="u2-table" style={{ minWidth: fixed }} aria-rowcount={windowed ? sorted.length + 1 : undefined}>
+      <table className={clsx("u2-table", nesting && "u2-table--nest", grouping && "u2-table--grouped")} style={{ minWidth: fixed }} aria-rowcount={windowed ? sorted.length + 1 : undefined}>
         <caption className="u2-visually-hidden">{caption}</caption>
         <colgroup>
           {selectable && <col style={{ width: 28 }} />}

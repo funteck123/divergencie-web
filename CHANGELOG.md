@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file. See [commit
 
 ## [Unreleased]
 
+### Report an issue: title, category and drawing on the picture; names lined up on Enrollments (TKT-0459, 30 Nov 2026)
+- The report box has an optional Title above "What went wrong?" and a Category (General, Finance, IT, Operations, HR, Marketing). Both are stored on the ticket, shown on the Tickets screen and My tickets, and found by search. A ticket sent without them is General with no title.
+- Clicking the picture (or "Draw on it") opens a drawing view: pen, box and arrow in three colours, with undo and clear. Save puts the drawing on the picture; the ticket is then sent as before.
+- Enrollments: every name starts at the same place, and inside a group the names sit one step in from the group line. Column widths are unchanged.
+- Checks: `ui2/testing/e2e/report_issue_journey.py`, `lib/ticketFields.test.js`, `ui2/lib/annotate.test.ts`.
+
 ### Enrollments: one person's rows open from a single line (TKT-0458, 30 Nov 2026)
 - A person with two or more enrollments shows as one closed line (name and number of services) that opens to the full rows. This works inside Group by too. Grouping by Person is unchanged, and a person with one enrollment looks as before.
 - On the closed line a batch, start or end date shows only when all the rows agree (desktop only; the phone line has the name and the count).

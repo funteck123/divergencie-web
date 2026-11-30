@@ -174,6 +174,8 @@ export interface TicketMeta {
 /** One of the signed-in person's own tickets, as the sender sees it: no internal notes, no device details, no user IDs. */
 export interface MyTicket {
   TicketID: string;
+  Title?: string;
+  Category?: string;
   Message: string;
   AttachmentURL: string;
   HasImage: boolean;
@@ -186,6 +188,8 @@ export interface MyTicket {
 export interface TicketRecord {
   TicketID: string;
   SenderUserID: string;
+  Title?: string;
+  Category?: string;
   Message: string;
   AttachmentURL?: string;
   HasImage?: boolean;

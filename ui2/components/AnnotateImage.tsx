@@ -1,0 +1,103 @@
+"use client";
+
+import * as Dialog from "@radix-ui/react-dialog";
+import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
+import { drawStroke, lineWidthFor, toPicturePoint, type Stroke, type Tool } from "@/ui2/lib/annotate";
+import { Button } from "./Button";
+import "./ConfirmDialog.css";
+import "./AnnotateImage.css";
+
+const TOOLS: { id: Tool; label: string }[] = [{ id: "pen", label: "Pen" }, { id: "box", label: "Box" }, { id: "arrow", label: "Arrow" }];
+const COLORS = [{ label: "Red", token: "--u2-color-error" }, { label: "Amber", token: "--u2-color-accent" }, { label: "Navy", token: "--u2-color-brand" }];
+
+/** TKT-0459: draw on the picture of a ticket. Save hands back the picture with the drawing on it; Cancel leaves the picture as it was. */
+export function AnnotateImage({ src, onSave, onClose }: { src: string; onSave: (dataUrl: string) => void; onClose: () => void }) {
+  const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null);
+  const picture = useRef<HTMLImageElement | null>(null);
+  const drawing = useRef<Stroke | null>(null);
+  const [tool, setTool] = useState<Tool>("pen");
+  const [color, setColor] = useState(COLORS[0]!.token);
+  const [strokes, setStrokes] = useState<Stroke[]>([]);
+  const [ready, setReady] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  const paint = useCallback((list: Stroke[]) => {
+    const img = picture.current;
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx || !img) return;
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    for (const s of list) drawStroke(ctx, s, lineWidthFor(canvas.width));
+  }, [canvas]);
+
+  useEffect(() => {
+    if (!canvas) return;
+    const img = new Image();
+    img.onload = () => {
+      picture.current = img;
+      canvas.width = img.naturalWidth;
+      canvas.height = img.naturalHeight;
+      setReady(true);
+    };
+    img.onerror = () => setFailed(true);
+    img.src = src;
+  }, [canvas, src]);
+
+  useEffect(() => { if (ready) paint(strokes); }, [ready, strokes, paint]);
+
+  const at = (e: PointerEvent<HTMLCanvasElement>) => toPicturePoint(e.clientX, e.clientY, e.currentTarget.getBoundingClientRect(), e.currentTarget.width, e.currentTarget.height);
+
+  function down(e: PointerEvent<HTMLCanvasElement>) {
+    if (!ready || e.button !== 0) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    const value = getComputedStyle(e.currentTarget).getPropertyValue(color).trim();
+    drawing.current = { tool, color: value, points: [at(e)] };
+    paint([...strokes, drawing.current]);
+  }
+  function move(e: PointerEvent<HTMLCanvasElement>) {
+    const s = drawing.current;
+    if (!s) return;
+    s.points = s.tool === "pen" ? [...s.points, at(e)] : [s.points[0]!, at(e)];
+    paint([...strokes, s]);
+  }
+  function up() {
+    const s = drawing.current;
+    drawing.current = null;
+    if (s) setStrokes((list) => [...list, s]);
+  }
+
+  return (
+    <Dialog.Root open onOpenChange={(o) => !o && onClose()}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="u2-portal u2-dialog__overlay" />
+        <Dialog.Content className="u2-portal u2-dialog u2-annotate" aria-describedby={undefined}>
+          <Dialog.Title className="u2-dialog__title">Draw on the picture</Dialog.Title>
+          <div className="u2-annotate__tools">
+            <div className="u2-seg" role="group" aria-label="Tool">
+              {TOOLS.map((t) => (
+                <button key={t.id} type="button" className="u2-seg__btn" aria-pressed={tool === t.id} data-on={tool === t.id} onClick={() => setTool(t.id)}>{t.label}</button>
+              ))}
+            </div>
+            <div className="u2-seg" role="group" aria-label="Colour">
+              {COLORS.map((c) => (
+                <button key={c.token} type="button" className="u2-seg__btn" aria-pressed={color === c.token} data-on={color === c.token} onClick={() => setColor(c.token)}>
+                  <span className="u2-annotate__dot" style={{ background: `var(${c.token})` }} aria-hidden="true" />
+                  {c.label}
+                </button>
+              ))}
+            </div>
+            <Button size="sm" variant="ghost" disabled={!strokes.length} onClick={() => setStrokes((s) => s.slice(0, -1))}>Undo</Button>
+            <Button size="sm" variant="ghost" disabled={!strokes.length} onClick={() => setStrokes([])}>Clear</Button>
+          </div>
+          {failed && <p role="alert" className="u2-dialog__error">That picture could not be opened.</p>}
+          <div className="u2-annotate__stage">
+            <canvas ref={setCanvas} className="u2-annotate__canvas" aria-label="Picture to draw on" data-strokes={strokes.length} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} />
+          </div>
+          <div className="u2-dialog__actions">
+            <Button variant="ghost" onClick={onClose}>Cancel</Button>
+            <Button variant="primary" disabled={!ready} onClick={() => { paint(strokes); if (canvas) onSave(strokes.length ? canvas.toDataURL("image/jpeg", 0.9) : src); onClose(); }}>Save drawing</Button>
+          </div>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
+}

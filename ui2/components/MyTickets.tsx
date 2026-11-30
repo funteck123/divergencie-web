@@ -52,7 +52,7 @@ export function MyTicketsSheet({ open, onOpenChange }: { open: boolean; onOpenCh
                   <Badge kind={statusKind(t)}>{status(t)}</Badge>
                   <span className="u2-muted">{formatDateTime(t.CreatedAt) as string}</span>
                 </span>
-                <span className="u2-mytickets__line">{t.Message.split("\n")[0]}</span>
+                <span className="u2-mytickets__line">{t.Title || t.Message.split("\n")[0]}</span>
                 {t.Replies.length > 0 && <span className="u2-muted">{t.Replies.length} {t.Replies.length === 1 ? "reply" : "replies"}</span>}
               </button>
             </li>
@@ -88,6 +88,7 @@ function TicketThread({ ticket: t, onBack }: { ticket: MyTicket; onBack: () => v
         </Button>
         <Badge kind={statusKind(t)}>{status(t)}</Badge>
         <span className="u2-muted">{formatDateTime(t.CreatedAt) as string}</span>
+        {t.Category && <span className="u2-muted">{t.Category}</span>}
       </div>
       <div className="u2-mytickets__msg u2-mytickets__msg--you">
         <span className="u2-muted">You</span>

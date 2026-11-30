@@ -1,0 +1,8 @@
+/* Specificity lift: see DESIGN_RULES.md ("CSS specificity lift"). */
+:not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#) {
+  .u2-dialog.u2-annotate { width: min(1100px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); grid-template-rows: auto auto minmax(0, 1fr) auto; }
+  .u2-annotate__tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--u2-space-2); }
+  .u2-annotate__dot { display: inline-block; width: 10px; height: 10px; border-radius: var(--u2-radius-round); border: 1px solid var(--u2-color-border-strong); margin-right: var(--u2-space-1); }
+  .u2-annotate__stage { display: grid; place-items: center; min-height: 0; overflow: auto; background: var(--u2-color-bg-subtle); border: 1px solid var(--u2-color-border); border-radius: var(--u2-radius); }
+  .u2-annotate__canvas { display: block; max-width: 100%; max-height: 65dvh; touch-action: none; cursor: crosshair; }
+}

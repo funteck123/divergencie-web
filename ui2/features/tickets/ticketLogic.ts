@@ -11,13 +11,16 @@ export const senderLabel = (users: readonly UserRecord[], id: string) => {
   return u ? `${u.Name} (${u.UserType})` : id;
 };
 
+/** The line that names a ticket in a list: its title, or else the first line of the message. */
+export const headline = (t: Pick<TicketRecord, "Title" | "Message">) => t.Title || t.Message.split("\n")[0] || "";
+
 /** Same rules as the classic list: closed hidden unless asked, on hold hidden unless asked, newest first. */
 export function visibleTickets(tickets: readonly TicketRecord[], f: TicketFilters, label: (id: string) => string): TicketRecord[] {
   const needle = f.search.trim().toLowerCase();
   return tickets
     .filter((t) => f.showClosed || !t.ClosedAt)
     .filter((t) => f.showOnHold || t.ClosedAt || !t.OnHold)
-    .filter((t) => !needle || label(t.SenderUserID).toLowerCase().includes(needle) || t.Message.toLowerCase().includes(needle))
+    .filter((t) => !needle || label(t.SenderUserID).toLowerCase().includes(needle) || t.Message.toLowerCase().includes(needle) || (t.Title ?? "").toLowerCase().includes(needle) || (t.Category ?? "").toLowerCase() === needle)
     .sort((a, b) => new Date(b.CreatedAt).getTime() - new Date(a.CreatedAt).getTime());
 }
 

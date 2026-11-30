@@ -4,11 +4,13 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState, type ClipboardEvent } from "react";
 import { shrinkToDataUrl } from "@/ui2/lib/shrinkImage";
+import { MAX_TITLE, TICKET_CATEGORIES } from "@/lib/ticketFields";
 import { collectTicketMeta } from "@/ui2/lib/ticketMeta";
 import { apiFetch } from "@/ui2/queries/client";
 import { keys } from "@/ui2/queries/keys";
+import { AnnotateImage } from "./AnnotateImage";
 import { Button } from "./Button";
-import { Field, TextArea, TextInput } from "./Field";
+import { Field, TextArea, TextInput, useFieldControl } from "./Field";
 import "./ConfirmDialog.css";
 import "./ReportIssue.css";
 
@@ -20,7 +22,10 @@ import "./ReportIssue.css";
  */
 export function ReportIssueDialog({ open, onOpenChange, shot = null, meta }: { open: boolean; onOpenChange: (open: boolean) => void; shot?: string | null; meta?: Record<string, unknown> }) {
   const qc = useQueryClient();
+  const [title, setTitle] = useState("");
+  const [category, setCategory] = useState("General");
   const [message, setMessage] = useState("");
+  const [annotating, setAnnotating] = useState(false);
   const [attachmentUrl, setAttachmentUrl] = useState("");
   const [image, setImage] = useState<string | null>(shot);
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
@@ -54,7 +59,7 @@ export function ReportIssueDialog({ open, onOpenChange, shot = null, meta }: { o
     setState("sending");
     setError("");
     try {
-      const res = await apiFetch<{ imageSaved?: boolean }>("/api/tickets", { method: "POST", body: { message, attachmentUrl, image: image ?? undefined, meta: meta ?? collectTicketMeta() } });
+      const res = await apiFetch<{ imageSaved?: boolean }>("/api/tickets", { method: "POST", body: { title, category, message, attachmentUrl, image: image ?? undefined, meta: meta ?? collectTicketMeta() } });
       setPictureLost(res.imageSaved === false);
       setState("sent");
       void qc.invalidateQueries({ queryKey: keys.myTickets });
@@ -68,7 +73,7 @@ export function ReportIssueDialog({ open, onOpenChange, shot = null, meta }: { o
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay className="u2-portal u2-dialog__overlay" />
-        <Dialog.Content className="u2-portal u2-dialog" aria-describedby={undefined}>
+        <Dialog.Content className="u2-portal u2-dialog u2-report" aria-describedby={undefined}>
           <Dialog.Title className="u2-dialog__title">Report an Issue</Dialog.Title>
           {state === "sent" ? (
             <>
@@ -83,14 +88,25 @@ export function ReportIssueDialog({ open, onOpenChange, shot = null, meta }: { o
             </>
           ) : (
             <>
+              <Field label="Title (optional)">
+                <TextInput value={title} maxLength={MAX_TITLE} onChange={(e) => setTitle(e.target.value)} />
+              </Field>
+              <Field label="Category">
+                <CategorySelect value={category} onChange={setCategory} />
+              </Field>
               <Field label="What went wrong?">
                 <TextArea rows={4} autoFocus value={message} onChange={(e) => setMessage(e.target.value)} onPaste={onPaste} />
               </Field>
               <div className="u2-report__pic">
                 {image ? (
                   <>
-                    {/* eslint-disable-next-line @next/next/no-img-element -- a data URL from this browser, nothing for the image optimiser to do */}
-                    <img className="u2-report__preview" src={image} alt={image === shot ? "Screenshot of the screen you were on" : "Picture to send with the ticket"} />
+                    <button type="button" className="u2-report__open" aria-label="Draw on the picture" title="Draw on the picture" onClick={() => setAnnotating(true)}>
+                      {/* eslint-disable-next-line @next/next/no-img-element -- a data URL from this browser, nothing for the image optimiser to do */}
+                      <img className="u2-report__preview" src={image} alt={image === shot ? "Screenshot of the screen you were on" : "Picture to send with the ticket"} />
+                    </button>
+                    <Button size="sm" variant="secondary" onClick={() => setAnnotating(true)}>
+                      Draw on it
+                    </Button>
                     <Button size="sm" variant="ghost" onClick={() => setImage(null)}>
                       Remove picture
                     </Button>
@@ -125,8 +141,20 @@ export function ReportIssueDialog({ open, onOpenChange, shot = null, meta }: { o
               </div>
             </>
           )}
+          {annotating && image && <AnnotateImage src={image} onSave={setImage} onClose={() => setAnnotating(false)} />}
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
+  );
+}
+
+/** The Field's label is wired to this select. */
+function CategorySelect({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  return (
+    <select {...useFieldControl()} className="u2-input" value={value} onChange={(e) => onChange(e.target.value)}>
+      {TICKET_CATEGORIES.map((c) => (
+        <option key={c} value={c}>{c}</option>
+      ))}
+    </select>
   );
 }

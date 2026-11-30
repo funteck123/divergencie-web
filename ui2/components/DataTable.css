@@ -78,3 +78,12 @@
   .u2-nest__head { flex-wrap: wrap; border: 1px solid var(--u2-color-border); border-radius: var(--u2-radius); }
   .u2-nest > .u2-cards { padding-left: var(--u2-space-3); }
 }
+/* TKT-0459: in a table with person lines every name starts at the same place (a row without an arrow leaves the arrow's room), and inside a group the names sit one step in from the group's own line. */
+:not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#) {
+  .u2-table--nest { --u2-nest-indent: 6px; --u2-nest-slot: 18px; }
+  .u2-table--nest.u2-table--grouped { --u2-nest-indent: 30px; }
+  .u2-table--nest .u2-table__nest > td:first-child { padding-left: var(--u2-nest-indent); }
+  .u2-table--nest tr[data-row-id] > td:first-child { padding-left: calc(var(--u2-nest-indent) + var(--u2-nest-slot)); }
+  .u2-table--nest .u2-nest__toggle { gap: 0; }
+  .u2-table--nest .u2-nest__toggle > .u2-topic__arrow { width: var(--u2-nest-slot); flex: none; transform-origin: 4px 50%; } /* turns around the arrow itself, not the middle of its room */
+}

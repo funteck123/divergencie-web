@@ -3,3 +3,8 @@
   .u2-report__pic { display: flex; flex-wrap: wrap; align-items: center; gap: var(--u2-space-2); }
   .u2-report__preview { display: block; width: 100%; max-height: 200px; object-fit: contain; object-position: left top; background: var(--u2-color-bg-subtle); border: 1px solid var(--u2-color-border); border-radius: var(--u2-radius); }
 }
+/* TKT-0459: the form is taller with a title and a category, so it scrolls inside the window; the picture opens the drawing view. */
+:not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#) {
+  .u2-dialog.u2-report { max-height: calc(100dvh - 32px); overflow-y: auto; }
+  .u2-report__open { display: block; width: 100%; padding: 0; background: none; border: 0; cursor: pointer; }
+}

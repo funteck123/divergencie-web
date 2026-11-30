@@ -4,6 +4,7 @@ import { requireSession, requireManagement } from "@/lib/authz";
 import { logAudit } from "@/lib/logging";
 import { parseImage, compressImage, saveTicketImage, ticketImageUrl } from "@/lib/ticketImage";
 import { sanitizeMeta, serverMeta } from "@/lib/ticketMeta";
+import { cleanCategory, cleanTitle } from "@/lib/ticketFields";
 import { canOpen, senderView, ticketsFor, MAX_REPLY, MAX_REPLIES } from "@/lib/ticketView";
 
 // Generic issue-reporting ticket — any authenticated account (any UserType,
@@ -70,7 +71,7 @@ export async function POST(req) {
     return NextResponse.json({ ticket: isManagement ? ticket : senderView(ticket) });
   }
 
-  const { message, attachmentUrl, image, meta } = body;
+  const { message, attachmentUrl, image, meta, title, category } = body;
   if (!message || !message.trim()) {
     return NextResponse.json({ error: "message is required." }, { status: 400 });
   }
@@ -91,6 +92,8 @@ export async function POST(req) {
     TicketID: await nextId(db, "TKT"),
     SenderUserID: session.userId,
     SenderUserType: session.userType,
+    Title: cleanTitle(title),
+    Category: cleanCategory(category),
     Message: message.trim(),
     AttachmentURL: (attachmentUrl || "").trim(),
     HasImage: false,
