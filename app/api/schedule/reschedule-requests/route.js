@@ -39,6 +39,7 @@ export async function GET(req) {
     .map((r) => ({
       ...r,
       RequesterName: nameOf(r.RequestedBy),
+      RequesterType: db.users.find((u) => u.UserID === r.RequestedBy)?.UserType || "",
       Slot: db.scheduleItems.find((s) => s.ScheduleID === r.ScheduleItemID) || null,
     }));
   return NextResponse.json({ rescheduleRequests: pending });

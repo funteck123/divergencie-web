@@ -53,6 +53,7 @@ export function ScheduleView() {
 
   const reqColumns: Column<RescheduleRequest>[] = [
     { id: "service", header: "Service", lines: 2, sortValue: (r) => r.Slot?.ServiceName ?? "", cell: (r) => r.Slot?.ServiceName || "—" },
+    { id: "type", header: "Account type", width: 120, sortValue: (r) => r.RequesterType ?? "", cell: (r) => r.RequesterType || "—" },
     { id: "by", header: "Requested by", width: 170, sortValue: (r) => r.RequesterName, cell: (r) => r.RequesterName },
     { id: "current", header: "Current", width: 150, cell: (r) => (r.Slot ? `${formatDate(r.Slot.RescheduledDate || r.Slot.Date) as string} ${r.Slot.RescheduledTime || r.Slot.Time}` : "—") },
     { id: "requested", header: "Requested", width: 150, sortValue: (r) => `${r.RequestedDate} ${r.RequestedTime}`, cell: (r) => `${formatDate(r.RequestedDate) as string} ${r.RequestedTime}` },
@@ -92,7 +93,7 @@ export function ScheduleView() {
         </section>
       )}
 
-      <div className="u2-split u2-split--top">
+      <div className="u2-split u2-split--top u2-split--wide-right">
         <OfferSlot items={items} openIds={sched.data?.openPoolSlotIds ?? []} services={services.data ?? []} loading={sched.isPending} />
         <ServiceSchedule items={items} attendance={att} enrollments={enrollments.data ?? []} requests={reqs} conflictIds={conflicts} loading={sched.isPending} onOpen={setResolveId} />
       </div>
@@ -144,15 +145,14 @@ function OfferSlot({ items, openIds, services, loading }: { items: readonly Sche
   return (
     <section className="u2-box">
       <h2>Offer a Trial / Interview Slot</h2>
-      <p className="u2-muted">Open pool: any Trial or Interview account can request a slot; several requests on the same slot are fine. Management approves one, which locks the slot and (for Trial) bills one month in advance for that service.</p>
       <form onSubmit={submit} className="u2-form">
+        <div className="u2-grid2">
         <Field label="Slot type">
           <Combobox value={serviceType} onChange={(v) => { setServiceType(v); setServiceId(""); }} options={BOOKING_TYPES.map((t) => ({ value: t, label: BOOKING_LABEL[t] ?? t }))} />
         </Field>
         <Field label="Service">
           <Combobox value={serviceId} onChange={setServiceId} placeholder="Select service…" options={eligible.map((s) => ({ value: s.ServiceID, label: s.Name }))} />
         </Field>
-        <div className="u2-grid2">
           <Field label="Date"><TextInput type="date" value={date} onChange={(e) => setDate(e.target.value)} required /></Field>
           <Field label="Time" hint="IST (India)"><TextInput type="time" value={time} onChange={(e) => setTime(e.target.value)} required /></Field>
           <Field label="Duration (hrs)"><TextInput type="number" step="0.5" value={duration} onChange={(e) => setDuration(e.target.value)} /></Field>
@@ -213,7 +213,7 @@ function ServiceSchedule({ items, attendance, enrollments, requests, conflictIds
   return (
     <section className="u2-box">
       <h2>Service Schedule (auto-generated)</h2>
-      <div className="u2-cluster">
+      <div className="u2-cluster u2-cluster--tight">
         <div className="u2-seg" role="group" aria-label="Schedule view">
           {VIEWS.map((v) => (
             <button key={v.id} type="button" className="u2-seg__btn" aria-pressed={view === v.id} data-on={view === v.id} onClick={() => void setView(v.id === "agenda" ? null : v.id)}>

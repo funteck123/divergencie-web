@@ -1,9 +1,9 @@
 "use client";
 
 import * as Popover from "@radix-ui/react-popover";
-import { useId, useMemo, useState, type ReactNode } from "react";
+import { useId, useMemo, useState, type ReactNode, Fragment } from "react";
 import { Button } from "./Button";
-import { activeFilterCount, distinctValues, toggleFilter, type Cell, type Filters } from "./tableTools";
+import { activeFilterCount, distinctValues, toggleFilter, type Cell, type Filters, groupLevels, MAX_GROUP_LEVELS } from "./tableTools";
 
 export interface ToolColumn<T> { id: string; header: string; get: (r: T) => Cell; show?: (value: string) => string }
 
@@ -33,6 +33,7 @@ export function TableTools<T>({ caption, columns, rows, filters, onFilters, grou
 }) {
   const [open, setOpen] = useState(false);
   const groupId = useId();
+  const levels = groupLevels(group).filter((l) => columns.some((c) => c.id === l));
   const n = activeFilterCount(filters);
   const groupable = useMemo(() => columns.filter((c) => distinctValues(rows, c.get).length <= GROUPABLE_MAX), [columns, rows]);
   const label = (id: string) => columns.find((c) => c.id === id)?.header ?? id;
@@ -56,10 +57,19 @@ export function TableTools<T>({ caption, columns, rows, filters, onFilters, grou
 
       <span className="u2-tt__group">
         <label htmlFor={groupId}>Group by</label>
-        <select id={groupId} className="u2-input" value={group} onChange={(e) => onGroup(e.target.value)}>
-          <option value="">None</option>
-          {groupable.map((c) => <option key={c.id} value={c.id}>{c.header}</option>)}
-        </select>
+        {/* TKT-0480: one list, then "Then by" for a second and third level once the level before it is chosen. */}
+        {Array.from({ length: Math.min(levels.length + 1, MAX_GROUP_LEVELS) }, (_, i) => (
+          <Fragment key={i}>
+            {i > 0 && <span className="u2-muted">then</span>}
+            <select
+              id={i === 0 ? groupId : undefined} className="u2-input" aria-label={i === 0 ? undefined : `Then by, level ${i + 1}`} value={levels[i] ?? ""}
+              onChange={(e) => onGroup((e.target.value ? [...levels.slice(0, i), e.target.value, ...levels.slice(i + 1).filter((l) => l !== e.target.value)] : levels.slice(0, i)).join(","))}
+            >
+              <option value="">{i === 0 ? "None" : "Nothing"}</option>
+              {groupable.filter((c) => c.id === levels[i] || !levels.slice(0, i).includes(c.id)).map((c) => <option key={c.id} value={c.id}>{c.header}</option>)}
+            </select>
+          </Fragment>
+        ))}
         {!onMakeDefault ? null : group !== defaultGroup ? (
           <Button size="sm" variant="ghost" onClick={onMakeDefault}>Make default</Button>
         ) : group !== "" ? (

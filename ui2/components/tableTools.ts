@@ -85,3 +85,17 @@ export function writeGroupDefault(storage: Pick<Storage, "setItem" | "removeItem
     /* not kept */
   }
 }
+
+/** TKT-0480: up to three levels of grouping, kept as one text ("type,by") so a saved default holds the whole chain. */
+export const MAX_GROUP_LEVELS = 3;
+export const groupLevels = (value: string): string[] => [...new Set(value.split(",").filter(Boolean))].slice(0, MAX_GROUP_LEVELS);
+
+export interface GroupNode<T> { key: string; path: string; level: number; rows: T[]; children: GroupNode<T>[] | null }
+
+/** Rows split by the first column, each group split again by the next, and so on. `path` names a group among all of them (for opening and closing). */
+export function groupTree<T>(rows: readonly T[], gets: readonly ((r: T) => Cell)[], level = 0, parent = ""): GroupNode<T>[] {
+  return groupRows(rows, gets[level]!).map((g) => {
+    const path = parent ? `${parent}\u001f${g.key}` : g.key;
+    return { key: g.key, path, level, rows: g.rows, children: level + 1 < gets.length ? groupTree(g.rows, gets, level + 1, path) : null };
+  });
+}

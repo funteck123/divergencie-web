@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { clsx } from "clsx";
 import { useMediaQuery } from "@/ui2/lib/useMediaQuery";
 import { TableTools } from "./TableTools";
-import { applyFilters, groupRows, nestRows, readGroupDefault, writeGroupDefault, type Cell, type Filters } from "./tableTools";
+import { applyFilters, nestRows, readGroupDefault, writeGroupDefault, type Cell, type Filters, groupLevels, groupTree, type GroupNode } from "./tableTools";
 import "./DataTable.css";
 
 export interface Column<T> {
@@ -194,12 +194,13 @@ export function DataTable<T>({ rows, columns, rowKey, caption, initialSort, load
   const bodyRef = useRef<HTMLTableSectionElement>(null);
   const [view, setView] = useState({ top: 0, height: 700 });
   const [rowH, setRowH] = useState(37);
-  const grouping = groupBy && getters[groupBy] ? groupBy : "";
+  const levels = useMemo(() => groupLevels(groupBy).filter((l) => getters[l]), [groupBy, getters]);
+  const grouping = levels.join(",");
   useEffect(() => { onGrouping?.(grouping); }, [grouping, onGrouping]);
-  const groups = useMemo(() => (grouping ? groupRows(sorted, getters[grouping] as (r: T) => Cell) : null), [sorted, grouping, getters]);
+  const groups = useMemo(() => (levels.length ? groupTree(sorted, levels.map((l) => getters[l] as (r: T) => Cell)) : null), [sorted, levels, getters]);
   const groupOpen = (key: string) => flipped.has(key); // TKT-0431: every group starts closed; `flipped` holds the ones the person opened
   const flipGroup = (key: string) => setFlipped((f) => { const n = new Set(f); if (n.has(key)) n.delete(key); else n.add(key); return n; });
-  const nesting = nest && grouping !== nest.column ? nest : null;
+  const nesting = nest && !levels.includes(nest.column) ? nest : null;
   const [opened, setOpened] = useState<ReadonlySet<string>>(new Set()); // the nested lines the person has opened
   const flipNest = (key: string) => setOpened((o) => { const n = new Set(o); if (n.has(key)) n.delete(key); else n.add(key); return n; });
   const windowed = !phone && !grouping && !nesting && sorted.length > WINDOW_AFTER;
@@ -242,8 +243,7 @@ export function DataTable<T>({ rows, columns, rowKey, caption, initialSort, load
       </div>
     );
   }
-  const groupColumn = columns.find((c) => c.id === grouping);
-  const groupLabel = (key: string) => `${groupColumn?.header}: ${groupColumn?.valueLabel?.(key) ?? key}`;
+  const groupLabel = (level: number, key: string) => { const c = columns.find((x) => x.id === levels[level]); return `${c?.header}: ${c?.valueLabel?.(key) ?? key}`; };
   const tools = toolColumns.length > 0 && rows.length > 1 ? (
     <TableTools caption={caption} columns={toolColumns} rows={rows} filters={filters} onFilters={setFilters} group={grouping} onGroup={(id) => { setGroupChoice({ caption, id }); setFlipped(new Set()); }} shown={sorted.length}
       defaultGroup={defaultGroup} onMakeDefault={makeDefaultGroup ? () => { writeGroupDefault(window.localStorage, caption, grouping); setDefaultVersion((v) => v + 1); } : undefined} end={toolbarEnd} />
@@ -291,12 +291,14 @@ export function DataTable<T>({ rows, columns, rowKey, caption, initialSort, load
       <>
         {toolsNode}
         {groups ? (
-          groups.map((g) => (
-            <section key={g.key} className="u2-group">
-              <GroupHeader label={groupLabel(g.key)} count={g.rows.length} open={groupOpen(g.key)} onToggle={() => flipGroup(g.key)} />
-              {groupOpen(g.key) && <ul className="u2-cards" aria-label={`${caption}, ${g.key}`}>{cardItems(g.rows, g.key)}</ul>}
-            </section>
-          ))
+          (function cardsOf(list: GroupNode<T>[]): ReactNode {
+            return list.map((g) => (
+              <section key={g.path} className="u2-group" data-level={g.level}>
+                <GroupHeader label={groupLabel(g.level, g.key)} level={g.level} count={g.rows.length} open={groupOpen(g.path)} onToggle={() => flipGroup(g.path)} />
+                {groupOpen(g.path) && (g.children ? cardsOf(g.children) : <ul className="u2-cards" aria-label={`${caption}, ${g.key}`}>{cardItems(g.rows, g.path)}</ul>)}
+              </section>
+            ));
+          })(groups)
         ) : (
           <ul className="u2-cards" aria-label={caption}>{cardItems(sorted, "")}</ul>
         )}
@@ -388,11 +390,13 @@ export function DataTable<T>({ rows, columns, rowKey, caption, initialSort, load
         </thead>
         <tbody ref={bodyRef}>
           {groups ? (
-            groups.map((g) => (
-              <GroupRows key={g.key} span={span} label={groupLabel(g.key)} count={g.rows.length} open={groupOpen(g.key)} onToggle={() => flipGroup(g.key)}>
-                {groupOpen(g.key) ? renderList(g.rows, g.key) : null}
-              </GroupRows>
-            ))
+            (function rowsOf(list: GroupNode<T>[]): ReactNode {
+              return list.map((g) => (
+                <GroupRows key={g.path} span={span} level={g.level} label={groupLabel(g.level, g.key)} count={g.rows.length} open={groupOpen(g.path)} onToggle={() => flipGroup(g.path)}>
+                  {!groupOpen(g.path) ? null : g.children ? rowsOf(g.children) : renderList(g.rows, g.path)}
+                </GroupRows>
+              ));
+            })(groups)
           ) : (
             <>
               {windowed && from > 0 && <Spacer height={from * rowH} span={span} />}
@@ -407,20 +411,20 @@ export function DataTable<T>({ rows, columns, rowKey, caption, initialSort, load
   );
 }
 
-function GroupHeader({ label, count, open, onToggle }: { label: string; count: number; open: boolean; onToggle: () => void }) {
+function GroupHeader({ label, level = 0, count, open, onToggle }: { label: string; level?: number; count: number; open: boolean; onToggle: () => void }) {
   return (
-    <button type="button" className="u2-group__head" aria-expanded={open} onClick={onToggle}>
+    <button type="button" className="u2-group__head" data-level={level} aria-expanded={open} onClick={onToggle}>
       <span className="u2-topic__arrow" aria-hidden="true">▶</span> {label} <span className="u2-muted">({count})</span>
     </button>
   );
 }
 
-function GroupRows({ span, label, count, open, onToggle, children }: { span: number; label: string; count: number; open: boolean; onToggle: () => void; children: ReactNode }) {
+function GroupRows({ span, label, level = 0, count, open, onToggle, children }: { span: number; level?: number; label: string; count: number; open: boolean; onToggle: () => void; children: ReactNode }) {
   return (
     <>
       <tr className="u2-table__group">
         <td colSpan={span}>
-          <GroupHeader label={label} count={count} open={open} onToggle={onToggle} />
+          <GroupHeader label={label} level={level} count={count} open={open} onToggle={onToggle} />
         </td>
       </tr>
       {children}

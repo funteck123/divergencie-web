@@ -241,6 +241,7 @@ export interface RescheduleRequest {
   RescheduleRequestID: string;
   ScheduleItemID: string;
   RequesterName: string;
+  RequesterType?: string;
   RequestedDate: string;
   RequestedTime: string;
   Slot?: ScheduleItem;

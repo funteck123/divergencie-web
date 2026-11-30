@@ -5,11 +5,13 @@ All notable changes to this project will be documented in this file. See [commit
 ## [Unreleased]
 
 ### Added
+- Tables group up to three levels deep ("Group by ... then ..."), and Make default keeps the whole chain; reschedule requests can group by account type (TKT-0480).
 - Admin: Recordings tab with totals (recorded, mapped, processed, on YouTube, in portal, visible, hidden), a by-chapter table and the full recording list; the catalogue is published to private storage.
 - Recording Library in a course layout like Khan Academy: course page with a square per lesson, chapter pages, lesson page with Up next; watched progress by button or at 80 per cent, kept across devices; one chapter per name (TKT-0467).
 - Syllabus Viewer: Draw on this, on every syllabus picture, with pen, highlighter, box, arrow, undo and clear; the marks stay on this device (TKT-0464).
 
 ### Changed
+- Schedule page: agenda columns line up, the slot form is compact and its explanation moved to docs/admin-guide.md, the schedule panel is wider (TKT-0481).
 - Student page: Filter and Group by share the search line; plain links in My Info; short day names and teacher initials; Batch and Type beside the service (TKT-0472, TKT-0473). Pipeline: a pending request is one line (TKT-0476).
 - Syllabus Viewer shows a student only their enrolled subjects (TKT-0474). Make default sits beside the schedule view buttons (TKT-0471). Services tree names the unnamed group "Others" (TKT-0477).
 - DC Whiteboard works like Microsoft Whiteboard: toolbar along the bottom with undo first, wheel zooms, dragging empty space moves the board (Shift+drag selects), Settings gear, same shortcuts (TKT-0469).
