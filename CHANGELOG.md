@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file. See [commit
 
 ## [Unreleased]
 
+### Next.js 16.4.6 (security advisories, 30 Nov 2026)
+- `next` and `eslint-config-next` 16.4.3 to 16.4.6: seven moderate advisories for `next` no longer show in `npm audit`. Still open: `pdfjs-dist` (high, needs a major version) and the Sentry packages (moderate).
+- Checked: unit tests, build, and all browser journeys. The journeys that failed also fail on the old version or were fixed separately.
+
 ### Report an issue and My Info; tickets raised while impersonating (TKT-0461, 30 Nov 2026)
 - A title or a description is enough to send a report (not both). The word "optional" and the link hint are gone.
 - My Info is laid out in named blocks (Account, Study, Work, Contact, Region, Links), each label above its value, so a long email wraps inside its own block.
