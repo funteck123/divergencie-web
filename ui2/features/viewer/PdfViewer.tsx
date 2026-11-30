@@ -3,8 +3,12 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button, LinkButton } from "@/ui2/components/Button";
+import { ReportIssueDialog } from "@/ui2/components/ReportIssue";
+import { captureScreen, SKIP_ATTRIBUTE } from "@/ui2/lib/captureScreen";
+import { collectTicketMeta } from "@/ui2/lib/ticketMeta";
 import { pdfFileName } from "@/ui2/features/solver/solverLogic";
-import { clampPage, clampScale, fitWidthScale, loadErrorMessage, pageLabel, pagesToRender, stepScale } from "./viewerLogic";
+import { fetchFile, saveFile } from "./fetchFile";
+import { clampPage, clampScale, downloadLabel, fitWidthScale, loadErrorMessage, openingScale, pageLabel, pagesToRender, stepScale } from "./viewerLogic";
 import "./viewer.css";
 
 // pdf.js (the legacy build, which also runs on older phones) is loaded only when a viewer opens, and its worker is our own static file.
@@ -12,12 +16,10 @@ type PdfDoc = import("pdfjs-dist").PDFDocumentProxy;
 type PdfPage = import("pdfjs-dist").PDFPageProxy;
 const WORKER_SRC = "/ui2/pdf/pdf.worker.min.mjs";
 
-async function openDocument(url: string, onProgress: (loaded: number, total: number) => void): Promise<PdfDoc> {
+async function openDocument(bytes: Uint8Array): Promise<PdfDoc> {
   const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
   pdfjs.GlobalWorkerOptions.workerSrc = WORKER_SRC;
-  const task = pdfjs.getDocument({ url, withCredentials: true });
-  task.onProgress = ({ loaded, total }: { loaded: number; total: number }) => onProgress(loaded, total);
-  return task.promise;
+  return pdfjs.getDocument({ data: bytes.slice() }).promise; // a copy: pdf.js takes ownership of what it is given, and Save needs the original
 }
 
 /** One page: an empty box of the right size until it is near the screen, then a canvas. Pages far away give their canvas back. */
@@ -87,10 +89,26 @@ export interface PdfViewerProps {
 }
 
 /**
- * The in-house PDF viewer (TKT-0426): opens full screen from "View notes", shows the file page by page (a big file is usable before the last page
- * arrives), with a page counter, zoom, fit to width, and a Download button inside it.
+ * The in-house PDF viewer (TKT-0426): opens full screen from "View notes", downloads the whole file first (with the size shown), then shows it page by page
+ * with a page box, zoom and fit to width. Back, the Escape key and the phone's own back button close it; Save keeps a copy; the camera reports a problem.
  */
 export function PdfViewer({ open, onOpenChange, url, title }: PdfViewerProps) {
+  // The phone's back button (and the browser's) closes the viewer instead of leaving the page behind it.
+  const close = useRef(onOpenChange);
+  useEffect(() => { close.current = onOpenChange; });
+  const leaving = useRef<number | undefined>(undefined);
+  useEffect(() => {
+    if (!open) return;
+    window.clearTimeout(leaving.current); // reopened at once (development mounts effects twice): keep the entry we already have
+    if (!window.history.state?.u2pdf) window.history.pushState({ ...window.history.state, u2pdf: true }, "");
+    const back = () => close.current(false);
+    window.addEventListener("popstate", back);
+    return () => {
+      window.removeEventListener("popstate", back);
+      // closed from inside: take our own history entry away again
+      leaving.current = window.setTimeout(() => { if (window.history.state?.u2pdf) window.history.back(); }, 0);
+    };
+  }, [open]);
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
@@ -105,7 +123,9 @@ export function PdfViewer({ open, onOpenChange, url, title }: PdfViewerProps) {
 function Inner({ url, title, onClose }: { url: string; title: string; onClose: () => void }) {
   const [doc, setDoc] = useState<PdfDoc | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [progress, setProgress] = useState<number | null>(null);
+  const [got, setGot] = useState<{ loaded: number; total: number }>({ loaded: 0, total: 0 });
+  const [bytes, setBytes] = useState<Uint8Array<ArrayBuffer> | null>(null);
+  const [report, setReport] = useState<{ key: number; shot: string | null; meta: Record<string, unknown> } | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [scale, setScale] = useState(1);
   const [firstSize, setFirstSize] = useState({ w: 612, h: 792 });
@@ -118,12 +138,16 @@ function Inner({ url, title, onClose }: { url: string; title: string; onClose: (
   useEffect(() => {
     let alive = true;
     let opened: PdfDoc | null = null;
+    const stop = new AbortController();
     fitted.current = false;
     void (async () => {
       try {
         setError(null);
-        setProgress(0);
-        const d = await openDocument(url, (loaded, tot) => alive && setProgress(tot > 0 ? Math.min(1, loaded / tot) : null));
+        setGot({ loaded: 0, total: 0 });
+        const file = await fetchFile(url, (loaded, total) => alive && setGot({ loaded, total }), stop.signal);
+        if (!alive) return;
+        setBytes(file);
+        const d = await openDocument(file);
         if (!alive) return void d.destroy();
         opened = d;
         const first = await d.getPage(1);
@@ -131,10 +155,9 @@ function Inner({ url, title, onClose }: { url: string; title: string; onClose: (
         if (!alive) return;
         setFirstSize({ w: vp.width, h: vp.height });
         setTotal(d.numPages);
-        const room = (scroller.current?.clientWidth ?? 0) - 24;
         if (!fitted.current) {
           fitted.current = true;
-          setScale(fitWidthScale(vp.width, room));
+          setScale(openingScale(vp.width, vp.height, (scroller.current?.clientWidth ?? 0) - 24, (scroller.current?.clientHeight ?? 0) - 24));
         }
         setDoc(d);
       } catch (e) {
@@ -143,6 +166,7 @@ function Inner({ url, title, onClose }: { url: string; title: string; onClose: (
     })();
     return () => {
       alive = false;
+      stop.abort();
       void opened?.destroy();
     };
   }, [url, attempt]);
@@ -167,15 +191,27 @@ function Inner({ url, title, onClose }: { url: string; title: string; onClose: (
     setScale(fitWidthScale(firstSize.w, (scroller.current?.clientWidth ?? 0) - 24));
   }
 
+  async function takeReport() {
+    const meta = collectTicketMeta();
+    const shot = await captureScreen();
+    setReport((r) => ({ key: (r?.key ?? 0) + 1, shot, meta }));
+  }
+  const name = pdfFileName(title);
+
   return (
     <>
       <div className="u2-pdfv__bar">
+        <Button size="sm" variant="ghost" onDark onClick={onClose} aria-label="Back, close the file">‹ Back</Button>
         <Dialog.Title className="u2-pdfv__title" title={title}>{title}</Dialog.Title>
-        <LinkButton variant="primary" size="md" href={url} download={pdfFileName(title)} aria-label={`Download ${pdfFileName(title)}`}>Download</LinkButton>
-        <Button variant="ghost" onDark onClick={onClose}>Close</Button>
+        <button type="button" className="u2-pdfv__icon" {...{ [SKIP_ATTRIBUTE]: "" }} aria-label="Take a screenshot and report an issue" title="Report an issue" onClick={() => void takeReport()}>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+            <circle cx="12" cy="13" r="4" />
+          </svg>
+        </button>
+        <Button size="sm" variant="primary" disabled={!bytes} disabledReason="Still downloading." aria-label={`Save ${name}`} onClick={() => bytes && void saveFile(bytes, name)}>Save</Button>
       </div>
       <div className="u2-pdfv__tools" role="toolbar" aria-label="Viewer controls">
-        <span className="u2-pdfv__count" role="status">{pageLabel(current, total)}</span>
         <form
           className="u2-pdfv__goto"
           onSubmit={(e) => {
@@ -184,28 +220,31 @@ function Inner({ url, title, onClose }: { url: string; title: string; onClose: (
             setTyped("");
           }}
         >
-          <input className="u2-pdfv__input" inputMode="numeric" aria-label="Go to page" placeholder="Page" value={typed} onChange={(e) => setTyped(e.target.value.replace(/\D/g, "").slice(0, 4))} disabled={!doc} />
-          <Button type="submit" variant="secondary" disabled={!doc || !typed}>Go</Button>
+          <input className="u2-pdfv__input" inputMode="numeric" enterKeyHint="go" aria-label="Go to page" placeholder={String(current)} value={typed} onChange={(e) => setTyped(e.target.value.replace(/\D/g, "").slice(0, 4))} disabled={!doc} />
+          <span className="u2-pdfv__of" aria-hidden="true">/ {total ?? "…"}</span>
+          <button type="submit" className="u2-visually-hidden" disabled={!doc || !typed}>Go</button>
         </form>
-        <Button variant="secondary" aria-label="Zoom out" disabled={!doc} onClick={() => setScale((s) => stepScale(s, -1))}>−</Button>
+        <span className="u2-visually-hidden" role="status">{pageLabel(current, total)}</span>
+        <Button size="sm" variant="ghost" aria-label="Zoom out" disabled={!doc} onClick={() => setScale((s) => stepScale(s, -1))}>−</Button>
         <span className="u2-pdfv__zoom" aria-live="polite">{Math.round(clampScale(scale) * 100)}%</span>
-        <Button variant="secondary" aria-label="Zoom in" disabled={!doc} onClick={() => setScale((s) => stepScale(s, 1))}>+</Button>
-        <Button variant="secondary" disabled={!doc} onClick={fit}>Fit width</Button>
+        <Button size="sm" variant="ghost" aria-label="Zoom in" disabled={!doc} onClick={() => setScale((s) => stepScale(s, 1))}>+</Button>
+        <Button size="sm" variant="ghost" disabled={!doc} onClick={fit}>Fit width</Button>
       </div>
+      {report && <ReportIssueDialog key={report.key} open onOpenChange={(o) => !o && setReport(null)} shot={report.shot} meta={report.meta} />}
       <div ref={scroller} className="u2-pdfv__scroll">
         {error ? (
           <div className="u2-pdfv__msg" role="alert">
             <p>{error}</p>
             <div className="u2-cluster">
               <Button variant="primary" onClick={() => setAttempt((a) => a + 1)}>Try again</Button>
-              <LinkButton variant="secondary" size="md" href={url} download={pdfFileName(title)}>Download instead</LinkButton>
+              <LinkButton variant="secondary" size="md" href={url} download={name}>Download instead</LinkButton>
             </div>
           </div>
         ) : !doc || !total ? (
           <div className="u2-pdfv__msg" role="status">
-            <p>Loading the file{progress !== null && progress > 0 ? `: ${Math.round(progress * 100)}%` : "…"}</p>
-            <progress className="u2-pdfv__progress" max={1} value={progress ?? undefined} aria-label="Loading progress" />
-            <p className="u2-muted">Large files can take a few seconds. You can already download it.</p>
+            <p>{bytes ? "Opening the file…" : `Downloading the file: ${downloadLabel(got.loaded, got.total)}`}</p>
+            <progress className="u2-pdfv__progress" max={1} value={got.total ? Math.min(1, got.loaded / got.total) : undefined} aria-label="Download progress" />
+            <p className="u2-muted">It opens here as soon as it has arrived.</p>
           </div>
         ) : (
           Array.from({ length: total }, (_, i) => i + 1).map((n) => <PageView key={`${n}`} doc={doc} number={n} scale={scale} active={active.has(n)} firstSize={firstSize} onSeen={seen} />)

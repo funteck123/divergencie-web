@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clampPage, clampScale, fitWidthScale, loadErrorMessage, MAX_SCALE, MIN_SCALE, pageLabel, pagesToRender, stepScale } from "./viewerLogic";
+import { clampPage, clampScale, fitWidthScale, loadErrorMessage, MAX_SCALE, MIN_SCALE, pageLabel, pagesToRender, stepScale, downloadLabel, openingScale } from "./viewerLogic";
 
 describe("zoom", () => {
   it("keeps the zoom inside the range and treats junk as 1", () => {
@@ -52,5 +52,21 @@ describe("load errors", () => {
     expect(loadErrorMessage(new Error("Missing PDF"))).toMatch(/could not be found/);
     expect(loadErrorMessage(new Error("network down"))).toMatch(/try again, or download/);
     expect(loadErrorMessage(undefined)).toMatch(/try again/);
+  });
+});
+
+describe("opening size and download text", () => {
+  it("does not open a slide at 300 per cent on a laptop", () => {
+    const s = openingScale(431, 287, 1343, 560);
+    expect(s).toBeLessThan(2.1);
+    expect(287 * s).toBeLessThanOrEqual(561);
+  });
+  it("uses the full width on a phone and a reading width for a tall page on a laptop", () => {
+    expect(openingScale(612, 792, 366, 700)).toBeCloseTo(366 / 612);
+    expect(openingScale(612, 792, 1343, 560)).toBeCloseTo(900 / 612);
+  });
+  it("says how much has arrived", () => {
+    expect(downloadLabel(3_200_000, 18_700_000)).toBe("3.2 MB of 18.7 MB");
+    expect(downloadLabel(500_000, 0)).toBe("0.5 MB");
   });
 });

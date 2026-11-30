@@ -156,11 +156,14 @@ export async function GET(req, { params }) {
       const errBody = await upstream.json().catch(() => ({ error: `Upstream returned ${upstream.status}.` }));
       return NextResponse.json(errBody, { status: upstream.status });
     }
+    // The viewer shows "3.2 MB of 18.7 MB" while it downloads, so pass the size on when it is the size of the bytes we send (not of a compressed copy).
+    const size = upstream.headers.get("content-encoding") ? null : upstream.headers.get("content-length");
     return new NextResponse(upstream.body, {
       status: upstream.status,
       headers: {
         "Content-Type": upstream.headers.get("content-type") || "application/pdf",
         "Content-Disposition": upstream.headers.get("content-disposition") || "attachment",
+        ...(size ? { "Content-Length": size } : {}),
       },
     });
   }

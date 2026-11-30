@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file. See [commit
 
 ## [Unreleased]
 
+### Fixed
+- Notes viewer: a file now downloads fully first (with the size shown) and then opens inside the app, at a readable size (a slide no longer opens at 300% on a laptop). One slim toolbar, a Back button, the phone's back button closes it, and Save keeps a copy.
+- Syllabus Viewer, Question Solver, Recordings and Resources have a Back to My Dashboard button (TKT-0462).
+- The camera (report) button is plainly visible instead of faint, and the whiteboard and the notes viewer have one too.
+
 ### DC Classroom button on the student and teacher dashboards (30 Nov 2026)
 - A large "DC Classroom (Official)" button with a small link icon, directly under the page title, opens the class Zoom room in a new tab. Full width on a phone. It is also the first step of the student guide.
 - Check: `ui2/testing/e2e/classroom_button_journey.py`.

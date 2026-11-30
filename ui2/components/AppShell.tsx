@@ -34,6 +34,8 @@ const useImpersonator = () => {
  * (no switch back to the old UI: it was discontinued on 17 Nov 2026); the optional second tier holds the section tabs. On a phone the actions fold
  * into one menu. An admin viewing as someone else always sees the amber banner with Stop impersonating.
  */
+const SIDE_PAGES = ["/v2/syllabus", "/v2/question-solver", "/v2/recordings", "/v2/resources"];
+
 export function AppShell({ user, tabs, children }: { user: SessionUser; tabs?: readonly ShellTab[]; children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -166,6 +168,12 @@ export function AppShell({ user, tabs, children }: { user: SessionUser; tabs?: r
         </nav>
       )}
       <main id="u2-main" className={styles.main} style={{ ["--u2-sticky-top" as string]: tabs ? "calc(var(--u2-bar-height) + 53px)" : "var(--u2-bar-height)" }}>
+        {/* TKT-0462: a page opened from the dashboard (Syllabus Viewer, Question Solver, Recordings, a resource) gives a way back to it. */}
+        {!tabs && SIDE_PAGES.some((p) => pathname === p || pathname.startsWith(`${p}/`)) && (
+          <p style={{ marginBottom: "var(--u2-space-3)" }}>
+            <Link href={roleHomePath(user.UserType)} className="u2-pill">‹ Back to {admin ? "home" : "My Dashboard"}</Link>
+          </p>
+        )}
         {children}
       </main>
       <ReportIssueDialog key={reportKey} open={reporting} onOpenChange={setReporting} shot={reportShot} meta={reportMeta} />

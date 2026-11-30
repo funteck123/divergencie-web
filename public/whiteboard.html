@@ -165,7 +165,7 @@ body.pres #top,body.pres #tools,body.pres #props,body.pres #undo,body.pres #page
 </defs></svg>
 <div id="top"><a href="/v2" id="back" title="Back to DivergenCIE" aria-label="Back to DivergenCIE">&#8592;<span class="lb"> Back</span></a><span class="logo" aria-label="DC Whiteboard"><img src="/assets/images/logo.jpg" alt=""><span>Divergen<b>CIE</b></span><small class="lb">Whiteboard</small></span><span id="sess" class="lb" hidden></span>
 <input id="name" value="Untitled board" aria-label="Board name" maxlength="120"><span id="st"></span>
-<div class="tb"><button id="bBoards" title="Boards"><svg class="ic"><use href="#i-boards"/></svg><span class="lb">Boards</span></button><button id="bShare" title="Share and export"><svg class="ic"><use href="#i-share"/></svg><span class="lb">Share</span></button><button id="bMore" title="More: templates, present, theme, help"><svg class="ic"><use href="#i-menu"/></svg></button><button id="bSave" class="p" title="Save to your account now (Ctrl+S)"><svg class="ic"><use href="#i-save"/></svg><span class="lb">Save</span></button></div></div>
+<div class="tb"><button id="bBoards" title="Boards"><svg class="ic"><use href="#i-boards"/></svg><span class="lb">Boards</span></button><button id="bShare" title="Share and export"><svg class="ic"><use href="#i-share"/></svg><span class="lb">Share</span></button><button id="bMore" title="More: templates, present, theme, help"><svg class="ic"><use href="#i-menu"/></svg></button><button id="bReport" title="Take a picture of the board and report an issue" aria-label="Report an issue"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span class="lb">Report</span></button><button id="bSave" class="p" title="Save to your account now (Ctrl+S)"><svg class="ic"><use href="#i-save"/></svg><span class="lb">Save</span></button></div></div>
 <canvas id="cv" tabindex="0" role="application" aria-label="Whiteboard canvas. Tab cycles objects, arrow keys move the selection, Enter edits its text, question mark shows shortcuts."></canvas>
 <div id="ov"></div>
 <div id="tools" class="pn" role="toolbar" aria-label="Tools"></div>
@@ -1044,4 +1044,16 @@ function sessionBoards(){if(!SESSION)return listBoards();return fetch("/api/wb/l
 (function boot(){let want=(location.hash||"").slice(1);try{want=want||localStorage.getItem("wb_last_"+UID)||""}catch(e){}
  sessionBoards().then(L=>{const id=SESSION?(L[0]&&L[0].id):(L.some(b=>b.id===want)?want:(L[0]&&L[0].id));if(id)return fetchBoard(id).then(b=>{if(b)load(b);else return newBoard()});return newBoard()}).then(()=>{props();draw()}).catch(e=>{toast("Could not load board: "+e)})})();
 props();
-</script></body></html>
+</script><script>
+// TKT camera: the same report box as the rest of the portal, shown over the board in a frame. The picture is the board as it is on screen.
+(function(){
+ var b=document.getElementById("bReport"), frame=null;
+ function picture(){try{var c=document.getElementById("cv"),k=Math.min(1,1600/c.width),o=document.createElement("canvas");o.width=Math.round(c.width*k);o.height=Math.round(c.height*k);var x=o.getContext("2d");x.fillStyle=getComputedStyle(document.body).backgroundColor||"white";x.fillRect(0,0,o.width,o.height);x.drawImage(c,0,0,o.width,o.height);var ov=document.getElementById("ov");if(ov&&ov.width)x.drawImage(ov,0,0,o.width,o.height);return o.toDataURL("image/jpeg",0.72)}catch(e){return null}}
+ function meta(){return{page:location.pathname,title:document.title,viewport:innerWidth+"x"+innerHeight,screen:screen.width+"x"+screen.height,dpr:devicePixelRatio,lang:navigator.language,online:navigator.onLine,touch:matchMedia("(pointer: coarse)").matches,ui:"whiteboard",capturedAt:new Date().toISOString()}}
+ function close(){if(frame){frame.remove();frame=null;b.focus()}}
+ b.onclick=function(){if(frame)return;try{sessionStorage.setItem("u2.report",JSON.stringify({shot:picture(),meta:meta()}))}catch(e){sessionStorage.removeItem("u2.report")}
+  frame=document.createElement("iframe");frame.id="reportFrame";frame.title="Report an Issue";frame.src="/v2/report";frame.style.cssText="position:fixed;inset:0;width:100%;height:100%;border:0;z-index:1000;background:white";document.body.appendChild(frame)};
+ addEventListener("message",function(e){if(e.origin===location.origin&&e.data==="u2-report-closed")close()});
+})();
+</script>
+</body></html>

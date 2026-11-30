@@ -50,3 +50,20 @@ export function loadErrorMessage(err: unknown): string {
   if (/404|not found|missing/i.test(msg)) return "This file could not be found.";
   return "The file could not be loaded. Check your connection and try again, or download it instead.";
 }
+
+/** The widest a page is drawn when a file opens: wider than this is harder to read, and one slide then fills a laptop screen (it opened at 300%). */
+export const READING_WIDTH = 900;
+
+/** The zoom a file opens at: the width of the space but never wider than a comfortable page, and a landscape page also fits the height, so it is seen whole. */
+export function openingScale(pageWidth: number, pageHeight: number, roomWidth: number, roomHeight: number): number {
+  if (!(pageWidth > 0) || !(roomWidth > 0)) return 1;
+  let s = Math.min(roomWidth, READING_WIDTH) / pageWidth;
+  if (pageWidth > pageHeight && pageHeight > 0 && roomHeight > 0) s = Math.min(s, roomHeight / pageHeight);
+  return clampScale(s);
+}
+
+/** "3.2 MB of 18.7 MB", or just what has arrived when the size is not known. */
+export function downloadLabel(loaded: number, total: number): string {
+  const mb = (n: number) => `${(n / 1_000_000).toFixed(1)} MB`;
+  return total > 0 ? `${mb(Math.min(loaded, total))} of ${mb(total)}` : mb(loaded);
+}
