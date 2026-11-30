@@ -32,7 +32,8 @@ export function Card({ title, children, actions }: { title: string; children: Re
   );
 }
 
-const link = (url?: string) => (url ? <LinkButton href={url} target="_blank" title={url}>Open ↗</LinkButton> : "—");
+// TKT-0473: a plain link, so a row with a link is no taller than a row with text.
+const link = (url?: string) => (url ? <a href={url} target="_blank" rel="noreferrer" title={url}>Open ↗</a> : "—");
 
 /** TKT-0461: which block of the My Info panel each detail belongs to. A detail with no entry here is shown under Account, so none can go missing. */
 const INFO_GROUPS: [string, string[]][] = [
@@ -91,19 +92,23 @@ export function MyInfoCard({ user, linkedChildren }: { user: UserRecord; linkedC
 
 export function EnrollmentsCard({ services }: { services: readonly EnrolledService[] }) {
   const [q, setQ] = useState("");
+  const [toolsSlot, setToolsSlot] = useState<HTMLElement | null>(null);
   const rows = useMemo(() => services.filter((s) => !q.trim() || (s.Name || "").toLowerCase().includes(q.trim().toLowerCase())), [services, q]);
   const cols: Column<EnrolledService>[] = [
-    { id: "name", header: "Service", sortValue: (s) => s.Name, tip: (s) => s.Name, cell: (s) => s.Name },
+    { id: "name", header: "Service", width: 320, sortValue: (s) => s.Name, tip: (s) => s.Name, cell: (s) => s.Name },
     // Only when it applies: a service with no named batch (a role, a booklet) has nothing to show.
     ...(services.some((s) => s._myBatch) ? [{ id: "batch", header: "Batch", width: 90, sortValue: (s: EnrolledService) => s._myBatch, cell: (s: EnrolledService) => s._myBatch || "—" }] : []),
     { id: "type", header: "Type", width: 100, cell: (s) => s.Type },
     { id: "rate", header: "Rate", width: 130, cell: (s) => formatRate(s._myRate) as string },
-    { id: "occ", header: "Occurrences", width: 300, tip: (s) => occurrencesText(s), cell: (s) => <Sessions service={s} /> },
+    { id: "occ", header: "Occurrences", tip: (s) => occurrencesText(s), cell: (s) => <Sessions service={s} /> },
   ];
   return (
     <Card title="My Enrollments">
-      <input type="search" className="u2-search" placeholder="Search service…" aria-label="Search enrollments" value={q} onChange={(e) => setQ(e.target.value)} />
-      <DataTable caption="My enrollments" rows={rows} columns={cols} rowKey={(s) => s._key} initialSort={{ id: "name", dir: "asc" }} emptyText={services.length === 0 ? "No enrollments yet. Ask Management to enroll you in a Service." : "No matches."} />
+      <div className="u2-toolbar">
+        <div ref={setToolsSlot} />
+        <input type="search" className="u2-search u2-search--end" placeholder="Search service…" aria-label="Search enrollments" value={q} onChange={(e) => setQ(e.target.value)} />
+      </div>
+      <DataTable toolsInto={toolsSlot} caption="My enrollments" rows={rows} columns={cols} rowKey={(s) => s._key} initialSort={{ id: "name", dir: "asc" }} emptyText={services.length === 0 ? "No enrollments yet. Ask Management to enroll you in a Service." : "No matches."} />
     </Card>
   );
 }

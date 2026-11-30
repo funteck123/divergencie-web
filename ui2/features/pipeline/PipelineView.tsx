@@ -217,13 +217,13 @@ export function PipelineView() {
         {pendingRows.length === 0 && <p className="u2-muted">No pending requests.</p>}
         <div className="u2-rows">
           {pendingRows.map((row) => (
-            <div key={row._id} className="u2-box u2-box--inner">
-              <div className="u2-rowactions">
+            <div key={row._id} className="u2-box u2-box--inner u2-request">
+              <div className="u2-request__who">
                 <Badge kind="info">{row._type}</Badge>
                 <strong className="u2-strong">{row.RequesterName}</strong>
                 <span className="u2-muted">{serviceName(row.ServiceID)}</span>
-                <Button size="sm" variant="ghost" className="u2-danger-text u2-push" loading={busy.has(row._id)} onClick={() => void withBusy(row._id, () => decide(row, "reject"), "Rejected.")}>Reject</Button>
               </div>
+              <div className="u2-request__assign">
               <SlotAssign
                 serviceId={row.ServiceID}
                 openSlots={openSlots}
@@ -235,6 +235,8 @@ export function PipelineView() {
                   }, "Slot created and approved.");
                 }}
               />
+              </div>
+              <Button size="sm" variant="ghost" className="u2-danger-text" loading={busy.has(row._id)} onClick={() => void withBusy(row._id, () => decide(row, "reject"), "Rejected.")}>Reject</Button>
             </div>
           ))}
         </div>

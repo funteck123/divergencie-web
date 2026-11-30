@@ -6,6 +6,11 @@
   .u2-steps__now { color: var(--u2-color-text); font-weight: var(--u2-weight-bold); }
   .u2-steps__next { color: var(--u2-color-text-muted); }
   .u2-table .u2-steps { white-space: nowrap; flex-wrap: nowrap; }
+  /* TKT-0476: a pending request is one line: who, the slot, then the actions. */
+  .u2-request { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(0, 2fr) auto; align-items: center; gap: var(--u2-space-3); }
+  .u2-request__who { display: flex; flex-wrap: wrap; align-items: center; gap: var(--u2-space-2); min-width: 0; }
+  .u2-request__assign { display: grid; gap: var(--u2-space-1); min-width: 0; }
+  @media (max-width: 900px) { .u2-request { grid-template-columns: minmax(0, 1fr); } }
   .u2-slotpick { flex: 1 1 240px; min-width: 0; } /* wraps to its own line on a phone instead of shrinking to a sliver */
   .u2-pipeline-lanes { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(230px, 1fr); gap: var(--u2-space-3); overflow-x: auto; align-items: start; }
 }
