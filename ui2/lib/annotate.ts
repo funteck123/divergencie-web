@@ -1,5 +1,5 @@
 // TKT-0459: the drawing on a ticket picture. Strokes are kept in picture pixels, so the saved picture is sharp whatever size it was drawn at.
-export type Tool = "pen" | "box" | "arrow";
+export type Tool = "pen" | "highlight" | "box" | "arrow";
 export interface Point { x: number; y: number }
 export interface Stroke { tool: Tool; color: string; points: Point[] }
 
@@ -21,13 +21,17 @@ export function drawStroke(ctx: CanvasRenderingContext2D, s: Stroke, width: numb
   ctx.lineWidth = width;
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
+  // TKT-0464: a highlighter is a wide, see-through pen, so the words stay readable under it.
+  const marker = s.tool === "highlight";
+  ctx.globalAlpha = marker ? 0.35 : 1;
+  if (marker) ctx.lineWidth = width * 5;
   ctx.beginPath();
   if (s.tool === "box") {
     ctx.strokeRect(first.x, first.y, last.x - first.x, last.y - first.y);
     return;
   }
   ctx.moveTo(first.x, first.y);
-  if (s.tool === "pen") for (const p of s.points.slice(1)) ctx.lineTo(p.x, p.y);
+  if (s.tool === "pen" || marker) for (const p of s.points.slice(1)) ctx.lineTo(p.x, p.y);
   else ctx.lineTo(last.x, last.y);
   if (s.points.length === 1) ctx.lineTo(first.x + 0.1, first.y);
   ctx.stroke();
@@ -41,4 +45,5 @@ export function drawStroke(ctx: CanvasRenderingContext2D, s: Stroke, width: numb
     ctx.closePath();
     ctx.fill();
   }
+  ctx.globalAlpha = 1;
 }

@@ -14,6 +14,8 @@ import {
   TAG_OPTIONS, TAGS_STORAGE_KEY, chapterOf, exportFilename, exportHtml, flattenTagged, groupByLevel, imageSrc, leaderboardScope, nodeKeyOf, parseContentBlocks, parseTagStore, runningTotals, tagsOf, withTag,
   type Completion, type SyllabusData, type SyllabusMeta, type TagKey, type TagStore, type TopicNode,
 } from "./syllabusLogic";
+import { DrawableImage } from "./DrawableImage";
+import { drawKey } from "./drawStore";
 import "./syllabus.css";
 
 const readTags = (): TagStore => { try { return parseTagStore(window.localStorage.getItem(TAGS_STORAGE_KEY)); } catch { return {}; } };
@@ -64,13 +66,13 @@ export function SyllabusView({ user }: { user: SessionUser }) {
         {active && dataQ.isFetching && !dataQ.data && <p role="status">Digitizing…</p>}
         {active && dataQ.error && <p role="alert" className="u2-errorbox">{dataQ.error.message} <Button size="sm" variant="ghost" onClick={() => void dataQ.refetch()}>Try again</Button></p>}
         {active && dataQ.data?.error && <p role="alert" className="u2-errorbox">{dataQ.data.error}</p>}
-        {active && dataQ.data && !dataQ.data.error && <Outline key={active} filename={active} meta={meta} data={dataQ.data} tags={tags} setTag={setTag} raw={raw} setRaw={setRaw} />}
+        {active && dataQ.data && !dataQ.data.error && <Outline key={active} owner={user.UserID} filename={active} meta={meta} data={dataQ.data} tags={tags} setTag={setTag} raw={raw} setRaw={setRaw} />}
       </section>
     </div>
   );
 }
 
-function Outline({ filename, meta, data, tags, setTag, raw, setRaw }: { filename: string; meta: SyllabusMeta | undefined; data: SyllabusData; tags: TagStore; setTag: (key: string, label: string, tag: TagKey, on: boolean) => void; raw: boolean; setRaw: (b: boolean) => void }) {
+function Outline({ owner, filename, meta, data, tags, setTag, raw, setRaw }: { owner: string; filename: string; meta: SyllabusMeta | undefined; data: SyllabusData; tags: TagStore; setTag: (key: string, label: string, tag: TagKey, on: boolean) => void; raw: boolean; setRaw: (b: boolean) => void }) {
   const tree = data.tree ?? data.topics ?? [];
   const subject = meta?.subject || filename;
   function exportTagged() {
@@ -96,15 +98,13 @@ function Outline({ filename, meta, data, tags, setTag, raw, setRaw }: { filename
       </div>
       {data.sectionGuessed && <p className="u2-warnbox" role="status">This subject has no chapter literally titled &quot;Subject content&quot;. Showing chapter 3 as a best guess instead. Check it looks right.</p>}
       {data.overviewImage ? (
-        // eslint-disable-next-line @next/next/no-img-element -- served by the Syllabus Viewer through our proxy
-        <img className="u2-syl__img" src={imageSrc(data.overviewImage)} alt={`${subject} content overview`} loading="lazy" />
+        <DrawableImage className="u2-syl__img" src={imageSrc(data.overviewImage)} alt={`${subject} content overview`} storeKey={drawKey(owner, filename, data.overviewImage)} />
       ) : data.overviewImageMissing ? <p className="u2-warnbox" role="status">This subject&apos;s booklet uses an older template with no &quot;Content overview&quot; page. Showing chapters directly below instead.</p> : null}
-      {tree.length === 0 ? <p role="status">No topic headings detected in this booklet.</p> : <TopicTree nodes={tree} path="" filename={filename} tags={tags} setTag={setTag} />}
+      {tree.length === 0 ? <p role="status">No topic headings detected in this booklet.</p> : <TopicTree owner={owner} nodes={tree} path="" filename={filename} tags={tags} setTag={setTag} />}
       {data.formulaSheetImage && (
         <details>
           <summary>View formula/data sheet</summary>
-          {/* eslint-disable-next-line @next/next/no-img-element -- see above */}
-          <img className="u2-syl__img" src={imageSrc(data.formulaSheetImage)} alt={`${subject} formula sheet`} loading="lazy" />
+          <DrawableImage className="u2-syl__img" src={imageSrc(data.formulaSheetImage)} alt={`${subject} formula sheet`} storeKey={drawKey(owner, filename, data.formulaSheetImage)} />
         </details>
       )}
       {raw && <pre className="u2-rawjson" aria-label="Raw JSON">{JSON.stringify(data, null, 2)}</pre>}
@@ -112,11 +112,11 @@ function Outline({ filename, meta, data, tags, setTag, raw, setRaw }: { filename
   );
 }
 
-function TopicTree({ nodes, path, filename, tags, setTag }: { nodes: readonly TopicNode[]; path: string; filename: string; tags: TagStore; setTag: (key: string, label: string, tag: TagKey, on: boolean) => void }) {
-  return <>{nodes.map((t, i) => { const key = nodeKeyOf(path, i); return <Topic key={key} node={t} nodeKey={key} filename={filename} tags={tags} setTag={setTag} />; })}</>;
+function TopicTree({ owner, nodes, path, filename, tags, setTag }: { owner: string; nodes: readonly TopicNode[]; path: string; filename: string; tags: TagStore; setTag: (key: string, label: string, tag: TagKey, on: boolean) => void }) {
+  return <>{nodes.map((t, i) => { const key = nodeKeyOf(path, i); return <Topic key={key} owner={owner} node={t} nodeKey={key} filename={filename} tags={tags} setTag={setTag} />; })}</>;
 }
 
-function Topic({ node, nodeKey, filename, tags, setTag }: { node: TopicNode; nodeKey: string; filename: string; tags: TagStore; setTag: (key: string, label: string, tag: TagKey, on: boolean) => void }) {
+function Topic({ owner, node, nodeKey, filename, tags, setTag }: { owner: string; node: TopicNode; nodeKey: string; filename: string; tags: TagStore; setTag: (key: string, label: string, tag: TagKey, on: boolean) => void }) {
   const [open, setOpen] = useState(false);
   const mine = tagsOf(tags, filename, nodeKey);
   const kids = node.children ?? [];
@@ -140,8 +140,7 @@ function Topic({ node, nodeKey, filename, tags, setTag }: { node: TopicNode; nod
       </div>
       {open && (
         <div className="u2-topic__body">
-          {/* eslint-disable-next-line @next/next/no-img-element -- served by the Syllabus Viewer through our proxy */}
-          {node.image && <img src={imageSrc(node.image)} alt={node.title} loading="lazy" />}
+          {node.image && <DrawableImage src={imageSrc(node.image)} alt={node.title} storeKey={drawKey(owner, filename, node.image)} />}
           {node.content && (
             <details>
               <summary>View extracted text</summary>
@@ -149,7 +148,7 @@ function Topic({ node, nodeKey, filename, tags, setTag }: { node: TopicNode; nod
             </details>
           )}
           {!node.content && kids.length === 0 && <p className="u2-muted">No content text under this heading.</p>}
-          {kids.length > 0 && <TopicTree nodes={kids} path={nodeKey} filename={filename} tags={tags} setTag={setTag} />}
+          {kids.length > 0 && <TopicTree owner={owner} nodes={kids} path={nodeKey} filename={filename} tags={tags} setTag={setTag} />}
         </div>
       )}
     </div>

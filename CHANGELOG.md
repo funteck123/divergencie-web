@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file. See [commit
 
 ## [Unreleased]
 
+### Added
+- Syllabus Viewer: Draw on this, on every syllabus picture, with pen, highlighter, box, arrow, undo and clear; the marks stay on this device (TKT-0464).
+
 ### Changed
 - Student page (TKT-0470): Make default for the My Schedule view; calendar sessions in white on a darker colour, larger dates and day names; invoice search is a small box at the right of the Filter line; period groups read "2026 Nov"; Ctrl+Z undoes a mark when drawing on a ticket picture.
 - Student dashboard: the DC Classroom button sits in the title row beside How to use, at the same height (TKT-0468).
