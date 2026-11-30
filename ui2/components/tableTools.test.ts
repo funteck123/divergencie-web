@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { activeFilterCount, applyFilters, distinctValues, groupDefaultKey, groupRows, readGroupDefault, toggleFilter, valueKey, writeGroupDefault, type Filters } from "./tableTools";
+import { nestRows, activeFilterCount, applyFilters, distinctValues, groupDefaultKey, groupRows, readGroupDefault, toggleFilter, valueKey, writeGroupDefault, type Filters } from "./tableTools";
 
 const rows = [
   { id: 1, course: "IGCSE", batch: "B8", n: 3 }, { id: 2, course: "A Level", batch: "B9", n: 10 }, { id: 3, course: "IGCSE", batch: "", n: 2 },
@@ -59,5 +59,17 @@ describe("group by default", () => {
     const bad = { getItem: () => { throw new Error("denied"); }, setItem: () => { throw new Error("denied"); }, removeItem: () => { throw new Error("denied"); } };
     expect(readGroupDefault(bad, "t")).toBe("");
     expect(() => writeGroupDefault(bad, "t", "a")).not.toThrow();
+  });
+});
+
+describe("nestRows (TKT-0458)", () => {
+  it("joins rows of one key and keeps the order of first appearance", () => {
+    const rows = [{ p: "b", n: 1 }, { p: "a", n: 2 }, { p: "b", n: 3 }];
+    const out = nestRows(rows, (r) => r.p);
+    expect(out.map((g) => g.key)).toEqual(["b", "a"]);
+    expect(out[0]!.rows.map((r) => r.n)).toEqual([1, 3]);
+  });
+  it("gives an empty list for no rows", () => {
+    expect(nestRows([], () => "x")).toEqual([]);
   });
 });

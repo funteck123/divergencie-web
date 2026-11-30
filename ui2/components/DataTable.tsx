@@ -1,11 +1,11 @@
 "use client";
 
-import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Fragment, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { clsx } from "clsx";
 import { useMediaQuery } from "@/ui2/lib/useMediaQuery";
 import { TableTools } from "./TableTools";
-import { applyFilters, groupRows, readGroupDefault, writeGroupDefault, type Cell, type Filters } from "./tableTools";
+import { applyFilters, groupRows, nestRows, readGroupDefault, writeGroupDefault, type Cell, type Filters } from "./tableTools";
 import "./DataTable.css";
 
 export interface Column<T> {
@@ -51,6 +51,11 @@ export interface DataTableProps<T> {
   onSelectedChange?: (next: Set<string>) => void;
   /** Sets row highlight, for the row whose sheet is open. */
   activeKey?: string | null;
+  /**
+   * TKT-0458: rows with the same key show as one closed line that opens to the rows themselves. A key with one row shows that row as usual.
+   * `column` is the column that names the key (grouping by it turns nesting off, or each group would hold one closed line). `cell` fills the closed line.
+   */
+  nest?: { column: string; by: (row: T) => string; cell: (columnId: string, rows: T[]) => ReactNode };
 }
 
 /**
@@ -139,7 +144,7 @@ function Spacer({ height, span }: { height: number; span: number }) {
  * growing the table; the header stays pinned; sorting is by a typed accessor (blanks last, numbers numeric).
  * Rows are memoised so a keystroke in a filter re-renders only what changed.
  */
-export function DataTable<T>({ rows, columns, rowKey, caption, initialSort, loading, emptyText = "Nothing to show.", card, selected, onSelectedChange, activeKey, toolbarEnd, toolsInto, makeDefaultGroup = true, onGrouping }: DataTableProps<T>) {
+export function DataTable<T>({ rows, columns, rowKey, caption, initialSort, loading, emptyText = "Nothing to show.", card, selected, onSelectedChange, activeKey, toolbarEnd, toolsInto, makeDefaultGroup = true, onGrouping, nest }: DataTableProps<T>) {
   const [sort, setSort] = useState(initialSort ?? null);
   const phone = useMediaQuery("(max-width: 767px)");
 
@@ -192,7 +197,10 @@ export function DataTable<T>({ rows, columns, rowKey, caption, initialSort, load
   const groups = useMemo(() => (grouping ? groupRows(sorted, getters[grouping] as (r: T) => Cell) : null), [sorted, grouping, getters]);
   const groupOpen = (key: string) => flipped.has(key); // TKT-0431: every group starts closed; `flipped` holds the ones the person opened
   const flipGroup = (key: string) => setFlipped((f) => { const n = new Set(f); if (n.has(key)) n.delete(key); else n.add(key); return n; });
-  const windowed = !phone && !grouping && sorted.length > WINDOW_AFTER;
+  const nesting = nest && grouping !== nest.column ? nest : null;
+  const [opened, setOpened] = useState<ReadonlySet<string>>(new Set()); // the nested lines the person has opened
+  const flipNest = (key: string) => setOpened((o) => { const n = new Set(o); if (n.has(key)) n.delete(key); else n.add(key); return n; });
+  const windowed = !phone && !grouping && !nesting && sorted.length > WINDOW_AFTER;
   const onScroll = useCallback(() => {
     const el = wrapRef.current;
     if (el) setView((v) => (Math.abs(v.top - el.scrollTop) < 1 && v.height === el.clientHeight ? v : { top: el.scrollTop, height: el.clientHeight }));
@@ -258,6 +266,23 @@ export function DataTable<T>({ rows, columns, rowKey, caption, initialSort, load
         {render(r)}
       </li>
     );
+    const cardItems = (list: readonly T[], scope: string) => {
+      if (!nesting) return list.map(cardItem);
+      return nestRows(list, nesting.by).map((n) => {
+        if (n.rows.length === 1) return cardItem(n.rows[0] as T);
+        const key = `${scope}|${n.key}`;
+        const open = opened.has(key);
+        return (
+          <li key={key} className="u2-nest">
+            <button type="button" className="u2-group__head u2-nest__head" aria-expanded={open} onClick={() => flipNest(key)}>
+              <span className="u2-topic__arrow" aria-hidden="true">▶</span>
+              {columns.slice(0, 2).map((c) => <span key={c.id}>{nesting.cell(c.id, n.rows)}</span>)}
+            </button>
+            {open && <ul className="u2-cards">{n.rows.map(cardItem)}</ul>}
+          </li>
+        );
+      });
+    };
     return (
       <>
         {toolsNode}
@@ -265,11 +290,11 @@ export function DataTable<T>({ rows, columns, rowKey, caption, initialSort, load
           groups.map((g) => (
             <section key={g.key} className="u2-group">
               <GroupHeader label={`${columns.find((c) => c.id === grouping)?.header}: ${g.key}`} count={g.rows.length} open={groupOpen(g.key)} onToggle={() => flipGroup(g.key)} />
-              {groupOpen(g.key) && <ul className="u2-cards" aria-label={`${caption}, ${g.key}`}>{g.rows.map(cardItem)}</ul>}
+              {groupOpen(g.key) && <ul className="u2-cards" aria-label={`${caption}, ${g.key}`}>{cardItems(g.rows, g.key)}</ul>}
             </section>
           ))
         ) : (
-          <ul className="u2-cards" aria-label={caption}>{sorted.map(cardItem)}</ul>
+          <ul className="u2-cards" aria-label={caption}>{cardItems(sorted, "")}</ul>
         )}
       </>
     );
@@ -280,6 +305,33 @@ export function DataTable<T>({ rows, columns, rowKey, caption, initialSort, load
   const renderRow = (r: T, position: number) => {
     const id = rowKey(r);
     return <Row key={id} row={r} id={id} position={position} columns={columns} checked={selectable ? !!selected?.has(id) : null} active={activeKey === id} onToggle={selectable ? toggle : null} />;
+  };
+  const renderList = (list: readonly T[], scope: string) => {
+    if (!nesting) return list.map((r, i) => renderRow(r, i + 2));
+    return nestRows(list, nesting.by).map((n) => {
+      if (n.rows.length === 1) return renderRow(n.rows[0] as T, 2);
+      const key = `${scope}|${n.key}`;
+      const open = opened.has(key);
+      return (
+        <Fragment key={key}>
+          <tr className="u2-table__nest">
+            {selectable && <td className="u2-table__check" />}
+            {columns.map((c, i) => (
+              <td key={c.id} className={clsx(c.numeric && "u2-table__num", c.align && `u2-table__${c.align}`)}>
+                {i === 0 ? (
+                  <button type="button" className="u2-nest__toggle" aria-expanded={open} onClick={() => flipNest(key)}>
+                    <span className="u2-topic__arrow" aria-hidden="true">▶</span> <span className="u2-nest__label">{nesting.cell(c.id, n.rows)}</span>
+                  </button>
+                ) : (
+                  nesting.cell(c.id, n.rows)
+                )}
+              </td>
+            ))}
+          </tr>
+          {open && n.rows.map((r) => renderRow(r, 2))}
+        </Fragment>
+      );
+    });
   };
   return (
     <>
@@ -334,13 +386,13 @@ export function DataTable<T>({ rows, columns, rowKey, caption, initialSort, load
           {groups ? (
             groups.map((g) => (
               <GroupRows key={g.key} span={span} label={`${columns.find((c) => c.id === grouping)?.header}: ${g.key}`} count={g.rows.length} open={groupOpen(g.key)} onToggle={() => flipGroup(g.key)}>
-                {groupOpen(g.key) ? g.rows.map((r, i) => renderRow(r, i + 2)) : null}
+                {groupOpen(g.key) ? renderList(g.rows, g.key) : null}
               </GroupRows>
             ))
           ) : (
             <>
               {windowed && from > 0 && <Spacer height={from * rowH} span={span} />}
-              {sorted.slice(from, to).map((r, i) => renderRow(r, from + i + 2))}
+              {nesting ? renderList(sorted, "") : sorted.slice(from, to).map((r, i) => renderRow(r, from + i + 2))}
               {windowed && to < sorted.length && <Spacer height={(sorted.length - to) * rowH} span={span} />}
             </>
           )}

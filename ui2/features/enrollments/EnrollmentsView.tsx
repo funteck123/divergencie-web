@@ -85,6 +85,24 @@ export function EnrollmentsView() {
     [],
   );
 
+  // TKT-0458: one person's enrollments close into one line. A value shows on that line only when all of their rows agree on it.
+  const nest = useMemo(
+    () => ({
+      column: "person",
+      by: (r: Row) => r.UserID,
+      cell: (columnId: string, list: Row[]) => {
+        const same = (get: (r: Row) => string) => (list.every((r) => get(r) === get(list[0]!)) ? get(list[0]!) : "");
+        if (columnId === "person") return <strong className="u2-strong">{list[0]!._person}</strong>;
+        if (columnId === "service") return <span className="u2-muted">{list.length} services</span>;
+        if (columnId === "batch") return same((r) => r._batch);
+        if (columnId === "start") return same((r) => (r.StartDate ? (formatDate(r.StartDate) as string) : "Not set"));
+        if (columnId === "end") return same((r) => (r.EndDate ? (formatDate(r.EndDate) as string) : "Ongoing"));
+        return "";
+      },
+    }),
+    [],
+  );
+
   const loading = users.isPending || services.isPending || enrollments.isPending;
   const failed = users.error ?? services.error ?? enrollments.error;
   const counts = useMemo(() => {
@@ -114,7 +132,7 @@ export function EnrollmentsView() {
           Could not load enrollments: {failed.message}
         </div>
       ) : (
-        <DataTable caption={`${g} enrollments`} toolbarEnd={<Button variant="primary" onClick={() => setEnrolling(true)}>Enroll a {g}</Button>} rows={rows} columns={columns} rowKey={(r) => r.EnrolmentID} loading={loading} initialSort={{ id: "person", dir: "asc" }} emptyText={`No ${g.toLowerCase()} enrollments yet.`} />
+        <DataTable caption={`${g} enrollments`} toolbarEnd={<Button variant="primary" onClick={() => setEnrolling(true)}>Enroll a {g}</Button>} rows={rows} columns={columns} rowKey={(r) => r.EnrolmentID} nest={nest} loading={loading} initialSort={{ id: "person", dir: "asc" }} emptyText={`No ${g.toLowerCase()} enrollments yet.`} />
       )}
 
       <EnrollSheet open={enrolling} group={g} people={people.filter((u) => roleGroupOf(u) === g)} services={svcList} onClose={() => setEnrolling(false)} />

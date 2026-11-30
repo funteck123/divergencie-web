@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file. See [commit
 
 ## [Unreleased]
 
+### Enrollments: one person's rows open from a single line (TKT-0458, 30 Nov 2026)
+- A person with two or more enrollments shows as one closed line (name and number of services) that opens to the full rows. This works inside Group by too. Grouping by Person is unchanged, and a person with one enrollment looks as before.
+- On the closed line a batch, start or end date shows only when all the rows agree (desktop only; the phone line has the name and the count).
+- Checks: `ui2/testing/e2e/enrollments_nest_journey.py` (desktop, 390 px phone, with and without grouping); `enrollments_journey.py` updated.
+
 ### Fix: controls on a phone are one height (TKT-0456, 28 Nov 2026)
 - On a touch screen only buttons grew to the 44 px touch target (Report issue, Sign out, Filter, New account), while Group by, the tabs, the people chips and the search box stayed 36 px. The shared control and chip heights are now 44 px on touch screens, so every control matches. Desktop is unchanged. Small buttons inside table rows and cards keep their row size.
 - Check: `ui2/testing/e2e/touch_heights_journey.py` (Accounts page, 411 and 360 px touch, 1280 px desktop).

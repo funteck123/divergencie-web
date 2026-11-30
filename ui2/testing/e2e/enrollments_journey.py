@@ -57,14 +57,18 @@ def main():
         s.page.get_by_label("Start date").fill("2026-10-01")
         s.page.get_by_role("button", name=re.compile("^Enroll into 2 services")).click()
         s.page.get_by_text(re.compile("^Enrolled")).wait_for()
-        out["rows_after_enroll"] = s.page.locator("tbody tr").count()
+        line = s.page.get_by_role("button", name=re.compile("Zara Malik"))  # TKT-0458: two enrollments of one person close into one line
+        out["rows_closed"] = s.page.locator("tbody tr").count()
+        line.click()
+        out["rows_after_enroll"] = s.page.locator("tbody tr").count() - 1
+        rows = s.page.locator("tbody tr", has=s.page.get_by_role("button", name="Edit", exact=True))
         # edit
-        s.page.locator("tbody tr").first.get_by_role("button", name="Edit").click()
+        rows.first.get_by_role("button", name="Edit").click()
         s.page.get_by_label("End date").fill("2026-12-01")
         s.page.get_by_role("button", name="Save", exact=True).click()
         s.page.get_by_text("Enrollment saved.").wait_for()
         # delete
-        s.page.locator("tbody tr").first.get_by_role("button", name="Delete").click()
+        rows.first.get_by_role("button", name="Delete").click()
         s.page.get_by_role("button", name="Yes, remove").click()
         s.page.get_by_text("Enrollment removed.").wait_for()
         out["rows_after_delete"] = s.page.locator("tbody tr").count()

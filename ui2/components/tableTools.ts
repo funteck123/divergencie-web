@@ -52,6 +52,18 @@ export function groupRows<T>(rows: readonly T[], get: (r: T) => Cell): Group<T>[
   return [...m].map(([key, list]) => ({ key, rows: list })).sort((a, b) => byLabel(a.key, b.key));
 }
 
+/** TKT-0458: rows that share a key become one cluster, in the order the first of them appears, so the table's sorting is kept. */
+export function nestRows<T>(rows: readonly T[], keyOf: (r: T) => string): Group<T>[] {
+  const m = new Map<string, T[]>();
+  for (const r of rows) {
+    const k = keyOf(r);
+    const list = m.get(k);
+    if (list) list.push(r);
+    else m.set(k, [r]);
+  }
+  return [...m].map(([key, list]) => ({ key, rows: list }));
+}
+
 // TKT-0431: grouped tables always open with every group closed (the person opens the ones they want), however few rows there are.
 
 /** TKT-0428: the grouping a person made their default for one table. Kept in this browser only, one entry per table caption. */
