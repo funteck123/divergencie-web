@@ -23,8 +23,16 @@ describe("welcome message", () => {
     expect(m).toMatch(/1\. Open the portal link/);
     expect(m).toMatch(/2\. Check your Schedule/);
     expect(m).toMatch(/3\. Press Report an Issue/);
-    expect(m).toContain(WELCOME_CLOSING_LINE);
+    expect(m).toContain("Let us help you achieve your A*!");
+    expect(m).toContain("Your DC Portal account is ready.");
+    expect(m).not.toContain("examiner");
     expect(m.trim().endsWith("The DivergenCIE Team")).toBe(true);
+  });
+  it("speaks to a teacher about helping students", () => {
+    expect(closingLine("Teacher")).toBe("Welcome to the team. Let us help students achieve A*!");
+    expect(closingLine("Staff")).toBe(closingLine("Teacher"));
+    expect(closingLine("Parent")).toBe(closingLine("Teacher"));
+    expect(closingLine("Student")).toBe("Welcome to the team. Let us help you achieve your A*!");
   });
   it("uses no em dash and no brackets, as the owner's writing rule asks", () => {
     expect(m).not.toContain("—");

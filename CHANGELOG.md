@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file. See [commit
 
 ## [Unreleased]
 
+### Welcome message: DC Portal, and a line for teachers (30 Nov 2026)
+- "Study Portal" is now "DC Portal". Students read "Let us help you achieve your A*!"; teachers, staff and parents read "Let us help students achieve A*!".
+
 ### Welcome message: new closing line (30 Nov 2026)
 - The copied welcome message now ends "Welcome to the team. Let us help you achieve your A*!" instead of the line about the examiner.
 
