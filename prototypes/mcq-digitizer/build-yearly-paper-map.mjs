@@ -412,8 +412,8 @@ const ZNOTES_FILES = {
   // scheme-of-work files, not the same kind of document as everything
   // else in this table) -- also genuinely absent.
   "A Levels|Computer Science": [
-    { component: "AS Theory", path: "A Levels/Computer Science/AS-A LEVEL CS-2017/as resurces cs/cie-as-computer-science-9608-znotes.pdf" },
-    { component: "AS Practical", path: "A Levels/Computer Science/AS-A LEVEL CS-2017/as resurces cs/cie-as-computer-science-9608-practical-znotes.pdf" },
+    { component: "AS Theory", path: "A Levels/caie-as-computer-science-9608-theory.pdf" },
+    { component: "AS Practical", path: "A Levels/caie-as-computer-science-9608-practical.pdf" },
   ],
   "IGCSE|ICT": [
     { component: "Theory", path: "IGCSE/ICT/Notes/cie-igcse-ict-0417-theory-v4-znotes.pdf" },

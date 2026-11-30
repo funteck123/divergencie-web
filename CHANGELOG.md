@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file. See [commit
 ## [Unreleased]
 
 ### Fixed
+- Notes: A Level Computer Science AS Theory and AS Practical were a one-page printout of a file preview with no notes; both now open the full documents, 17 and 8 pages (TKT-0463).
 - Notes viewer: a file now downloads fully first (with the size shown) and then opens inside the app, at a readable size (a slide no longer opens at 300% on a laptop). One slim toolbar, a Back button, the phone's back button closes it, and Save keeps a copy.
 - Syllabus Viewer, Question Solver, Recordings and Resources have a Back to My Dashboard button (TKT-0462).
 - The camera (report) button is plainly visible instead of faint, and the whiteboard and the notes viewer have one too.
