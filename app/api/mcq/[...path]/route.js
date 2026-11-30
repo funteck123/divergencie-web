@@ -4,6 +4,7 @@ import { readDB } from "@/lib/db";
 import { getMcqExtractionUrl } from "@/lib/mcqConfig";
 import { FROM_CACHE, forcedCache, liveFailed, savedCopies } from "@/lib/solverSavedProxy";
 import { boardKeyOf, levelAllows, levelsFor, mergeLevels, subjectKeyOf } from "@/lib/solverLevels";
+import { PAPER_LISTS, libraryHas, paperAsked, paperList } from "@/lib/solverYearlyAccess";
 import { DC_BOARD, DC_SUBJECT, isDcId, loadDcPaper, withDcLibrary } from "@/lib/dcPapers";
 
 // Server-to-server proxy to the mcq-digitizer extraction service
@@ -13,15 +14,9 @@ import { DC_BOARD, DC_SUBJECT, isDcId, loadDcPaper, withDcLibrary } from "@/lib/
 // the Cloudflare tunnel URL directly; the browser only ever talks to this
 // same-origin route, keyed by their real session instead of a URL param.
 //
-// SCOPING NOTE (deliberately incomplete, flagged rather than overclaimed):
-// only GET /api/mcq/library is currently filtered to the session's own
-// enrolled subjects. Every other proxied path (fetch-and-digitize,
-// digitize, attempts, progress, leaderboard) is a plain pass-through with
-// NO server-side enforcement that the requested paper actually belongs to
-// an enrolled subject -- a student who already knows a qpId/msId from
-// elsewhere could still fetch it. Real enforcement there needs the same
-// subject-matching applied to the requested paper before proxying, not
-// just hiding it from the picker UI. Not yet built.
+// SCOPING NOTE: the lists (question library, notes and yearly papers, solved papers, search) are narrowed to the person's courses, and the notes, yearly
+// and solved papers are also checked when opened by id (TKT-0463). Worksheets opened by qpId (fetch-and-digitize, pdf, digitize) and attempts, progress and
+// leaderboard are still plain pass-throughs: someone who already knows a worksheet id could fetch it.
 //
 // TKT-0231: this used to key off Service.Board, which is literally the
 // string "Cambridge" on every real Service -- the upstream library's own
@@ -88,6 +83,19 @@ function filterLibraryByEnrollment(library, allowedKeys) {
   return filtered;
 }
 
+/** TKT-0463: the reply that refuses a notes, yearly or solved paper outside the person's courses, or null when they may open it. */
+async function paperRefusal(session, extractionUrl, asked) {
+  if (!asked || session.userType === "Management") return null;
+  if (!asked.id) return NextResponse.json({ error: "Which paper?" }, { status: 400 });
+  try {
+    const allowed = await enrolledSubjectKeys(session.userId);
+    if (libraryHas(filterLibraryByEnrollment(await paperList(extractionUrl, asked.list), allowed), asked.id)) return null;
+  } catch {
+    return NextResponse.json({ error: "The Question Solver is busy right now. Try again in a minute." }, { status: 503 }); // cannot check, so do not open
+  }
+  return NextResponse.json({ error: "This paper is not part of your courses." }, { status: 403 });
+}
+
 // TKT-0445: only a teacher or Management may list self-marked papers and save a check.
 const isChecker = (session) => session.userType === "Teacher" || session.userType === "Management";
 
@@ -116,6 +124,8 @@ export async function GET(req, { params }) {
   const subPath = path.join("/");
   if (subPath === "self-marked" && !isChecker(session)) return NextResponse.json({ error: "Teachers and Management only." }, { status: 403 });
   const search = new URL(req.url).search;
+  const refused = await paperRefusal(session, extractionUrl, paperAsked(subPath, search));
+  if (refused) return refused;
   const savedLibrary = async () => (subPath === "library" ? saved.library(session).catch(() => null) : null);
   // 25 Nov 2026: DC's own practice papers are served here, not by the extraction service (lib/dcPapers).
   if (subPath === "paper" && isDcId(new URL(req.url).searchParams.get("qpId"))) return dcPaperReply(session, new URL(req.url).searchParams.get("qpId"));
@@ -198,6 +208,11 @@ export async function GET(req, { params }) {
     return NextResponse.json(withDcLibrary(marked));
   }
 
+  // TKT-0463: the notes, yearly-paper and solved-paper lists are narrowed the same way as the question library.
+  if (PAPER_LISTS.includes(subPath) && upstream.ok && session.userType !== "Management") {
+    return NextResponse.json(filterLibraryByEnrollment(body, await enrolledSubjectKeys(session.userId)));
+  }
+
   // TKT-0237: question search. The service returns its best 200 hits across every subject; a student keeps only enrolled subjects, then the best 30.
   if (subPath === "search" && upstream.ok && Array.isArray(body.results)) {
     const allowedKeys = session.userType === "Management" ? null : await enrolledSubjectKeys(session.userId);
@@ -233,6 +248,8 @@ export async function POST(req, { params }) {
     try { asked = JSON.parse(bodyText)?.qpId; } catch { /* not JSON: the service will say so */ }
     if (isDcId(asked)) return dcPaperReply(session, asked);
   }
+  const refused = await paperRefusal(session, extractionUrl, paperAsked(subPath, "", bodyText));
+  if (refused) return refused;
   const savedPaper = async () => (subPath === "fetch-and-digitize" ? saved.paper(session, bodyText).catch(() => null) : null);
   if (forcedCache(req, session)) {
     const s = await savedPaper();
