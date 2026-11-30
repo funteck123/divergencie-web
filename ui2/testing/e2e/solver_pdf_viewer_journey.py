@@ -24,6 +24,8 @@ _srv = socketserver.TCPServer(("127.0.0.1", 0), PdfServer); PDF_PORT = _srv.serv
 def handle(route):
     u = route.request.url; path = u.split(BASE.split("//")[1], 1)[1]
     if path.startswith("/api/mcq/yearly-pdf"):
+        if BASE.startswith("https:"):  # a secure page will not be redirected to the local server, so the file is answered directly
+            return route.fulfill(status=200, content_type="application/pdf", headers={"Content-Disposition": 'inline; filename="ZNotes -- Physics Theory.pdf"'}, body=PDF)
         return route.continue_(url=f"http://127.0.0.1:{PDF_PORT}/pdf")
     body = {}
     if path.startswith("/api/mcq/library"): body = {"IGCSE": {"Physics": {COMP: []}}}
