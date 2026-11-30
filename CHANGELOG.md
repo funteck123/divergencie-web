@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file. See [commit
 ## [Unreleased]
 
 ### Added
+- Admin: Recordings tab with totals (recorded, mapped, processed, on YouTube, in portal, visible, hidden), a by-chapter table and the full recording list; the catalogue is published to private storage.
 - Recording Library in a course layout like Khan Academy: course page with a square per lesson, chapter pages, lesson page with Up next; watched progress by button or at 80 per cent, kept across devices; one chapter per name (TKT-0467).
 - Syllabus Viewer: Draw on this, on every syllabus picture, with pen, highlighter, box, arrow, undo and clear; the marks stay on this device (TKT-0464).
 

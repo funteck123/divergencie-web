@@ -9,6 +9,7 @@ export const MANAGEMENT_SECTIONS = [
   { slug: "schedule", label: "Schedule", built: true },
   { slug: "enrollments", label: "Enrollments", built: true },
   { slug: "billing", label: "Billing", built: true },
+  { slug: "recordings", label: "Recordings", built: true },
   { slug: "guides", label: "Guides", built: true },
   { slug: "templates", label: "Templates", built: true },
   { slug: "tickets", label: "Tickets", built: true },

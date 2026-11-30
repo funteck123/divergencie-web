@@ -66,4 +66,8 @@
     .u2-rec__frame { max-width: 100%; }
     .u2-rec__upnext { padding-left: var(--u2-space-3); }
   }
+  .u2-rec__stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--u2-space-2); margin: 0; }
+  .u2-rec__stat { display: grid; gap: var(--u2-space-1); padding: var(--u2-space-3); background: var(--u2-color-surface); border: 1px solid var(--u2-color-border); border-radius: var(--u2-radius); }
+  .u2-rec__stat dt { font-size: var(--u2-text-xs); color: var(--u2-color-text-muted); }
+  .u2-rec__stat dd { margin: 0; font-size: var(--u2-text-xl); font-weight: var(--u2-weight-bold); font-variant-numeric: tabular-nums; }
 }

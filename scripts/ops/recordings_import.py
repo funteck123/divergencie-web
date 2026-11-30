@@ -50,6 +50,9 @@ def main():
     c = json.load(open(os.path.expanduser("~/.dcp1/config.json")))
     req = urllib.request.Request(c["baseUrl"].rstrip("/") + "/api/recordings", data=json.dumps({"recordings": recs}).encode(), method="POST", headers={"Authorization": "Bearer " + c["token"], "Content-Type": "application/json"})
     print(json.load(urllib.request.urlopen(req, timeout=60)))
+    # keep the Management Recordings tab's copy of the catalogue in step
+    import subprocess
+    subprocess.run([sys.executable, os.path.join(ROOT, "scripts/ops/recording_dataset_publish.py"), "--post"], check=False)
 
 if __name__ == "__main__":
     main()
