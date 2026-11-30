@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { WELCOME_CLOSING_LINE, buildWelcomeMessage, firstLookStep } from "./welcomeMessage";
+import { closingLine, buildWelcomeMessage, firstLookStep } from "./welcomeMessage";
 
 // TKT-0435: the welcome message for a new account.
 const user = { UserID: "STU-0101", Name: "Priya Nair", UserType: "Student", Timezone: "Asia/Kolkata" };
