@@ -109,14 +109,14 @@ export function ScheduleCard({ user, services, scheduleItems, attendance, resche
     <Card
       title={subject ? `Schedule: ${subject.Name}` : "My Schedule"}
       actions={
-        <>
+        <span className="u2-viewbar">
           <DefaultViewButton state={defaultView} />
           <div className="u2-seg" role="group" aria-label="Schedule view">
             {views.map((v) => (
               <button key={v.id} type="button" className="u2-seg__btn" aria-pressed={view === v.id} data-on={view === v.id} onClick={() => setView(v.id)}>{v.label}</button>
             ))}
           </div>
-        </>
+        </span>
       }
     >
       {view === "list" && (

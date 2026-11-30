@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chapterOf, exportHtml, flattenTagged, groupByLevel, imageSrc, leaderboardScope, parseContentBlocks, parseTagStore, runningTotals, withTag, type SyllabusMeta, type TopicNode } from "./syllabusLogic";
+import { chapterOf, exportHtml, flattenTagged, groupByLevel, imageSrc, leaderboardScope, parseContentBlocks, parseTagStore, runningTotals, withTag, type SyllabusMeta, type TopicNode , enrolledOnly } from "./syllabusLogic";
 
 const list: SyllabusMeta[] = [
   { filename: "a.json", subject: "Physics", level: "IGCSE", code: "0625", cycle: "2026" },
@@ -80,4 +80,10 @@ describe("progress", () => {
     expect(leaderboardScope(lb, { subject: "a.json", chapter: "0" })[0]?.name).toBe("C");
     expect(leaderboardScope(lb, { subject: "zz", chapter: "9" })).toEqual([]);
   });
+});
+
+describe("enrolled booklets (TKT-0474)", () => {
+  const list = [{ code: "9618" }, { code: "0625" }, { code: "0580" }];
+  it("keeps only the enrolled subjects", () => expect(enrolledOnly(list, ["9618"])).toEqual([{ code: "9618" }]));
+  it("shows everything when nothing matches", () => expect(enrolledOnly(list, [])).toEqual(list));
 });

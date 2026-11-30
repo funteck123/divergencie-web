@@ -16,6 +16,9 @@ import {
 } from "./syllabusLogic";
 import { DrawableImage } from "./DrawableImage";
 import { drawKey } from "./drawStore";
+import { subjectCodeOfService } from "@/lib/recordings";
+import { useMe } from "@/ui2/queries/me";
+import { enrolledOnly } from "./syllabusLogic";
 import "./syllabus.css";
 
 const readTags = (): TagStore => { try { return parseTagStore(window.localStorage.getItem(TAGS_STORAGE_KEY)); } catch { return {}; } };
@@ -31,7 +34,15 @@ export function SyllabusView({ user }: { user: SessionUser }) {
   const dataQ = useQuery({ queryKey: ["syllabus", active] as const, queryFn: () => getSyllabus(active as string), enabled: !!active, staleTime: Infinity });
   const [tags, setTags] = useState<TagStore>(readTags);
   const [raw, setRaw] = useState(false);
-  const list = listQ.data ?? [];
+  // TKT-0474: a student sees only the subjects they are enrolled in; staff and Management see every booklet.
+  const student = user.UserType === "Student";
+  const me = useMe(user.UserID);
+  const codes = useMemo(() => {
+    const mine = new Set((me.data?.enrollments ?? []).map((e) => e.ServiceID));
+    return (me.data?.services ?? []).filter((s) => mine.has(s.ServiceID)).map((s) => subjectCodeOfService(s)).filter(Boolean);
+  }, [me.data]);
+  const all = listQ.data ?? [];
+  const list = student ? enrolledOnly(all, codes) : all;
   const meta = list.find((s) => s.filename === active);
 
   function setTag(nodeKey: string, label: string, tag: TagKey, on: boolean) {
@@ -48,9 +59,9 @@ export function SyllabusView({ user }: { user: SessionUser }) {
       <aside className="u2-syl__list" aria-label="Subjects">
         <TextInput type="search" aria-label="Filter subjects" placeholder="Filter subjects…" value={query} onChange={(e) => setQuery(e.target.value)} />
         <Button variant="ghost" size="sm" onClick={() => setView("progress")}>My progress &amp; leaderboard</Button>
-        {listQ.isPending && <Skeleton height={160} />}
+        {(listQ.isPending || (student && me.isPending)) && <Skeleton height={160} />}
         {listQ.error && <p role="alert" className="u2-form__error">Couldn&apos;t load subjects ({listQ.error.message}).</p>}
-        {groupByLevel(list, query).map((g) => (
+        {!(student && me.isPending) && groupByLevel(list, query).map((g) => (
           <div key={g.level}>
             <p className="u2-syl__level">{g.level} ({g.items.length})</p>
             {g.items.map((s) => (

@@ -149,3 +149,9 @@ export function runningTotals(all: readonly Completion[], s: Scope, me: string):
   for (const c of rows) if (c.account_id !== me) (others[c.account_id] ??= []).push(c);
   return { mine: rows.filter((c) => c.account_id === me), others };
 }
+
+/** The booklets for the person's enrolled subject codes. When none match (no enrollment, or a code the booklets do not carry) every booklet is shown, so nobody faces an empty page. */
+export function enrolledOnly<T extends { code?: string }>(list: readonly T[], codes: readonly string[]): readonly T[] {
+  const mine = list.filter((s) => s.code && codes.includes(s.code));
+  return mine.length ? mine : list;
+}

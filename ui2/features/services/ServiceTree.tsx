@@ -48,16 +48,16 @@ export function ServiceTree({ groupName, services, onEdit, onDelete }: { groupNa
     const without = rows.filter((r) => !(r.Board || r.SubjectName));
     return (
       <>
-        {[...keepOrder(withSubject, (r) => r.Board || "—").entries()].map(([b, bRows]) => {
+        {[...keepOrder(withSubject, (r) => r.Board || "Others").entries()].map(([b, bRows]) => {
           const bk = `${groupName}::${b}`;
           return (
             <Node key={bk} depth={1} label={b} count={bRows.length} open={open.has(bk)} onToggle={() => toggle(bk)}>
-              {[...keepOrder(bRows, (r) => r.Course || "—").entries()].map(([c, cRows]) => {
+              {[...keepOrder(bRows, (r) => r.Course || "Others").entries()].map(([c, cRows]) => {
                 const ck = `${bk}::${c}`;
                 return (
                   <Node key={ck} depth={2} label={c} count={cRows.length} open={open.has(ck)} onToggle={() => toggle(ck)}>
-                    {[...keepOrder(cRows, (r) => `${r.SubjectCode || ""}::${r.SubjectName || "—"}`).entries()].map(([, sRows]) => {
-                      const label = sRows[0]?.SubjectName || "—";
+                    {[...keepOrder(cRows, (r) => `${r.SubjectCode || ""}::${r.SubjectName || "Others"}`).entries()].map(([, sRows]) => {
+                      const label = sRows[0]?.SubjectName || "Others";
                       const sk = `${ck}::${label}`;
                       return (
                         <Node key={sk} depth={3} label={label} count={sRows.length} open={open.has(sk)} onToggle={() => toggle(sk)}>
