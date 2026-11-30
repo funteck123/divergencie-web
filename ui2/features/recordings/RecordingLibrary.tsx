@@ -191,11 +191,14 @@ function Lesson({ lesson, unit, groups, watched, crumbs, onPlay }: { lesson: Rec
   useEffect(() => { mark.current = () => { if (!watched[lesson.RecordingID]) save.mutate({ id: lesson.RecordingID, watched: true }); }; });
   useEffect(() => {
     let sent = false;
+    let length = lesson.DurationMin * 60; // the player sends its own length only now and then; keep the latest
     const heard = (e: MessageEvent) => {
       if (e.origin !== PLAYER_ORIGIN || e.source !== frame.current?.contentWindow) return;
       let msg: { event?: string; info?: { currentTime?: number; duration?: number } };
       try { msg = typeof e.data === "string" ? JSON.parse(e.data) : e.data; } catch { return; }
-      if (!sent && msg?.event === "infoDelivery" && reachedWatched(msg.info?.currentTime, msg.info?.duration ?? lesson.DurationMin * 60)) { sent = true; mark.current(); }
+      if (msg?.event !== "infoDelivery" && msg?.event !== "initialDelivery") return;
+      if (typeof msg.info?.duration === "number" && msg.info.duration > 0) length = msg.info.duration;
+      if (!sent && reachedWatched(msg.info?.currentTime, length)) { sent = true; mark.current(); }
     };
     const ask = () => frame.current?.contentWindow?.postMessage(JSON.stringify({ event: "listening", id: lesson.YouTubeId, channel: "widget" }), PLAYER_ORIGIN);
     window.addEventListener("message", heard);
