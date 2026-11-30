@@ -30,7 +30,7 @@ export function RolePortal({ role, user }: { role: PortalRole; user: SessionUser
 
   return (
     <div className="u2-accounts">
-      {student ? <StudentGuide userId={user.UserID}><ClassroomButton /></StudentGuide> : <PortalTitle />}
+      {student ? <StudentGuide userId={user.UserID} action={<ClassroomButton inBar />} /> : <PortalTitle />}
       {role === "Teacher" && <ClassroomButton />}
       {/* data-tour marks the parts the student guide points at */}
       <div data-tour="info"><MyInfoCard user={u} /></div>

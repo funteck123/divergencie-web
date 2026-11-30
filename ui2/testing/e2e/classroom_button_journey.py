@@ -21,6 +21,10 @@ def run(role, path, width, touch):
             b = link.bounding_box()
             out.update(height=round(b["height"]), width=round(b["width"]), above_info=b["y"] < pg.get_by_role("heading", name="My Info").bounding_box()["y"], first_screen=b["y"] + b["height"] < pg.viewport_size["height"],
                        href=link.get_attribute("href").split("?")[0], target=link.get_attribute("target"), rel=link.get_attribute("rel"))
+            how = pg.get_by_role("button", name="How to use")
+            if how.count():
+                h = how.bounding_box()
+                out.update(how_height=round(h["height"]), same_row=abs((h["y"] + h["height"] / 2) - (b["y"] + b["height"] / 2)) <= 2, left_of_how=b["x"] + b["width"] <= h["x"])
             invite = pg.get_by_role("region", name="New here")
             if invite.count(): out["above_invite"] = b["y"] < invite.bounding_box()["y"]
         if SHOTS: pg.screenshot(path=f"{SHOTS}/classroom_{role}_{width}.png")
@@ -35,8 +39,9 @@ if __name__ == "__main__":
             if role == "Staff":
                 ok = o["count"] == 0 and not o["errors"]
             else:
-                ok = (o["count"] == 1 and o["height"] >= 56 and o["above_info"] and o["first_screen"] and o.get("above_invite", True) and o["target"] == "_blank" and "noopener" in o["rel"]
-                      and o["href"].endswith("/j/82245071438") and (width > 600 or o["width"] >= 340) and not o["errors"] and not o["hscroll"])
+                placed = (o["height"] == o["how_height"] and o["same_row"] and o["left_of_how"]) if role == "Student" else (o["height"] >= 56 and (width > 600 or o["width"] >= 340))
+                ok = (o["count"] == 1 and placed and o["above_info"] and o["first_screen"] and o.get("above_invite", True) and o["target"] == "_blank" and "noopener" in o["rel"]
+                      and o["href"].endswith("/j/82245071438") and not o["errors"] and not o["hscroll"])
             if not ok: bad.append((role, width))
     print("PASS" if not bad else f"FAIL {bad}")
     sys.exit(1 if bad else 0)
