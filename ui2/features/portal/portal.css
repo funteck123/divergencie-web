@@ -21,3 +21,11 @@
   .u2-sessions__hours { color: var(--u2-color-text-muted); }
   .u2-sessions__who { color: var(--u2-color-text-muted); font-size: var(--u2-text-xs); overflow-wrap: anywhere; }
 }
+/* The class room button: big enough to hit on a phone, full width there, and the first thing under the page title. */
+:not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#) {
+  .u2-classroom { display: inline-flex; align-items: center; justify-content: center; justify-self: start; align-self: flex-start; gap: var(--u2-space-3); min-height: 56px; padding: 0 var(--u2-space-6); background: var(--u2-color-accent); color: var(--u2-color-brand); border: 1px solid var(--u2-color-accent); border-radius: var(--u2-radius); font-size: var(--u2-text-md); font-weight: var(--u2-weight-semibold); text-decoration: none; }
+  .u2-classroom:hover { background: var(--u2-color-accent-hover); border-color: var(--u2-color-accent-hover); }
+  .u2-classroom:focus-visible { outline: 2px solid var(--u2-color-focus); outline-offset: 2px; }
+  .u2-classroom svg { opacity: 0.6; flex: none; }
+  @media (max-width: 639px) { .u2-classroom { justify-self: stretch; align-self: stretch; } }
+}

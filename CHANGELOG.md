@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file. See [commit
 
 ## [Unreleased]
 
+### DC Classroom button on the student and teacher dashboards (30 Nov 2026)
+- A large "DC Classroom (Official)" button with a small link icon, directly under the page title, opens the class Zoom room in a new tab. Full width on a phone. It is also the first step of the student guide.
+- Check: `ui2/testing/e2e/classroom_button_journey.py`.
+
 ### Students: a short guide to their page (30 Nov 2026)
 - A "How to use" button on the student dashboard opens a tour that rings each part and explains it in a line or two: My Info, Enrollments, Resources, Guides, Schedule, Invoices and Report an Issue. Back, Next, Close, arrow keys and Escape.
 - A student who has not seen it on that device gets a one-time "New here?" invitation. The tour never starts by itself.

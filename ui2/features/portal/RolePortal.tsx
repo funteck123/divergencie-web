@@ -6,6 +6,7 @@ import { useBillActions } from "@/ui2/queries/portalActions";
 import { useMe, useReloadMe } from "@/ui2/queries/me";
 import type { SessionUser } from "@/ui2/components/RequireUser";
 import { BillsCard } from "./BillsCard";
+import { ClassroomButton } from "./ClassroomButton";
 import { PortalTitle, EnrollmentsCard, GuidesCard, MyInfoCard, ResourcesCard, StaffResourcesCard } from "./Cards";
 import { enrolledServices } from "./portalLogic";
 import { ScheduleCard } from "./ScheduleCard";
@@ -29,7 +30,8 @@ export function RolePortal({ role, user }: { role: PortalRole; user: SessionUser
 
   return (
     <div className="u2-accounts">
-      {student ? <StudentGuide userId={user.UserID} /> : <PortalTitle />}
+      {student ? <StudentGuide userId={user.UserID}><ClassroomButton /></StudentGuide> : <PortalTitle />}
+      {role === "Teacher" && <ClassroomButton />}
       {/* data-tour marks the parts the student guide points at */}
       <div data-tour="info"><MyInfoCard user={u} /></div>
       <div data-tour="enrollments"><EnrollmentsCard services={services} /></div>

@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Button } from "@/ui2/components/Button";
 import { GuideTour, type TourStep } from "@/ui2/components/GuideTour";
 import "@/ui2/components/GuideTour.css";
 
 /** The student's page, part by part. A part that is not on the screen (a menu on a phone, for example) is skipped. */
 export const STUDENT_STEPS: TourStep[] = [
+  { target: '[data-tour="classroom"]', title: "DC Classroom", text: "Join your classes here. The same room is used for every class." },
   { target: '[data-tour="info"]', title: "My Info", text: "Your account details. Check your course and batch. If something is wrong, tell us with Report an Issue." },
   { target: '[data-tour="enrollments"]', title: "My Enrollments", text: "The courses you are enrolled in, with the days and times of each class." },
   { target: '[data-tour="resources"]', title: "Resources", text: "Open your recordings, practise past papers in the Question Solver, draw on the Whiteboard and read the syllabus." },
@@ -22,7 +23,7 @@ const key = (userId: string) => `u2.tour.seen:${userId}`;
  * The "How to use" button, and a one-time invitation for a person who has not seen the guide on this device. The guide never starts by itself:
  * studies of forced walkthroughs found they do not help people finish tasks, so the person chooses, and can open it again at any time.
  */
-export function StudentGuide({ userId }: { userId: string }) {
+export function StudentGuide({ userId, children }: { userId: string; children?: ReactNode }) {
   const [open, setOpen] = useState(false);
   // This is drawn in the browser only (after the dashboard has loaded), so the device's memory can be read straight away.
   const [invite, setInvite] = useState(() => {
@@ -43,6 +44,8 @@ export function StudentGuide({ userId }: { userId: string }) {
           <Button size="sm" variant="secondary" data-guide-open onClick={start}>How to use</Button>
         </span>
       </div>
+      {/* What the page is opened for (the class room) stays first; the invitation follows it. */}
+      {children}
       {invite && (
         <section className="u2-box u2-tour__invite" aria-label="New here">
           <p><strong className="u2-strong">New here?</strong> Take a one minute tour of your page.</p>

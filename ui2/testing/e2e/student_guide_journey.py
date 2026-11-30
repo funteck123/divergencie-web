@@ -32,7 +32,7 @@ def run(width, height, touch):
                          cover: q ? !(c.right <= q.left || c.left >= q.right || c.bottom <= q.top || c.top >= q.bottom) : false } }""")
             out["steps"].append(title)
             if r["off"] or not r["ring"] or r["ringOff"] or r["cover"] or r["dimmed"]: out["bad"].append((title, r))
-            if SHOTS and len(out["steps"]) in (1, 5, 7): pg.screenshot(path=f"{SHOTS}/tour_{width}x{height}_{len(out['steps'])}.png")
+            if SHOTS and len(out["steps"]) in (1, 6, 8): pg.screenshot(path=f"{SHOTS}/tour_{width}x{height}_{len(out['steps'])}.png")
             nxt = card.get_by_role("button", name=re.compile("^(Next|Done)$"))
             done = nxt.inner_text() == "Done"
             nxt.click()
@@ -55,8 +55,8 @@ if __name__ == "__main__":
     for width, height, touch in [(1280, 800, False), (390, 844, True), (360, 640, True)]:
         o = run(width, height, touch)
         print(width, height, o)
-        ok = (o["invite_first"] == 1 and o["opens_by_itself"] == 0 and len(o["steps"]) == 7 and not o["bad"] and o["closed"] and o["invite_again"] == 0
-              and o["arrow"] == "My Enrollments" and o["escape_closes"] and o["focus_back"] == "How to use" and not o["writes"] and not o["hscroll"] and not o["errors"])
+        ok = (o["invite_first"] == 1 and o["opens_by_itself"] == 0 and len(o["steps"]) == 8 and not o["bad"] and o["closed"] and o["invite_again"] == 0
+              and o["arrow"] == "My Info" and o["escape_closes"] and o["focus_back"] == "How to use" and not o["writes"] and not o["hscroll"] and not o["errors"])
         if not ok: failed.append((width, height))
     print("PASS" if not failed else f"FAIL {failed}")
     sys.exit(1 if failed else 0)
