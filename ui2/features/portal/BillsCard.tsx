@@ -9,7 +9,8 @@ import { DataTable, type Column } from "@/ui2/components/DataTable";
 import type { BillRecord, ServiceRecord } from "@/ui2/queries/types";
 import { InvoicePaid } from "./Controls";
 import { Card } from "./Cards";
-import { attendedHours, billPeriod, billServiceNames, stripeLink, visibleBills } from "./portalLogic";
+import { PayOnline } from "./PayOnline";
+import { attendedHours, billPeriod, billServiceNames, visibleBills } from "./portalLogic";
 import { periodKeyLabel } from "@/ui2/features/billing/billingLogic";
 import "./portal.css";
 
@@ -35,7 +36,6 @@ export function BillsCard({ kind, title, bills, services, currency, email, compa
   const [q, setQ] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   const [toolsSlot, setToolsSlot] = useState<HTMLElement | null>(null);
-  const gateway = process.env.NEXT_PUBLIC_STRIPE_GATEWAY;
   const all = useMemo(() => visibleBills(kind === "paycheck" ? bills : bills?.filter(() => true)), [bills, kind]);
   const shown = useMemo(() => (compact ? (bills ?? []) : all), [compact, bills, all]);
   const rows = useMemo(() => {
@@ -70,10 +70,10 @@ export function BillsCard({ kind, title, bills, services, currency, email, compa
     {
       id: "actions", header: "", title: "Actions", width: compact ? 260 : 180,
       cell: (b) => {
-        const pay = kind === "invoice" && !(b as Record<string, unknown>)[flag] ? stripeLink(gateway, idOf(b), email) : null;
+        const canPay = kind === "invoice" && !(b as Record<string, unknown>)[flag] && b.Status === "Sent";
         return (
           <span className="u2-rowactions">
-            {pay && <a className="u2-pill" href={pay} target="_blank" rel="noreferrer">Pay online</a>}
+            {canPay && <PayOnline invoiceId={idOf(b)} currency={b.Currency || "INR"} amount={Number(amountDueInOwnCurrency(b))} email={email} />}
             {compact && b.Status === "Sent" && <InvoicePaid invoice={b} onMarkUnpaid={onMarkUnpaid!} onConfirmPaid={onConfirmPaid!} />}
             {!compact && <LinkButton href={kind === "invoice" ? `/api/invoices/pdf?invoiceId=${idOf(b)}` : `/api/paychecks/pdf?paycheckId=${idOf(b)}`} download>PDF</LinkButton>}
           </span>
