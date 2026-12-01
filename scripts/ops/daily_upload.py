@@ -14,6 +14,8 @@ Safe to run as often as you like (the Windows task runs it hourly from 16:07 and
   python3 scripts/ops/daily_upload.py [--dry-run]     (--dry-run decides and checks, but uploads and posts nothing)
 Needs GOOGLE_OAUTH_* in the environment (daily_upload.sh sources .env.local) and ~/.dcp1/config.json for the library import."""
 import datetime as dt, fcntl, json, os, subprocess, sys, time
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from youtube_upload_ready import fit_title  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 STATE = os.path.join(os.environ.get("XDG_STATE_HOME", os.path.expanduser("~/.local/state")), "daily-upload")
@@ -69,7 +71,8 @@ def main():
     titles = [l[len("uploading "):].rsplit(" ", 2)[0].strip() for l in p.stdout.splitlines() if l.startswith("uploading ")]
     bad = []
     for t in titles:
-        m = [r for r in rows if r.get("processedYouTubeTitle", "") == t and r.get("readyToPost") == "yes" and not r.get("youtubeId")]
+        # the uploader may have shortened a title over 100 characters, so compare with the shortened form too
+        m = [r for r in rows if t in (r.get("processedYouTubeTitle", ""), fit_title(r.get("processedYouTubeTitle", ""))) and r.get("readyToPost") == "yes" and not r.get("youtubeId")]
         if len(m) != 1: bad.append((t, "not exactly one dataset row")); continue
         path = m[0].get("processedVideoPath", "")
         d = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path], capture_output=True, text=True).stdout.strip()
