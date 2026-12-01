@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file. See [commit
 ## [Unreleased]
 
 ### Added
+- Plan for reading only the data each page needs, to remove the slow first visit (TKT-0479, docs/plans/tkt-0479-read-only-what-a-page-needs.md).
 - Tables group up to three levels deep ("Group by ... then ..."), and Make default keeps the whole chain; reschedule requests can group by account type (TKT-0480).
 - Admin: Recordings tab with totals (recorded, mapped, processed, on YouTube, in portal, visible, hidden), a by-chapter table and the full recording list; the catalogue is published to private storage.
 - Recording Library in a course layout like Khan Academy: course page with a square per lesson, chapter pages, lesson page with Up next; watched progress by button or at 80 per cent, kept across devices; one chapter per name (TKT-0467).
