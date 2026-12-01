@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file. See [commit
 ## [Unreleased]
 
 ### Added
+- Plan for a /docs documentation site and standard page addresses (TKT-0481, docs/plans/tkt-0481-docs-and-url-names.md).
 - Pay online on a student or parent invoice now opens the ways to pay in that invoice's own currency: the UPI QR for INR (kept in private storage, shown only to signed-in people) and a card link for every currency (TKT-0475).
 - Plan for reading only the data each page needs, to remove the slow first visit (TKT-0479, docs/plans/tkt-0479-read-only-what-a-page-needs.md).
 - Tables group up to three levels deep ("Group by ... then ..."), and Make default keeps the whole chain; reschedule requests can group by account type (TKT-0480).
