@@ -23,6 +23,7 @@
     "lint:design": "node scripts/lint-design.mjs",
     "audit:design": "node scripts/design-audit.mjs",
     "e2e:ui2": "node ui2/testing/e2e/run-all.mjs",
+    "e2e:changed": "node scripts/e2e-changed.mjs",
     "a11y:ui2": "node ui2/testing/e2e/a11y-sweep.mjs",
     "typecheck:ui2": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p ui2/tsconfig.json",
     "guard:classic": "node scripts/guard-classic.mjs"
