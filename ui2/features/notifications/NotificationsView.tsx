@@ -1,5 +1,6 @@
 "use client";
 
+import { AnnouncementsManager } from "@/ui2/features/announcements/AnnouncementsManager";
 import { useToolsSlot } from "@/ui2/components/ToolsSlot";
 import Link from "next/link";
 import { Badge } from "@/ui2/components/Badge";
@@ -38,7 +39,7 @@ export function NotificationsView() {
   return (
     <section className="u2-notes">
       <h1>Notifications</h1>
-      <p className="u2-muted">Everything that waits for Management. It updates when you open the page. Nothing is sent from here.</p>
+      <p className="u2-muted">Everything that waits for Management. It updates when you open the page. The list sends nothing; announcements are sent from the box below it.</p>
       <div className="u2-toolbar">
       <ul className="u2-notes__chips" aria-label="Waiting by type">
         {KINDS.map((k) => (
@@ -56,6 +57,7 @@ export function NotificationsView() {
           <Link href={n.href}>Open</Link>
         </div>
       )} />
+      <AnnouncementsManager />
     </section>
   );
 }

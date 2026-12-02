@@ -1,0 +1,9 @@
+/* Specificity lift: see DESIGN_RULES.md ("CSS specificity lift"). */
+:not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#) {
+  .u2-ann { display: grid; gap: var(--u2-space-3); }
+  .u2-ann__item { display: grid; gap: var(--u2-space-2); padding-bottom: var(--u2-space-3); border-bottom: 1px solid var(--u2-color-border); }
+  .u2-ann__item:last-child { border-bottom: 0; padding-bottom: 0; }
+  .u2-ann__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--u2-space-2); }
+  .u2-ann__head h3 { margin: 0; flex: 1 1 auto; min-width: 0; font-size: var(--u2-text-md); }
+  .u2-ann__body { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--u2-color-text); }
+}

@@ -9,6 +9,7 @@ import { useBillActions } from "@/ui2/queries/portalActions";
 import { useMe, useReloadMe } from "@/ui2/queries/me";
 import type { SessionUser } from "@/ui2/components/RequireUser";
 import type { AttendanceItem, MeBundle } from "@/ui2/queries/types";
+import { AnnouncementsCard } from "@/ui2/features/announcements/AnnouncementsCard";
 import { BillsCard } from "./BillsCard";
 import { Card, GuidesCard, MyInfoCard, PortalTitle } from "./Cards";
 import { enrolledServices } from "./portalLogic";
@@ -49,6 +50,7 @@ function ChildSection({ child, data, parent, actions, onChanged }: { child: Chil
   ];
   return (
     <>
+      <AnnouncementsCard />
       <ScheduleCard
         user={{ UserID: parent.UserID, Name: parent.Name, UserType: "Parent", Timezone: undefined }}
         subject={student ? { UserID: student.UserID, Name: student.Name } : undefined}

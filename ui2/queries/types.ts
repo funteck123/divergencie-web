@@ -147,6 +147,23 @@ export interface TemplateRecord {
   UpdatedBy?: string;
 }
 
+export interface AnnouncementRecord {
+  AnnouncementID: string;
+  Title: string;
+  WhatChanged: string;
+  From?: string;
+  To?: string;
+  FirstDate?: string;
+  Contact?: string;
+  Audience: { kind: "all" | "roles" | "batches" | "services" | "people"; values: string[] };
+  /** The finished text in the fixed format. */
+  Body: string;
+  CreatedAt: string;
+  CreatedBy?: string;
+  /** Set for the person reading it: true until they mark it read. */
+  unread?: boolean;
+}
+
 export interface GuideRecord {
   GuideID: string;
   Name: string;
