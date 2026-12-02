@@ -48,9 +48,9 @@ export function BillsCard({ kind, title, bills, services, currency, email, compa
   const cols: Column<BillRecord>[] = [
     { id: "period", header: "Period", width: 110, valueLabel: periodKeyLabel, sortValue: (b) => billPeriod(b), cell: (b) => <>{b.Month}/{b.Year}{b.SentAt && <span className="u2-sub">Sent {formatDate(b.SentAt) as string}</span>}</> },
     ...(compact ? [] : ([{ id: "service", header: "Service", tip: (b: BillRecord) => billServiceNames(b, services).join(", "), cell: (b: BillRecord) => billServiceNames(b, services).join(", ") }, { id: "hours", header: "Attended hrs", width: 90, numeric: true, sortValue: (b: BillRecord) => attendedHours(b), cell: (b: BillRecord) => attendedHours(b) }] satisfies Column<BillRecord>[])),
-    { id: "amount", header: "Amount", width: 110, numeric: true, sortValue: (b) => Number(b.Amount), cell: (b) => `${b.Currency || "INR"} ${b.Amount}` },
+    { id: "amount", header: "Amount", width: 110, numeric: true, sortValue: (b) => Number(b.Amount), cell: (b) => `${b.Currency || "INR"} ${Number(b.Amount).toFixed(2)}` },
     { id: "due", header: "Amount Due", width: 110, numeric: true, cell: (b) => `${b.Currency || "INR"} ${(amountDueInOwnCurrency(b) as number).toFixed(2)}` },
-    { id: "total", header: `Total Due (${currency})`, width: 130, numeric: true, cell: (b) => (b.ConvertedDue != null ? `${currency} ${Number(b.ConvertedDue).toFixed(2)}` : "—") },
+    { id: "total", header: `Total Due (${currency})`, width: 130, numeric: true, cell: (b) => (b.ConvertedDue != null ? `${currency} ${Number(b.ConvertedDue).toFixed(2)}` : (b.Currency || "INR") === currency ? `${currency} ${(amountDueInOwnCurrency(b) as number).toFixed(2)}` : "—") },
     ...(compact
       ? ([{ id: "status", header: "Status", width: 80, cell: (b: BillRecord) => <Badge kind={b.Status === "Sent" || b.Status === "Paid" ? "success" : "neutral"}>{b.Status}</Badge> }] satisfies Column<BillRecord>[])
       : ([{

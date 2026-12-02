@@ -68,7 +68,7 @@ export function MyInfoCard({ user, linkedChildren }: { user: UserRecord; linkedC
     rows.push(["WhatsApp Number", formatInternationalNumber(user.WhatsAppNumber) || "—"], ["Parent WhatsApp Number", formatInternationalNumber(user.ParentWhatsAppNumber) || "—"], ["Email", user.Email || "—"], ["School", user.School || "—"], ["Location", user.Location || "—"], ["Timesheet", link(user.TimesheetURL)], ["Progress Tracker", link(user.ProgressTrackerURL)]);
   if (t === "Staff") rows.push(["Work Folder", link(user.WorkFolderURL)], ["Timesheet", link(user.TimesheetURL)]);
   if (linkedChildren) rows.push(["Linked children", linkedChildren.length ? linkedChildren.map((c) => `${c.Name} (${c.UserID})`).join(", ") : "—"]);
-  const groups = infoGroups(rows);
+  const groups = infoGroups(rows.filter(([k, v]) => !(k === "Status" && !v))); // an account with no status shows no empty "Status —" (TKT-0425)
   return (
     <Card title="My Info">
       <div className="u2-info">
