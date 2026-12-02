@@ -1,5 +1,6 @@
 "use client";
 
+import { useToolsSlot } from "@/ui2/components/ToolsSlot";
 import Image from "next/image";
 import { useMemo, useState } from "react";
 import { parseAsString, useQueryState } from "nuqs";
@@ -36,6 +37,8 @@ const when = (s: ScheduleItem) => `${s.Time} ${tzAbbrFor(s.Date, normalizeTimezo
 const swatch = (s: ScheduleItem) => <span title={(normalizeGroup(s.ServiceGroup) as string[]).join(" + ")} className="u2-swatch" style={{ background: groupGradient(normalizeGroup(s.ServiceGroup)) as string }} />;
 
 export function ScheduleView() {
+  const conflictTools = useToolsSlot();
+  const requestTools = useToolsSlot();
   const sched = useSchedule();
   const services = useServices();
   const enrollments = useEnrollments();
@@ -82,14 +85,14 @@ export function ScheduleView() {
 
       {conflictItems.length > 0 && (
         <section className="u2-box">
-          <h2>Attendance Conflicts ({conflictItems.length})</h2>
-          <DataTable caption="Attendance conflicts" rows={conflictItems} columns={conflictColumns} rowKey={(s) => s.ScheduleID} initialSort={{ id: "date", dir: "asc" }} />
+          <div className="u2-toolbar"><h2>Attendance Conflicts ({conflictItems.length})</h2>{conflictTools.slotEl}</div>
+          <DataTable toolsInto={conflictTools.slot} caption="Attendance conflicts" rows={conflictItems} columns={conflictColumns} rowKey={(s) => s.ScheduleID} initialSort={{ id: "date", dir: "asc" }} />
         </section>
       )}
       {reqs.length > 0 && (
         <section className="u2-box">
-          <h2>Pending Reschedule Requests ({reqs.length})</h2>
-          <DataTable caption="Pending reschedule requests" rows={reqs} columns={reqColumns} rowKey={(r) => r.RescheduleRequestID} initialSort={{ id: "requested", dir: "asc" }} />
+          <div className="u2-toolbar"><h2>Pending Reschedule Requests ({reqs.length})</h2>{requestTools.slotEl}</div>
+          <DataTable toolsInto={requestTools.slot} caption="Pending reschedule requests" rows={reqs} columns={reqColumns} rowKey={(r) => r.RescheduleRequestID} initialSort={{ id: "requested", dir: "asc" }} />
         </section>
       )}
 
@@ -106,6 +109,7 @@ export function ScheduleView() {
 }
 
 function OfferSlot({ items, openIds, services, loading }: { items: readonly ScheduleItem[]; openIds: readonly string[]; services: readonly import("@/ui2/queries/types").ServiceRecord[]; loading: boolean }) {
+  const poolTools = useToolsSlot();
   const offer = useOfferSlot();
   const [serviceType, setServiceType] = useState("Trial");
   const [serviceId, setServiceId] = useState("");
@@ -174,8 +178,11 @@ function OfferSlot({ items, openIds, services, loading }: { items: readonly Sche
         <ScheduleCalendar scheduleItems={pool} attendanceItems={[]} readOnly colorByGroup />
       ) : (
         <>
-          <input type="search" className="u2-search" placeholder="Search service or instructor…" aria-label="Search pool" value={q} onChange={(e) => setQ(e.target.value)} />
-          <DataTable caption="Open pool slots" rows={poolRows} columns={columns} rowKey={(s) => s.ScheduleID} loading={loading} initialSort={{ id: "date", dir: "asc" }} emptyText={pool.length === 0 ? "No open pool slots." : "No matches."} />
+          <div className="u2-toolbar">
+            <input type="search" className="u2-search" placeholder="Search service or instructor…" aria-label="Search pool" value={q} onChange={(e) => setQ(e.target.value)} />
+            {poolTools.slotEl}
+          </div>
+          <DataTable toolsInto={poolTools.slot} caption="Open pool slots" rows={poolRows} columns={columns} rowKey={(s) => s.ScheduleID} loading={loading} initialSort={{ id: "date", dir: "asc" }} emptyText={pool.length === 0 ? "No open pool slots." : "No matches."} />
         </>
       )}
     </section>
@@ -186,6 +193,7 @@ type View = "agenda" | "list" | "calendar" | "timeline" | "image";
 const VIEWS: { id: View; label: string }[] = [{ id: "agenda", label: "Agenda" }, { id: "list", label: "List" }, { id: "calendar", label: "Calendar" }, { id: "timeline", label: "Instructor timeline" }, { id: "image", label: "Weekly Schedule Image" }];
 
 function ServiceSchedule({ items, attendance, enrollments, requests, conflictIds, loading, onOpen }: { items: readonly ScheduleItem[]; attendance: readonly import("@/ui2/queries/types").AttendanceItem[]; enrollments: readonly import("@/ui2/queries/types").EnrollmentRecord[]; requests: readonly RescheduleRequest[]; conflictIds: ReadonlySet<string>; loading: boolean; onOpen: (id: string) => void }) {
+  const svcTools = useToolsSlot();
   const [viewParam, setView] = useQueryState("view", parseAsString.withDefault("agenda"));
   const view: View = (VIEWS.some((v) => v.id === viewParam) ? viewParam : "agenda") as View;
   const defaultView = useDefaultView("schedule", view, "agenda", (v) => void setView(v === "agenda" ? null : v));
@@ -228,6 +236,7 @@ function ServiceSchedule({ items, attendance, enrollments, requests, conflictIds
           <input type="search" className="u2-search" placeholder="Search service or instructor…" aria-label="Search schedule" value={q} onChange={(e) => setQ(e.target.value)} />
           <CheckField label="Show past" checked={showPast} onChange={setShowPast} />
           <CheckField label={`Conflicts only${conflictIds.size > 0 ? ` (${conflictIds.size})` : ""}`} checked={conflictsOnly} onChange={setConflictsOnly} />
+          {svcTools.slotEl}
         </div>
       )}
       {view === "timeline" ? (
@@ -258,7 +267,7 @@ function ServiceSchedule({ items, attendance, enrollments, requests, conflictIds
           </div>
         )
       ) : (
-        <DataTable caption="Service schedule" rows={rows} columns={columns} rowKey={(s) => s.ScheduleID} loading={loading} initialSort={{ id: "date", dir: "asc" }} emptyText={slots.length === 0 ? "No sessions." : 'No upcoming sessions. Tick "Show past" to see history.'} />
+        <DataTable toolsInto={svcTools.slot} caption="Service schedule" rows={rows} columns={columns} rowKey={(s) => s.ScheduleID} loading={loading} initialSort={{ id: "date", dir: "asc" }} emptyText={slots.length === 0 ? "No sessions." : 'No upcoming sessions. Tick "Show past" to see history.'} />
       )}
     </section>
   );

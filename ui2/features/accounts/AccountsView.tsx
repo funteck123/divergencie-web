@@ -1,5 +1,6 @@
 "use client";
 
+import { useToolsSlot } from "@/ui2/components/ToolsSlot";
 import { useDeferredValue, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { parseAsString, useQueryState } from "nuqs";
@@ -55,6 +56,7 @@ function statusKind(status: string) {
 const ATTENDANCE_TYPES = ["Student", "Teacher", "Staff"];
 
 export function AccountsView() {
+  const tools = useToolsSlot();
   const router = useRouter();
   const qc = useQueryClient();
   const { data: users, error, isPending, refetch } = useUsers();
@@ -348,6 +350,7 @@ export function AccountsView() {
         <span className="u2-muted" aria-live="polite">
           {rows.length === groupRows.length ? `${groupRows.length} accounts` : `${rows.length} of ${groupRows.length}`}
         </span>
+        {tools.slotEl}
       </div>
 
       {selected.size > 0 && <BulkBar selected={all.filter((u) => selected.has(u.UserID))} onClear={() => setSelected(new Set())} />}
@@ -361,6 +364,7 @@ export function AccountsView() {
         </div>
       ) : (
         <DataTable
+          toolsInto={tools.slot}
           caption={group.title}
           toolbarEnd={<Button variant="primary" onClick={() => setCreating(true)}>New account</Button>}
           rows={rows}

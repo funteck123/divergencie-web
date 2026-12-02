@@ -1,5 +1,6 @@
 "use client";
 
+import { useToolsSlot } from "@/ui2/components/ToolsSlot";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { formatInternationalNumber } from "@/lib/countryCodes";
@@ -23,6 +24,7 @@ const detailsOf = (r: RegForm): [string, string][] =>
   ] as [string, string | undefined][]).filter((p): p is [string, string] => !!p[1]);
 
 export function ApplicationsView() {
+  const tools = useToolsSlot();
   const forms = useRegForms();
   const auto = useAutoApprove();
   const setAuto = useSetAutoApprove();
@@ -85,9 +87,10 @@ export function ApplicationsView() {
       <h1>Applications</h1>
       <div className="u2-toolbar">
         <input type="search" className="u2-search" placeholder="Search applicant name…" aria-label="Search applicants" value={search} onChange={(e) => setSearch(e.target.value)} />
-        <CheckField label="Auto-approve new applications (emails login to applicant immediately)" checked={!!auto.data} onChange={async (on) => { try { await setAuto.mutateAsync(on); } catch (e) { toast.error(e instanceof Error ? e.message : "Could not save."); } }} />
+        <CheckField label="Auto-approve new applications" checked={!!auto.data} onChange={async (on) => { try { await setAuto.mutateAsync(on); } catch (e) { toast.error(e instanceof Error ? e.message : "Could not save."); } }} />
+        {tools.slotEl}
       </div>
-      {forms.error ? <div role="alert" className="u2-errorbox">Could not load applications: {forms.error.message}</div> : <DataTable caption="RegForm applications" rows={rows} columns={columns} rowKey={(r) => r.RegFormID} loading={forms.isPending} initialSort={{ id: "id", dir: "desc" }} emptyText="No applications yet." />}
+      {forms.error ? <div role="alert" className="u2-errorbox">Could not load applications: {forms.error.message}</div> : <DataTable toolsInto={tools.slot} caption="RegForm applications" rows={rows} columns={columns} rowKey={(r) => r.RegFormID} loading={forms.isPending} initialSort={{ id: "id", dir: "desc" }} emptyText="No applications yet." />}
     </section>
   );
 }

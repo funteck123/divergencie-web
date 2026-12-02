@@ -1,5 +1,6 @@
 "use client";
 
+import { useToolsSlot } from "@/ui2/components/ToolsSlot";
 import { useDeferredValue, useMemo, useState } from "react";
 import { parseAsString, useQueryState } from "nuqs";
 import { DefaultViewButton, useDefaultView } from "@/ui2/lib/defaultView";
@@ -19,6 +20,7 @@ import { groupLabel, inGroup, leavesOf, occurrenceText, rateText } from "./servi
 import "./services.css";
 
 export function ServicesView() {
+  const tools = useToolsSlot();
   const { data: services, error, isPending, refetch } = useServices();
   const { data: users } = useUsers();
   const del = useDeleteService();
@@ -98,6 +100,7 @@ export function ServicesView() {
           </div>
           <DefaultViewButton state={defaultView} />
         </div>
+        {tools.slotEl}
         <Button variant="primary" className="u2-toolbar__new" onClick={() => setSheet({ mode: "create" })}>
           New service
         </Button>
@@ -113,7 +116,7 @@ export function ServicesView() {
       ) : isPending ? (
         <DataTable caption="Services" rows={[]} columns={columns} rowKey={(s) => s.ServiceID} loading />
       ) : view === "table" ? (
-        <DataTable caption={`${g} services`} rows={rows} columns={columns} rowKey={(s) => s.ServiceID} initialSort={{ id: "id", dir: "asc" }} emptyText="No services." />
+        <DataTable toolsInto={tools.slot} caption={`${g} services`} rows={rows} columns={columns} rowKey={(s) => s.ServiceID} initialSort={{ id: "id", dir: "asc" }} emptyText="No services." />
       ) : (
         <ServiceTree groupName={g} services={rows} onEdit={(s) => setSheet({ mode: "edit", service: s })} onDelete={setDeleting} />
       )}

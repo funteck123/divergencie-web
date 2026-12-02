@@ -1,5 +1,6 @@
 "use client";
 
+import { useToolsSlot } from "@/ui2/components/ToolsSlot";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { formatInternationalNumber } from "@/lib/countryCodes";
@@ -33,6 +34,9 @@ import "./pipeline.css";
 type Mode = "table" | "lanes";
 
 export function PipelineView() {
+  const trialTools = useToolsSlot();
+  const interviewTools = useToolsSlot();
+  const inquiryTools = useToolsSlot();
   const users = useUsers();
   const services = useServices();
   const sched = useSchedule();
@@ -199,8 +203,9 @@ export function PipelineView() {
         <div className="u2-toolbar">
           <input type="search" className="u2-search" placeholder="Search name or service…" aria-label="Search trials" value={tSearch} onChange={(e) => setTSearch(e.target.value)} />
           <div className="u2-minw"><Combobox aria-label="Trial status" value={tStatus} onChange={setTStatus} options={Object.entries(TRIAL_STATUS_FILTER_LABEL).map(([value, label]) => ({ value, label }))} /></div>
+          {trialTools.slotEl}
         </div>
-        {modeTrial === "lanes" ? <Lanes<TRow> rows={trialRows} steps={TRIAL_STEPS} indexOf={trialStepIndex} keyOf={(t) => t.TrialID} deadEnd={trialDeadEnd} /> : <DataTable caption="Trial pipeline" rows={trialRows} columns={trialCols} rowKey={(t) => t.TrialID} initialSort={{ id: "name", dir: "asc" }} emptyText={trialItems.length === 0 ? "No trial bookings yet." : "No matches."} />}
+        {modeTrial === "lanes" ? <Lanes<TRow> rows={trialRows} steps={TRIAL_STEPS} indexOf={trialStepIndex} keyOf={(t) => t.TrialID} deadEnd={trialDeadEnd} /> : <DataTable toolsInto={trialTools.slot} caption="Trial pipeline" rows={trialRows} columns={trialCols} rowKey={(t) => t.TrialID} initialSort={{ id: "name", dir: "asc" }} emptyText={trialItems.length === 0 ? "No trial bookings yet." : "No matches."} />}
       </section>
 
       <section className="u2-box">
@@ -208,8 +213,9 @@ export function PipelineView() {
         <div className="u2-toolbar">
           <input type="search" className="u2-search" placeholder="Search name or service…" aria-label="Search interviews" value={iSearch} onChange={(e) => setISearch(e.target.value)} />
           <div className="u2-minw"><Combobox aria-label="Interview status" value={iStatus} onChange={setIStatus} options={Object.entries(INTERVIEW_STATUS_FILTER_LABEL).map(([value, label]) => ({ value, label }))} /></div>
+          {interviewTools.slotEl}
         </div>
-        {modeInterview === "lanes" ? <Lanes<IRow> rows={interviewRows} steps={INTERVIEW_STEPS} indexOf={interviewStepIndex} keyOf={(i) => i.InterviewID} deadEnd={interviewDeadEnd} /> : <DataTable caption="Interview pipeline" rows={interviewRows} columns={interviewCols} rowKey={(i) => i.InterviewID} initialSort={{ id: "name", dir: "asc" }} emptyText={interviewItems.length === 0 ? "No interview bookings yet." : "No matches."} />}
+        {modeInterview === "lanes" ? <Lanes<IRow> rows={interviewRows} steps={INTERVIEW_STEPS} indexOf={interviewStepIndex} keyOf={(i) => i.InterviewID} deadEnd={interviewDeadEnd} /> : <DataTable toolsInto={interviewTools.slot} caption="Interview pipeline" rows={interviewRows} columns={interviewCols} rowKey={(i) => i.InterviewID} initialSort={{ id: "name", dir: "asc" }} emptyText={interviewItems.length === 0 ? "No interview bookings yet." : "No matches."} />}
       </section>
 
       <section className="u2-box">
@@ -243,8 +249,9 @@ export function PipelineView() {
       </section>
 
       <section className="u2-box">
-        <h2>Inquiries</h2>
+        <div className="u2-toolbar"><h2>Inquiries</h2>{inquiryTools.slotEl}</div>
         <DataTable
+          toolsInto={inquiryTools.slot}
           caption="Inquiries" rows={[...(leads.data ?? [])].reverse()} rowKey={(l) => l.LeadID} loading={leads.isPending} emptyText="No inquiries yet."
           columns={[
             { id: "name", header: "Name", width: 150, cell: (l) => l.Name },

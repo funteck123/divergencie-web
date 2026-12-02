@@ -52,6 +52,8 @@ export function AppShell({ user, tabs, children }: { user: SessionUser; tabs?: r
   }, [tabs]);
   const router = useRouter();
   const pathname = usePathname();
+  // the open tab is brought into view when the page opens, so it is never the one cut off at the edge (TKT-0485)
+  useEffect(() => { tabsRef.current?.querySelector<HTMLElement>('[aria-current="page"]')?.scrollIntoView({ inline: "center", block: "nearest" }); }, [pathname, tabs]);
   const phone = useMediaQuery("(max-width: 639px)");
   const impersonator = useImpersonator();
   const install = useInstallApp();

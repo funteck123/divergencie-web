@@ -15,6 +15,7 @@ All notable changes to this project will be documented in this file. See [commit
 - Syllabus Viewer: Draw on this, on every syllabus picture, with pen, highlighter, box, arrow, undo and clear; the marks stay on this device (TKT-0464).
 
 ### Changed
+- Management pages keep Filter and Group by on the same line as the search and other controls (one toolbar line from tablet width up, on the title line for section boxes); the section tabs are one scrolling line again with the open tab in view; Notifications tiles are compact; the Applications auto-approve label is short (TKT-0485 to 0495).
 - Browser journeys run 4 at a time (U2_JOBS), so the full set takes about 6 minutes instead of 20; `npm run e2e:changed` runs only the journeys that cover the files changed.
 - Group by is now a button that opens a panel, like Filter: every table toolbar is two buttons and no extra text (TKT-0482).
 - Management section tabs wrap to a second line instead of being cut off at the right edge, and the sticky bars under them follow their real height; notification tiles stay on one line (TKT-0484).

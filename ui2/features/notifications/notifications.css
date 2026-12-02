@@ -2,9 +2,10 @@
 :not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#) {
   .u2-notes { display: grid; gap: var(--u2-space-3); }
   .u2-notes h1, .u2-notes p { margin: 0; }
-  .u2-notes__chips { display: flex; flex-wrap: wrap; gap: var(--u2-space-2); margin: 0; padding: 0; list-style: none; }
+  .u2-notes__chips { display: flex; flex-wrap: wrap; gap: var(--u2-space-1); margin: 0; padding: 0; list-style: none; min-width: 0; }
   /* TKT-0484: a tile is one line and never shrinks, so a long label moves the whole tile to the next row instead of breaking inside it. */
-  .u2-notes__chip { flex: 0 0 auto; max-width: 100%; white-space: nowrap; padding: var(--u2-space-2) var(--u2-space-3); background: var(--u2-color-surface); border: 1px solid var(--u2-color-border); border-radius: var(--u2-radius); }
+  .u2-notes__chip { flex: 0 0 auto; max-width: 100%; white-space: nowrap; padding: var(--u2-space-1) var(--u2-space-2); font-size: var(--u2-text-sm); background: var(--u2-color-surface); border: 1px solid var(--u2-color-border); border-radius: var(--u2-radius); }
+  .u2-toolbar > .u2-notes__chips { flex: 1 1 auto; min-width: 0; }
   @media (max-width: 479px) { .u2-notes__chip { white-space: normal; } }
   .u2-notes__card { display: grid; gap: var(--u2-space-1); justify-items: start; overflow-wrap: anywhere; }
 }

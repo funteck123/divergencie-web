@@ -1,5 +1,6 @@
 "use client";
 
+import { useToolsSlot } from "@/ui2/components/ToolsSlot";
 import Link from "next/link";
 import { Badge } from "@/ui2/components/Badge";
 import { LinkButton } from "@/ui2/components/Button";
@@ -24,6 +25,7 @@ const columns: Column<NotificationItem>[] = [
 
 /** What waits for Management right now, from data the portal already loads. Read only: it sends nothing. */
 export function NotificationsView() {
+  const tools = useToolsSlot();
   const leads = useLeads(), regs = useRegForms(), pending = usePendingRequests(), resched = useRescheduleRequests(), tickets = useTickets();
   const failed = [leads, regs, pending, resched, tickets].find((q) => q.error);
   if (failed?.error) return <p role="alert" className="u2-errorbox">Could not load the notifications: {failed.error.message}</p>;
@@ -37,12 +39,15 @@ export function NotificationsView() {
     <section className="u2-notes">
       <h1>Notifications</h1>
       <p className="u2-muted">Everything that waits for Management. It updates when you open the page. Nothing is sent from here.</p>
+      <div className="u2-toolbar">
       <ul className="u2-notes__chips" aria-label="Waiting by type">
         {KINDS.map((k) => (
           <li key={k} className="u2-notes__chip"><strong>{counts[k]}</strong> {KIND_LABEL[k]}</li>
         ))}
       </ul>
-      <DataTable rows={items} columns={columns} rowKey={(n) => n.id} caption="Waiting for Management" emptyText="Nothing is waiting. All caught up." card={(n) => (
+        {tools.slotEl}
+      </div>
+      <DataTable toolsInto={tools.slot} rows={items} columns={columns} rowKey={(n) => n.id} caption="Waiting for Management" emptyText="Nothing is waiting. All caught up." card={(n) => (
         <div className="u2-notes__card">
           <Badge kind={n.kind === "ticket" ? "warning" : "info"}>{KIND_LABEL[n.kind]}</Badge>
           <strong>{n.title}</strong>

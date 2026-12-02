@@ -1,5 +1,6 @@
 "use client";
 
+import { useToolsSlot } from "@/ui2/components/ToolsSlot";
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { parseAsStringLiteral, useQueryState, parseAsString } from "nuqs";
@@ -23,6 +24,7 @@ const yes = (v: boolean) => (v ? "Yes" : "No");
 
 /** Management: how far every class recording has got (recorded, processed, on YouTube, in the portal), by course and chapter, and the full list. */
 export function RecordingsAdmin() {
+  const tools = useToolsSlot();
   const dataset = useQuery({ queryKey: ["recording-dataset"] as const, queryFn: () => apiFetch<{ updated: string | null; rows: DatasetRow[] }>("/api/recordings/dataset") });
   const library = useRecordings();
   const [view, setView] = useQueryState("view", parseAsStringLiteral(VIEWS).withDefault("chapters"));
@@ -62,7 +64,10 @@ export function RecordingsAdmin() {
   const loading = dataset.isPending || library.isPending;
   return (
     <section className="u2-accounts">
-      <h1>Recordings</h1>
+      <div className="u2-toolbar">
+        <h1>Recordings</h1>
+        {dataset.data?.updated && <span className="u2-muted u2-toolbar__new">Updated {formatDate(dataset.data.updated.slice(0, 10)) as string}</span>}
+      </div>
       {loading ? <Skeleton height={80} label="Loading recording totals" /> : (
         <dl className="u2-rec__stats">
           {STATS.map((s) => <div key={s.id} className="u2-rec__stat"><dt>{s.label}</dt><dd>{totals[s.id]}</dd></div>)}
@@ -74,12 +79,12 @@ export function RecordingsAdmin() {
           <button type="button" className="u2-seg__btn" aria-pressed={view === "all"} data-on={view === "all"} onClick={() => void setView("all")}>All recordings</button>
         </div>
         <input type="search" className="u2-search" placeholder="Search course, chapter or title…" aria-label="Search recordings" value={q} onChange={(e) => void setQ(e.target.value || null)} />
-        {dataset.data?.updated && <span className="u2-muted">Updated {formatDate(dataset.data.updated.slice(0, 10)) as string}</span>}
+        {tools.slotEl}
       </div>
       {view === "chapters" ? (
-        <DataTable caption="Recordings by chapter" rows={chapters} columns={chapterColumns} rowKey={(r) => r.key} loading={loading} initialSort={{ id: "course", dir: "asc" }} emptyText={needle ? "No matches." : "No recordings."} />
+        <DataTable toolsInto={tools.slot} caption="Recordings by chapter" rows={chapters} columns={chapterColumns} rowKey={(r) => r.key} loading={loading} initialSort={{ id: "course", dir: "asc" }} emptyText={needle ? "No matches." : "No recordings."} />
       ) : (
-        <DataTable caption="All recordings" rows={list} columns={columns} rowKey={(r) => r.key} loading={loading} initialSort={{ id: "date", dir: "desc" }} emptyText={needle ? "No matches." : "No recordings."} />
+        <DataTable toolsInto={tools.slot} caption="All recordings" rows={list} columns={columns} rowKey={(r) => r.key} loading={loading} initialSort={{ id: "date", dir: "desc" }} emptyText={needle ? "No matches." : "No recordings."} />
       )}
     </section>
   );

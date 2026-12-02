@@ -1,5 +1,6 @@
 "use client";
 
+import { useToolsSlot } from "@/ui2/components/ToolsSlot";
 import * as Popover from "@radix-ui/react-popover";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -19,6 +20,7 @@ import "@/ui2/features/services/services.css";
 import { ageLabel, headline, raisedBy, onHoldCount, openCount, senderLabel, ticketAgeDays, visibleTickets } from "./ticketLogic";
 
 export function TicketsView() {
+  const tools = useToolsSlot();
   const tickets = useTickets();
   const users = useUsers();
   const patch = usePatchTicket();
@@ -97,6 +99,7 @@ export function TicketsView() {
         <input type="search" className="u2-search" placeholder="Search sender or message…" aria-label="Search tickets" value={search} onChange={(e) => setSearch(e.target.value)} />
         <CheckField label="Show on hold" checked={showOnHold} onChange={setShowOnHold} />
         <CheckField label="Show closed" checked={showClosed} onChange={setShowClosed} />
+        {tools.slotEl}
       </div>
       {tickets.error ? (
         <div role="alert" className="u2-errorbox">
@@ -104,7 +107,7 @@ export function TicketsView() {
           <Button size="sm" variant="ghost" onClick={() => void tickets.refetch()}>Try again</Button>
         </div>
       ) : (
-        <DataTable caption="Tickets" rows={rows} columns={columns} rowKey={(t) => t.TicketID} card={card} loading={tickets.isPending} initialSort={{ id: "created", dir: "desc" }} emptyText={`No ${showClosed ? "" : "open "}tickets.`} />
+        <DataTable toolsInto={tools.slot} caption="Tickets" rows={rows} columns={columns} rowKey={(t) => t.TicketID} card={card} loading={tickets.isPending} initialSort={{ id: "created", dir: "desc" }} emptyText={`No ${showClosed ? "" : "open "}tickets.`} />
       )}
       <ThreadSheet ticketId={openId} label={label} onClose={() => setOpenId(null)} />
     </section>

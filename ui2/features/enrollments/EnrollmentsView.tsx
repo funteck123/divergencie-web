@@ -1,5 +1,6 @@
 "use client";
 
+import { useToolsSlot } from "@/ui2/components/ToolsSlot";
 import { useDeferredValue, useMemo, useState } from "react";
 import { parseAsString, useQueryState } from "nuqs";
 import { toast } from "sonner";
@@ -27,6 +28,7 @@ interface Row extends EnrollmentRecord {
 }
 
 export function EnrollmentsView() {
+  const tools = useToolsSlot();
   const users = useUsers();
   const services = useServices();
   const enrollments = useEnrollments();
@@ -125,6 +127,7 @@ export function EnrollmentsView() {
       </div>
       <div className="u2-toolbar">
         <input type="search" className="u2-search" placeholder={`Search ${g.toLowerCase()} enrollments…`} aria-label="Search enrollments" value={q} onChange={(e) => void setQ(e.target.value || null)} />
+        {tools.slotEl}
       </div>
 
       {failed ? (
@@ -132,7 +135,7 @@ export function EnrollmentsView() {
           Could not load enrollments: {failed.message}
         </div>
       ) : (
-        <DataTable caption={`${g} enrollments`} toolbarEnd={<Button variant="primary" onClick={() => setEnrolling(true)}>Enroll a {g}</Button>} rows={rows} columns={columns} rowKey={(r) => r.EnrolmentID} nest={nest} loading={loading} initialSort={{ id: "person", dir: "asc" }} emptyText={`No ${g.toLowerCase()} enrollments yet.`} />
+        <DataTable toolsInto={tools.slot} caption={`${g} enrollments`} toolbarEnd={<Button variant="primary" onClick={() => setEnrolling(true)}>Enroll a {g}</Button>} rows={rows} columns={columns} rowKey={(r) => r.EnrolmentID} nest={nest} loading={loading} initialSort={{ id: "person", dir: "asc" }} emptyText={`No ${g.toLowerCase()} enrollments yet.`} />
       )}
 
       <EnrollSheet open={enrolling} group={g} people={people.filter((u) => roleGroupOf(u) === g)} services={svcList} onClose={() => setEnrolling(false)} />
