@@ -34,6 +34,7 @@ All notable changes to this project will be documented in this file. See [commit
 - Dashboard resource buttons all carry the DC name: DC Timesheet, DC Progress Tracker, DC Syllabus Viewer, DC Recording Library, DC Work Folder (TKT-0466).
 
 ### Fixed
+- A Level Mathematics yearly papers (TKT-0304): 34 papers whose printed marks the reader could not get right for every question (mostly 2010 to 2015) now carry the marks read by eye from the printed question paper (prototypes/mcq-digitizer/maths9709-marks.json, each paper adding up to its printed total of 75 or 50). 33 of them were refused for grading before; one (9709_m18_32) passed the total check with two wrong marks that cancelled out. Two papers (9709_s10_63, 9709_m19_42) stay refused because their question split is broken, not their marks.
 - Parent page at 320 px no longer scrolls sideways; no empty "Status —" in My Info; bill amounts use two decimals everywhere and the Total Due column shows the amount when the bill is already in the viewer's currency (TKT-0425).
 - Home page: the course cards no longer ask the server for a live course list that never existed, so the browser stops logging a 404 on every visit; the cards are unchanged (TKT-0424, owner answer).
 - Billing rows: the Mark paid button has the same width as Send and Unsend, so the icon buttons line up in every row; the solved-paper hint now says it opens in the viewer (it no longer opens a new tab), and its test follows.

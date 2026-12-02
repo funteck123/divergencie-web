@@ -76,6 +76,7 @@ import { execFile } from "child_process";
 import { promisify } from "util";
 import { recordAttempt, getProgressForAccount, getAllProgress, getLeaderboard, ScoresUnavailableError, InvalidAttemptError, recordQuestionResults, getMistakeChartData, getUnresolvedMistakes, InvalidMistakeResultsError, getQuestionResponsesForAttempt } from "./scores.mjs";
 import { scoresClient } from "./scores.mjs";
+import { applyMarkFixes } from "./markFixes.mjs";
 import { listSelfMarked, recordTeacherCheck, InvalidCheckError } from "./selfMarked.mjs";
 import { SUBJECT_COMPONENTS } from "./subjectComponents.mjs";
 import { Worker } from "node:worker_threads";
@@ -1079,6 +1080,7 @@ function startGradingJob(work) {
 }
 const yearlyDigitizeCache = new Map();
 function rememberYearlyDigitize(paperId, result) {
+  applyMarkFixes(paperId, result); // TKT-0304: 9709 papers whose printed marks were read by eye (markFixes.mjs)
   yearlyDigitizeCache.set(paperId, result);
   if (yearlyDigitizeCache.size > 20) yearlyDigitizeCache.delete(yearlyDigitizeCache.keys().next().value); // bound memory: each entry holds base64 crops
 }
