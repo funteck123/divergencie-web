@@ -109,6 +109,7 @@ export function ScheduleView() {
 }
 
 function OfferSlot({ items, openIds, services, loading }: { items: readonly ScheduleItem[]; openIds: readonly string[]; services: readonly import("@/ui2/queries/types").ServiceRecord[]; loading: boolean }) {
+  const [navSlot, setNavSlot] = useState<HTMLElement | null>(null);
   const poolTools = useToolsSlot();
   const offer = useOfferSlot();
   const [serviceType, setServiceType] = useState("Trial");
@@ -173,9 +174,10 @@ function OfferSlot({ items, openIds, services, loading }: { items: readonly Sche
           <button type="button" className="u2-seg__btn" aria-pressed={view === "list"} data-on={view === "list"} onClick={() => setView("list")}>List</button>
           <button type="button" className="u2-seg__btn" aria-pressed={view === "calendar"} data-on={view === "calendar"} onClick={() => setView("calendar")}>Calendar</button>
         </div>
+        {view === "calendar" && <span ref={setNavSlot} className="u2-tools-slot" />}
       </div>
       {view === "calendar" ? (
-        <ScheduleCalendar scheduleItems={pool} attendanceItems={[]} readOnly colorByGroup />
+        <ScheduleCalendar navInto={navSlot} scheduleItems={pool} attendanceItems={[]} readOnly colorByGroup />
       ) : (
         <>
           <div className="u2-toolbar">

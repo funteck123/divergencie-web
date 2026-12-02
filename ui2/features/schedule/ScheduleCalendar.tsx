@@ -2,6 +2,7 @@
 
 import * as Dialog from "@radix-ui/react-dialog";
 import { useMemo, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import { GROUP_COLORS, groupGradient, getCurrentUser, normalizeGroup } from "@/lib/client";
 import { copyToClipboard } from "@/ui2/lib/clipboard";
@@ -27,6 +28,8 @@ export interface ScheduleCalendarProps {
   /** Quick log from a chip (teacher and student calendars). */
   onLogAttendance?: (scheduleId: string, status: string, hrs: number | string) => Promise<void> | void;
   readOnly?: boolean;
+  /** Draw the previous, Today, next buttons and the month name in this element (a slot on the page's own toolbar) instead of above the grid (TKT-0486). null: the slot is not ready yet. */
+  navInto?: HTMLElement | null;
   /** One colour band per account group a service is open to (the admin calendars). */
   colorByGroup?: boolean;
   /** One colour for every chip (a role's own portal colour). */
@@ -40,7 +43,7 @@ export interface ScheduleCalendarProps {
 /** Same grey the classic UI uses for a group with no colour of its own (lib/client.js groupGradient). Data colour, not a theme colour. */
 const GROUP_FALLBACK_COLOR = "#6b7280"; // design-lint: allow
 
-export function ScheduleCalendar({ scheduleItems, attendanceItems, onLogAttendance, readOnly = false, colorByGroup = false, portalColor, renderExpanded, viewerTz }: ScheduleCalendarProps) {
+export function ScheduleCalendar({ navInto, scheduleItems, attendanceItems, onLogAttendance, readOnly = false, colorByGroup = false, portalColor, renderExpanded, viewerTz }: ScheduleCalendarProps) {
   const today = new Date();
   const [year, setYear] = useState(today.getFullYear());
   const [month, setMonth] = useState(today.getMonth());
@@ -142,8 +145,7 @@ export function ScheduleCalendar({ scheduleItems, attendanceItems, onLogAttendan
     setMonth(d.getMonth());
   };
 
-  return (
-    <div className="u2-cal">
+  const nav = (
       <div className="u2-cal__nav">
         <span className="u2-rowactions">
           <Button size="sm" variant="ghost" aria-label="Previous month" onClick={() => go(-1)}>‹</Button>
@@ -152,6 +154,11 @@ export function ScheduleCalendar({ scheduleItems, attendanceItems, onLogAttendan
         </span>
         <h3 className="u2-cal__title" aria-live="polite">{MONTH_LABELS[month]} {year}</h3>
       </div>
+  );
+
+  return (
+    <div className="u2-cal">
+      {navInto === undefined ? nav : navInto ? createPortal(nav, navInto) : null}
       {colorByGroup && (
         <div className="u2-cal__legend">
           {Object.entries(GROUP_COLORS as Record<string, string>).map(([g, c]) => (

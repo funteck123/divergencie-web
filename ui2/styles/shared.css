@@ -15,7 +15,7 @@
   .u2-toolbar { display: flex; align-items: center; gap: var(--u2-space-3); flex-wrap: wrap; }
   /* TKT-0485 to 0495: from a tablet up, a toolbar is ONE line. The search and the selects shrink; Filter and Group by sit in the slot on the same line; a phone wraps. */
   .u2-tools-slot { display: inline-flex; flex: none; align-items: center; }
-  .u2-toolbar > h1 ~ .u2-tools-slot, .u2-toolbar > h2 ~ .u2-tools-slot { margin-left: auto; }
+  .u2-toolbar > h1 ~ .u2-tools-slot, .u2-toolbar > h2 ~ .u2-tools-slot, .u2-toolbar > h3 ~ .u2-tools-slot { margin-left: auto; }
   @media (min-width: 640px) {
     .u2-toolbar { flex-wrap: nowrap; gap: var(--u2-space-2); }
     .u2-toolbar > * { flex-shrink: 0; }
