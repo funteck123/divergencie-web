@@ -31,6 +31,7 @@ All notable changes to this project will be documented in this file. See [commit
 - Dashboard resource buttons all carry the DC name: DC Timesheet, DC Progress Tracker, DC Syllabus Viewer, DC Recording Library, DC Work Folder (TKT-0466).
 
 ### Fixed
+- Home page: the course cards no longer ask the server for a live course list that never existed, so the browser stops logging a 404 on every visit; the cards are unchanged (TKT-0424, owner answer).
 - Billing rows: the Mark paid button has the same width as Send and Unsend, so the icon buttons line up in every row; the solved-paper hint now says it opens in the viewer (it no longer opens a new tab), and its test follows.
 - Daily recording upload: a title shortened to fit YouTube's limit no longer stops the whole batch.
 - DC Whiteboard: one mouse notch zooms 10% instead of 2.7 times; new Settings for zoom, scroll and pen; right-click shows only what applies (TKT-0469, part 1).

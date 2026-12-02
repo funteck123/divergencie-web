@@ -1,11 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { BookOpen, GraduationCap, Mic, ArrowRight, Star, FlaskConical } from "lucide-react";
 import Link from "next/link";
-
-type ServiceGroup = { subjects: string[]; board: string; courseLevel: string };
-type ApiGroups = Record<string, ServiceGroup[]>;
 
 type CardData = {
   icon: React.ReactNode;
@@ -13,51 +9,6 @@ type CardData = {
   desc: string;
   subjects: string[];
   popular?: boolean;
-};
-
-const TYPE_META: Record<string, Omit<CardData, "subjects">> = {
-  CAMBRIDGE: {
-    icon: <BookOpen size={32} />,
-    title: "Cambridge\nIGCSE & A Level",
-    desc: "Taught by Cambridge Country & World Toppers and certified examiners. We don't just teach the syllabus. We teach you how to think like the examiner.",
-    popular: true,
-  },
-  CAIE: {
-    icon: <BookOpen size={32} />,
-    title: "Cambridge\nIGCSE & A Level",
-    desc: "Taught by Cambridge Country & World Toppers and certified examiners. We don't just teach the syllabus. We teach you how to think like the examiner.",
-    popular: true,
-  },
-  AP: {
-    icon: <GraduationCap size={32} />,
-    title: "AP · IB · SAT\n& ACT Prep",
-    desc: "AP, IB, and SAT coaching built for students targeting top US universities. Strategy, content, and timed practice, from first session to test day.",
-  },
-  IB: {
-    icon: <GraduationCap size={32} />,
-    title: "IB Programme\nCoaching",
-    desc: "Rigorous IB HL/SL coaching for every subject. Internal assessments, extended essays, and exam strategy. We cover it all.",
-  },
-  SAT: {
-    icon: <GraduationCap size={32} />,
-    title: "SAT & ACT\nTest Prep",
-    desc: "Score-maximising strategies for US standardised testing. Timed drills, real exam conditions, and section-by-section mastery.",
-  },
-  IELTS: {
-    icon: <Mic size={32} />,
-    title: "IELTS & TOEFL\nMastery",
-    desc: "Band 8+ and 110+ score coaching. Every section, every skill: Reading, Writing, Listening, Speaking. Real exam conditions. Real results.",
-  },
-  TOEFL: {
-    icon: <Mic size={32} />,
-    title: "TOEFL\nCoaching",
-    desc: "110+ score prep with section-by-section mastery, timed practice, and expert feedback on every response.",
-  },
-  LANGUAGE: {
-    icon: <Mic size={32} />,
-    title: "Language\nProgrammes",
-    desc: "Expert-led language coaching for English proficiency tests and academic writing. Built for international students.",
-  },
 };
 
 const STATIC_FALLBACK: CardData[] = [
@@ -82,33 +33,9 @@ const STATIC_FALLBACK: CardData[] = [
   },
 ];
 
-function buildCards(groups: ApiGroups): CardData[] {
-  return Object.entries(groups).map(([serviceType, combos]) => {
-    const key = serviceType.toUpperCase();
-    const meta = TYPE_META[key] ?? {
-      icon: <FlaskConical size={32} />,
-      title: serviceType,
-      desc: "Expert-led coaching programme delivered by certified tutors. Small groups, personalised attention, guaranteed results.",
-    };
-    const allSubjects = Array.from(new Set(combos.flatMap((c: ServiceGroup) => c.subjects))).slice(0, 7);
-    if (allSubjects.length === 7) allSubjects[6] = "+ more";
-    return { ...meta, subjects: allSubjects };
-  });
-}
-
 export default function ServicesGrid() {
-  const [cards, setCards] = useState<CardData[]>(STATIC_FALLBACK);
-
-  useEffect(() => {
-    fetch("/api/public/services")
-      .then(r => r.json())
-      .then(data => {
-        if (data?.groups && Object.keys(data.groups).length > 0) {
-          setCards(buildCards(data.groups));
-        }
-      })
-      .catch(() => {/* keep static fallback */});
-  }, []);
+  // TKT-0424 (owner, 3 Dec 2026): the cards stay as written here; the page no longer asks the server for a live list that does not exist.
+  const cards = STATIC_FALLBACK;
 
   return (
     <section className="py-24 bg-[var(--bg-secondary)] dark:bg-[var(--bg-primary)]">
