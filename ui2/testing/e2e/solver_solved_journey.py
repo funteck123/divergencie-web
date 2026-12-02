@@ -51,13 +51,16 @@ def main():
         assert any("Worked solutions" in o and "243 pages" in o for o in out["solved_options"]), out["solved_options"]
         page.get_by_role("option", name=re.compile("worked solutions")).click()
         os.makedirs("snapshots", exist_ok=True); page.screenshot(path="snapshots/v2-solver-solved-picker.png")
-        out["hint"] = page.get_by_text("Opens as a PDF in a new tab").count()
+        out["hint"] = page.get_by_text("Opens in the viewer").count()
         assert out["hint"] == 1
-        with page.expect_popup() as pop:
+        # the paper opens in the in-app viewer (TKT-0426), which downloads it first and then shows it
+        with page.expect_request(lambda r: r.url.endswith("/api/mcq/solved-pdf?id=SOL-aaa")) as req:
             page.get_by_role("button", name="Open solved paper").click()
-        out["popup_url"] = pop.value.url
-        assert out["popup_url"].endswith("/api/mcq/solved-pdf?id=SOL-aaa"), out["popup_url"]
-        pop.value.close()
+        out["pdf_url"] = req.value.url
+        page.get_by_role("dialog").wait_for()
+        out["viewer_title"] = page.get_by_role("dialog").get_by_role("heading").first.inner_text()
+        assert "worked solutions" in out["viewer_title"].lower() or "solved" in out["viewer_title"].lower(), out["viewer_title"]
+        page.keyboard.press("Escape")
         out["no_quiz_started"] = page.get_by_role("button", name="Test Mode").count() == 0
         assert out["no_quiz_started"], "a solved paper must not start a quiz"
         # a component that does have topical worksheets still opens on them

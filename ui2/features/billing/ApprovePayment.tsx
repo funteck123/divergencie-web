@@ -34,7 +34,7 @@ export function ApprovePayment({ onApprove, label = "Mark paid" }: { onApprove: 
   return (
     <Popover.Root open={open} onOpenChange={(o) => { setOpen(o); if (!o) { setPartial(false); setError(""); } }}>
       <Popover.Trigger asChild>
-        <Button size="sm" variant="primary">
+        <Button size="sm" variant="primary" className="u2-lead">
           {label}
         </Button>
       </Popover.Trigger>

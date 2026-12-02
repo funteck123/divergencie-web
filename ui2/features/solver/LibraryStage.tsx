@@ -144,7 +144,7 @@ export function LibraryStage({ bundle, loading, error, canMistakes, busy, status
         </Field>
       )}
       {paperOptions.length === 0 && <p className="u2-muted" role="status">{emptyNote}</p>}
-      <Field label="Paper" hint={missingMs ? "No matching mark scheme was found in the library for this paper. It can't be auto-graded." : type === "solved" ? "Opens as a PDF in a new tab. Solved papers are not marked or tracked." : pickNote}>
+      <Field label="Paper" hint={missingMs ? "No matching mark scheme was found in the library for this paper. It can't be auto-graded." : type === "solved" ? "Opens in the viewer. Solved papers are not marked or tracked." : pickNote}>
         <Combobox value={pk} onChange={setPaperKey} options={paperOptions} />
       </Field>
       {status && <p className="u2-muted" role="status">{status}</p>}
