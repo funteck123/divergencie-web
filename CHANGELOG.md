@@ -17,6 +17,7 @@ All notable changes to this project will be documented in this file. See [commit
 - Syllabus Viewer: Draw on this, on every syllabus picture, with pen, highlighter, box, arrow, undo and clear; the marks stay on this device (TKT-0464).
 
 ### Changed
+- Question Solver (TKT-0455, phase 1): attempts, progress, mistakes, the leaderboard and "view my answers" are now answered by the website straight from the database, so they keep working when the Question Solver service on the PC is slow or off. A new attempt or mistake is always recorded under the signed-in person's own account (Management may still record for another account). The score functions moved into one shared file used by both the service and the website.
 - Schedule, Open pool slots: the month buttons and month name sit on the same line as the title and the List and Calendar buttons (TKT-0486).
 - Management pages keep Filter and Group by on the same line as the search and other controls (one toolbar line from tablet width up, on the title line for section boxes); the section tabs are one scrolling line again with the open tab in view; Notifications tiles are compact; the Applications auto-approve label is short (TKT-0485 to 0495).
 - Browser journeys run 4 at a time (U2_JOBS), so the full set takes about 6 minutes instead of 20; `npm run e2e:changed` runs only the journeys that cover the files changed.

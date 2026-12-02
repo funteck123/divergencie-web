@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { requireSession } from "@/lib/authz";
 import { readDB } from "@/lib/db";
 import { getMcqExtractionUrl } from "@/lib/mcqConfig";
+import { SCORE_PATHS, scoresReply } from "@/lib/solverScores";
 import { FROM_CACHE, forcedCache, liveFailed, savedCopies } from "@/lib/solverSavedProxy";
 import { boardKeyOf, levelAllows, levelsFor, mergeLevels, subjectKeyOf } from "@/lib/solverLevels";
 import { PAPER_LISTS, libraryHas, paperAsked, paperList } from "@/lib/solverYearlyAccess";
@@ -115,6 +116,12 @@ export async function GET(req, { params }) {
   const { session, error } = requireSession(req);
   if (error) return error;
 
+  // TKT-0455: attempts, progress, mistakes and the leaderboard come from the database, not through the PC service.
+  {
+    const mine = await scoresReply("GET", session, (await params).path.join("/"), new URL(req.url).search, "");
+    if (mine) return NextResponse.json(mine.body, { status: mine.status });
+  }
+
   const extractionUrl = await getMcqExtractionUrl();
   if (!extractionUrl) {
     return NextResponse.json({ error: "MCQ extraction service URL not configured yet." }, { status: 503 });
@@ -226,6 +233,12 @@ export async function GET(req, { params }) {
 export async function POST(req, { params }) {
   const { session, error } = requireSession(req);
   if (error) return error;
+
+  {
+    const scorePath = (await params).path.join("/");
+    const mine = await scoresReply("POST", session, scorePath, "", SCORE_PATHS.POST.has(scorePath) ? await req.clone().text() : "");
+    if (mine) return NextResponse.json(mine.body, { status: mine.status });
+  }
 
   const extractionUrl = await getMcqExtractionUrl();
   if (!extractionUrl) {
