@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file. See [commit
 ## [Unreleased]
 
 ### Added
+- How-to guides at /docs (TKT-0481, phase 1): Markdown guides in content/docs, a guide tree, search, headings outline and stable anchors. Management guides are rendered only for a signed-in Management account (signed out goes to sign-in, a student gets 404, search engines are told not to index them). The first guide, "Offer a trial or interview slot", opens from a new "How to" link in the Schedule page's title bar. Page addresses are not renamed yet (phase 2).
 - Announcements (TKT-0439): Management sends one announcement in a fixed format (greeting, what changed, from, to, first affected date, who is affected, contact, sign-off) to everyone, a role, a batch, a service or named people. Each person reads theirs in a Notifications card on their portal, newest first, with unread marked and Mark read. Management sees and removes what was sent in Notifications.
 - Proposal for a detailed, transparent invoice (TKT-0440, docs/plans/tkt-0440-detailed-invoice.md); nothing built.
 - Schedule calendar: a Copy reminder button in the day and session dialogs, filled from the saved class reminder template, one format for every group; the camera button works over an open dialog and leaves it open for the ticket picture (TKT-0485).

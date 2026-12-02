@@ -1,0 +1,36 @@
+/* Specificity lift: see DESIGN_RULES.md ("CSS specificity lift"). */
+:not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#) {
+  .u2-docs { min-height: 100vh; background: var(--u2-color-bg); }
+  .u2-docs__bar { display: flex; align-items: center; gap: var(--u2-space-3); padding: var(--u2-space-3) var(--u2-space-4); border-bottom: 1px solid var(--u2-color-border); background: var(--u2-color-surface); }
+  .u2-docs__bar a { font-weight: 600; }
+  .u2-docs__shell { display: grid; gap: var(--u2-space-4); padding: var(--u2-space-4); max-width: 1200px; margin: 0 auto; }
+  .u2-docs__tree { min-width: 0; }
+  .u2-docs__tree summary { cursor: pointer; font-weight: 600; padding: var(--u2-space-2) 0; }
+  .u2-docs__tree h2 { font-size: var(--u2-text-sm); margin: var(--u2-space-3) 0 var(--u2-space-1); }
+  .u2-docs__tree h3 { text-transform: capitalize; font-size: var(--u2-text-sm); margin: var(--u2-space-2) 0 var(--u2-space-1); color: var(--u2-color-text-muted); font-weight: 600; }
+  .u2-docs__tree ul, .u2-docs__outline ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--u2-space-1); }
+  .u2-docs__tree a[aria-current="page"] { font-weight: 700; }
+  .u2-docs__main { min-width: 0; display: grid; gap: var(--u2-space-3); }
+  .u2-docs__meta { color: var(--u2-color-text-muted); font-size: var(--u2-text-sm); margin: 0; }
+  .u2-docs__body { overflow-wrap: anywhere; line-height: 1.6; }
+  .u2-docs__body h2 { margin-top: var(--u2-space-6); }
+  .u2-docs__body ol, .u2-docs__body ul { padding-left: var(--u2-space-6); }
+  .u2-docs__body ol { list-style: decimal; }
+  .u2-docs__body ul { list-style: disc; }
+  .u2-docs__body li { margin: var(--u2-space-1) 0; }
+  .u2-docs__outline { display: none; min-width: 0; }
+  .u2-docs__search { display: grid; gap: var(--u2-space-2); }
+  .u2-docs__results { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--u2-space-2); }
+  .u2-docs__results a { font-weight: 600; }
+  .u2-docs__results p { margin: 0; color: var(--u2-color-text-muted); font-size: var(--u2-text-sm); }
+  .u2-docs__related ul { margin: 0; padding-left: var(--u2-space-6); list-style: disc; }
+}
+@media (min-width: 1024px) {
+  :not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#) {
+    .u2-docs__shell { grid-template-columns: 240px minmax(0, 1fr) 200px; align-items: start; }
+    .u2-docs__tree summary { display: none; }
+    /* a closed <details> hides its content; on a wide screen the tree is always shown */
+    .u2-docs__tree details::details-content { content-visibility: visible; display: block; }
+    .u2-docs__outline { display: block; position: sticky; top: var(--u2-space-4); }
+  }
+}

@@ -1,5 +1,6 @@
 "use client";
 
+import { HowTo } from "@/ui2/features/docs/HowTo";
 import { useToolsSlot } from "@/ui2/components/ToolsSlot";
 import Image from "next/image";
 import { useMemo, useState } from "react";
@@ -80,7 +81,7 @@ export function ScheduleView() {
 
   return (
     <section className="u2-accounts">
-      <h1>Schedule</h1>
+      <div className="u2-toolbar"><h1>Schedule</h1><span className="u2-toolbar__new"><HowTo path="/v2/management/schedule" /></span></div>
       {failed && <div role="alert" className="u2-errorbox">Could not load the schedule: {failed.message}</div>}
 
       {conflictItems.length > 0 && (
