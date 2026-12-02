@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { toast } from "sonner";
 import { clearCaches } from "@/ui2/queries/persist";
 import { getImpersonatorInfo, logout, roleHomePath, setCurrentUser, setImpersonatorInfo } from "@/lib/client";
@@ -38,6 +38,18 @@ const useImpersonator = () => {
 const SIDE_PAGES = ["/v2/syllabus", "/v2/question-solver", "/v2/recordings", "/v2/resources"];
 
 export function AppShell({ user, tabs, children }: { user: SessionUser; tabs?: readonly ShellTab[]; children: ReactNode }) {
+  // TKT-0484: when the section tabs need two lines (a narrow window), sticky bars below them must start under the real height of the tab bar.
+  const tabsRef = useRef<HTMLElement | null>(null);
+  const [tabsHeight, setTabsHeight] = useState(53);
+  useEffect(() => {
+    const el = tabsRef.current;
+    if (!el) return;
+    const read = () => setTabsHeight(Math.round(el.getBoundingClientRect().height) || 53);
+    read();
+    const ro = new ResizeObserver(read);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [tabs]);
   const router = useRouter();
   const pathname = usePathname();
   const phone = useMediaQuery("(max-width: 639px)");
@@ -159,7 +171,7 @@ export function AppShell({ user, tabs, children }: { user: SessionUser; tabs?: r
         </div>
       </header>
       {tabs && (
-        <nav className={`${styles.tabs} u2-on-dark`} aria-label="Sections">
+        <nav ref={tabsRef} className={`${styles.tabs} u2-on-dark`} aria-label="Sections">
           {tabs.map((t) => {
             const current = pathname === t.href || pathname.startsWith(t.href + "/");
             return (
@@ -170,7 +182,7 @@ export function AppShell({ user, tabs, children }: { user: SessionUser; tabs?: r
           })}
         </nav>
       )}
-      <main id="u2-main" className={styles.main} style={{ ["--u2-sticky-top" as string]: tabs ? "calc(var(--u2-bar-height) + 53px)" : "var(--u2-bar-height)" }}>
+      <main id="u2-main" className={styles.main} style={{ ["--u2-sticky-top" as string]: tabs ? `calc(var(--u2-bar-height) + ${tabsHeight}px)` : "var(--u2-bar-height)" }}>
         {/* TKT-0462: a page opened from the dashboard (Syllabus Viewer, Question Solver, Recordings, a resource) gives a way back to it. */}
         {!tabs && SIDE_PAGES.some((p) => pathname === p || pathname.startsWith(`${p}/`)) && (
           <p style={{ marginBottom: "var(--u2-space-3)" }}>

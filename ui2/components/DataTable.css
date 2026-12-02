@@ -43,8 +43,10 @@
 }
 :not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#) {
   .u2-tt { display: flex; align-items: center; gap: var(--u2-space-2); flex-wrap: wrap; margin-bottom: var(--u2-space-2); }
-  .u2-tt__group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--u2-space-2); max-width: 100%; min-width: 0; font-size: var(--u2-text-sm); }
-  .u2-tt__group select { min-height: var(--u2-control-h); width: auto; max-width: 100%; }
+  /* TKT-0482: the grouping lists live in a panel that opens from the Group by button. */
+  .u2-tt__levels { gap: var(--u2-space-3); }
+  .u2-tt__level { display: grid; gap: 4px; font-size: var(--u2-text-sm); font-weight: var(--u2-weight-semibold); }
+  .u2-tt__level select { min-height: var(--u2-control-h); width: 100%; font-weight: var(--u2-weight-regular); }
   .u2-tt__count { margin-left: auto; color: var(--u2-color-text-muted); font-size: var(--u2-text-sm); }
   .u2-tt__end { margin-left: auto; }
   .u2-tt__count + .u2-tt__end { margin-left: 0; }

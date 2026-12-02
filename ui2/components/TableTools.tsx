@@ -1,7 +1,7 @@
 "use client";
 
 import * as Popover from "@radix-ui/react-popover";
-import { useId, useMemo, useState, type ReactNode, Fragment } from "react";
+import { useId, useMemo, useState, type ReactNode } from "react";
 import { Button } from "./Button";
 import { activeFilterCount, distinctValues, toggleFilter, type Cell, type Filters, groupLevels, MAX_GROUP_LEVELS } from "./tableTools";
 
@@ -32,6 +32,7 @@ export function TableTools<T>({ caption, columns, rows, filters, onFilters, grou
   end?: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
+  const [groupOpen, setGroupOpen] = useState(false);
   const groupId = useId();
   const levels = groupLevels(group).filter((l) => columns.some((c) => c.id === l));
   const n = activeFilterCount(filters);
@@ -55,27 +56,36 @@ export function TableTools<T>({ caption, columns, rows, filters, onFilters, grou
         </Popover.Portal>
       </Popover.Root>
 
-      <span className="u2-tt__group">
-        <label htmlFor={groupId}>Group by</label>
-        {/* TKT-0480: one list, then "Then by" for a second and third level once the level before it is chosen. */}
-        {Array.from({ length: Math.min(levels.length + 1, MAX_GROUP_LEVELS) }, (_, i) => (
-          <Fragment key={i}>
-            {i > 0 && <span className="u2-muted">then</span>}
-            <select
-              id={i === 0 ? groupId : undefined} className="u2-input" aria-label={i === 0 ? undefined : `Then by, level ${i + 1}`} value={levels[i] ?? ""}
-              onChange={(e) => onGroup((e.target.value ? [...levels.slice(0, i), e.target.value, ...levels.slice(i + 1).filter((l) => l !== e.target.value)] : levels.slice(0, i)).join(","))}
-            >
-              <option value="">{i === 0 ? "None" : "Nothing"}</option>
-              {groupable.filter((c) => c.id === levels[i] || !levels.slice(0, i).includes(c.id)).map((c) => <option key={c.id} value={c.id}>{c.header}</option>)}
-            </select>
-          </Fragment>
-        ))}
-        {!onMakeDefault ? null : group !== defaultGroup ? (
-          <Button size="sm" variant="ghost" onClick={onMakeDefault}>Make default</Button>
-        ) : group !== "" ? (
-          <span className="u2-muted">Default</span>
-        ) : null}
-      </span>
+      {/* TKT-0482: Group by is a button that opens up like Filter, so the bar is two buttons and no extra text. */}
+      <Popover.Root open={groupOpen} onOpenChange={setGroupOpen}>
+        <Popover.Trigger asChild>
+          <Button size="sm" variant="ghost" aria-haspopup="dialog">{levels.length ? `Group by (${levels.length})` : "Group by"}</Button>
+        </Popover.Trigger>
+        <Popover.Portal>
+          <Popover.Content className="u2-portal u2-tt__panel u2-tt__panel--group" align="start" sideOffset={4} collisionPadding={8} aria-label={`Group ${caption}`}>
+            <div className="u2-tt__sections u2-tt__levels">
+              {/* TKT-0480: one list, then "Then by" for a second and third level once the level before it is chosen. */}
+              {Array.from({ length: Math.min(levels.length + 1, MAX_GROUP_LEVELS) }, (_, i) => (
+                <label key={i} className="u2-tt__level">
+                  <span>{i === 0 ? "Group by" : "Then by"}</span>
+                  <select
+                    id={i === 0 ? groupId : undefined} className="u2-input" aria-label={i === 0 ? "Group by" : `Then by, level ${i + 1}`} value={levels[i] ?? ""}
+                    onChange={(e) => onGroup((e.target.value ? [...levels.slice(0, i), e.target.value, ...levels.slice(i + 1).filter((l) => l !== e.target.value)] : levels.slice(0, i)).join(","))}
+                  >
+                    <option value="">{i === 0 ? "None" : "Nothing"}</option>
+                    {groupable.filter((c) => c.id === levels[i] || !levels.slice(0, i).includes(c.id)).map((c) => <option key={c.id} value={c.id}>{c.header}</option>)}
+                  </select>
+                </label>
+              ))}
+            </div>
+            <div className="u2-tt__foot">
+              <Button size="sm" variant="ghost" disabled={levels.length === 0} disabledReason="Nothing is grouped." onClick={() => onGroup("")}>Clear grouping</Button>
+              {onMakeDefault && group !== defaultGroup && <Button size="sm" variant="ghost" onClick={onMakeDefault}>Make default</Button>}
+              <Popover.Close asChild><Button size="sm" variant="secondary">Done</Button></Popover.Close>
+            </div>
+          </Popover.Content>
+        </Popover.Portal>
+      </Popover.Root>
 
       {Object.entries(filters).filter(([, s]) => s.size > 0).map(([id, set]) => (
         <button key={id} type="button" className="u2-tt__chip" aria-label={`Remove filter ${label(id)}`} onClick={() => onFilters(Object.fromEntries(Object.entries(filters).filter(([k]) => k !== id)))}>

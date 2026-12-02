@@ -1,7 +1,7 @@
 """TKT-0458: one person's enrollments show as one closed line that opens. Fake data only."""
 import os, re, sys
 sys.path.insert(0, os.path.dirname(__file__))
-from harness import Session
+from harness import Session, set_group, read_group, has_level
 
 SHOTS = os.environ.get("U2_SHOTS")
 USERS = [{"UserID": "STU-1", "UserType": "Student", "Name": "Rita Many"}, {"UserID": "STU-2", "UserType": "Student", "Name": "Omar One"}]
@@ -20,7 +20,7 @@ def run(width, touch, group):
         pg = s.page
         pg.get_by_role("button", name=re.compile("^Enroll a Student")).wait_for(timeout=60000)
         if group:
-            pg.get_by_label(re.compile("Group by")).select_option(group)
+            set_group(pg, value=group)
             if group != "person":
                 pg.get_by_role("button", name=re.compile("^▶?\\s*Batch: B8")).click()
         edits = lambda: pg.get_by_role("button", name="Edit", exact=True).count()

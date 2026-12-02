@@ -1,7 +1,7 @@
 """TKT-0429, level 1 (23 Nov 2026): Billing and Accounts after the layout move. Fake data only. Checks that every control is still there and where it moved."""
 import re, sys, os, json
 sys.path.insert(0, os.path.dirname(__file__))
-from harness import Session
+from harness import Session, set_group, read_group, has_level
 import accounts_journey as A, services_journey as SV, billing_journey as B
 
 def box(loc): b = loc.first.bounding_box(); return {"x": round(b["x"]), "y": round(b["y"]), "w": round(b["width"]), "h": round(b["height"])}
@@ -19,7 +19,7 @@ def main():
         s.goto("/v2/management/billing"); s.page.get_by_role("table").wait_for(timeout=170000); s.page.wait_for_timeout(1500)
         s.page.add_style_tag(content="nextjs-portal { display: none !important; }")
         tab = box(s.page.get_by_role("tab", name="Paychecks")); views = box(s.page.get_by_role("button", name="By person")); search = box(s.page.get_by_label("Search Student"))
-        flt = box(s.page.get_by_role("button", name=re.compile("^Filter"))); grp = box(s.page.get_by_label("Group by")); rf = box(s.page.get_by_role("button", name=re.compile("Range filters")))
+        flt = box(s.page.get_by_role("button", name=re.compile("^Filter"))); grp = box(s.page.get_by_role("button", name=re.compile("^Group by"))); rf = box(s.page.get_by_role("button", name=re.compile("Range filters")))
         out["views_on_tabs_line"] = abs(views["y"] - tab["y"]) <= 6
         out["filter_and_group_on_search_line"] = abs(flt["y"] - search["y"]) <= 6 and abs(grp["y"] - search["y"]) <= 6 and abs(rf["y"] - search["y"]) <= 6
         out["make_default_buttons"] = s.page.get_by_role("button", name=re.compile("Make default|Default view")).count()
@@ -37,17 +37,17 @@ def main():
         s.page.get_by_text("How a bill moves").click()
         s.page.screenshot(path="snapshots/level1-billing-second.png")
         # one Make default keeps the view and the grouping
-        s.page.get_by_label("Group by").select_option(label="Status"); s.page.wait_for_timeout(300)
+        set_group(s.page, label="Status"); s.page.wait_for_timeout(300)
         s.page.get_by_role("button", name="Make default").click(); s.page.wait_for_timeout(300)
         out["saved_group"] = s.page.evaluate("localStorage.getItem('u2.groupDefault:invoices')")
         s.goto("/v2/management/billing"); s.page.get_by_role("table").wait_for(timeout=60000); s.page.wait_for_timeout(800)
-        out["group_after_reload"] = s.page.get_by_label("Group by").input_value()
+        out["group_after_reload"] = read_group(s.page)
         # By status lanes still work
         s.page.get_by_role("button", name="By status").click(); s.page.wait_for_timeout(300)
         out["lanes"] = s.page.locator(".u2-lane").count()
         # row actions untouched (grouping off again: rows in a closed group are not drawn)
         s.page.get_by_role("button", name="Table").click(); s.page.wait_for_timeout(300)
-        s.page.evaluate("localStorage.removeItem('u2.groupDefault:invoices')"); s.page.get_by_label("Group by").select_option(label="None"); s.page.wait_for_timeout(300)
+        s.page.evaluate("localStorage.removeItem('u2.groupDefault:invoices')"); set_group(s.page, label="None"); s.page.wait_for_timeout(300)
         out["row_lead_buttons"] = sorted({b for b in [t.strip() for t in s.page.locator("tbody button").all_inner_texts()] if b in ("Send", "Unsend", "Mark paid")})
         # ---- Accounts
         s.goto("/v2/management/accounts"); s.page.get_by_role("table").wait_for(timeout=170000); s.page.wait_for_timeout(1500)

@@ -1,7 +1,7 @@
 """TKT-0480 / TKT-0481: reschedule requests grouped by account type, then by person; Make default keeps both levels; agenda columns line up; slot form is compact. Fake data."""
 import os, re, sys, datetime
 sys.path.insert(0, os.path.dirname(__file__))
-from harness import Session
+from harness import Session, set_group, read_group, has_level, _group_panel
 
 SHOTS = os.environ.get("U2_SHOTS")
 ADMIN = {"UserID": "MGT-1", "UserType": "Management", "Name": "Admin", "UiPreference": "next"}
@@ -22,19 +22,19 @@ def run(width, touch):
         s.goto("/v2/management/schedule")
         box = pg.locator("section.u2-box", has=pg.get_by_role("heading", name=re.compile("Pending Reschedule")))
         box.wait_for(timeout=180000)
-        box.get_by_label("Group by").select_option(label="Account type")
-        box.get_by_label("Then by, level 2").select_option(label="Requested by")
-        out["third_offered"] = box.get_by_label("Then by, level 3").count() == 1
+        set_group(s.page, box, label="Account type")
+        set_group(s.page, box, label="Requested by", level=2)
+        out["third_offered"] = has_level(s.page, box, 3) == 1
         top = lambda: box.locator('.u2-group__head[data-level="0"]').all_inner_texts()
         out["level1"] = [t.replace("▶", "").strip() for t in top()]
         box.get_by_role("button", name=re.compile("Account type: Student")).click()
         out["level2"] = [t.replace("▶", "").strip() for t in box.locator('.u2-group__head[data-level="1"]').all_inner_texts()]
         box.get_by_role("button", name=re.compile("Requested by: Manya")).click()
         out["leaf_rows"] = box.get_by_role("button", name="Approve").count()
-        box.get_by_role("button", name="Make default").click()
+        panel = _group_panel(s.page, box); panel.get_by_role("button", name="Make default").click(); pg.keyboard.press("Escape"); panel.wait_for(state="hidden")
         if SHOTS: box.screenshot(path=f"{SHOTS}/nested_{width}.png")
         pg.reload(); box.wait_for(timeout=60000); pg.wait_for_timeout(800)
-        out["default_kept"] = (box.get_by_label("Group by").input_value(), box.get_by_label("Then by, level 2").input_value())
+        out["default_kept"] = (read_group(s.page, box), read_group(s.page, box, 2))
         out["no_long_text"] = pg.get_by_text("Open pool: any Trial").count() == 0
         rows = pg.locator(".u2-agenda__row")
         rows.first.wait_for()

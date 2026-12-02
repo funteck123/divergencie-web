@@ -116,3 +116,29 @@ class Session:
             self.axe("end")
         self.browser.close()
         self._p.stop()
+
+
+# TKT-0482: Group by is a button that opens a panel (like Filter). These two open it, act, and close it again, so a journey never leaves the panel covering the page.
+def _group_panel(page, scope=None):
+    (scope or page).get_by_role("button", name=re.compile(r"^Group by")).first.click()
+    page.locator(".u2-tt__panel--group").wait_for()
+    return page.locator(".u2-tt__panel--group")
+
+def set_group(page, scope=None, *, label=None, value=None, level=1):
+    """Choose a grouping level by its visible name (label) or its column id (value, "" for none)."""
+    panel = _group_panel(page, scope)
+    sel = panel.get_by_label("Group by" if level == 1 else f"Then by, level {level}", exact=True)
+    sel.select_option(label=label) if label is not None else sel.select_option(value)
+    page.keyboard.press("Escape"); page.locator(".u2-tt__panel--group").wait_for(state="hidden")
+
+def read_group(page, scope=None, level=1):
+    panel = _group_panel(page, scope)
+    v = panel.get_by_label("Group by" if level == 1 else f"Then by, level {level}", exact=True).input_value()
+    page.keyboard.press("Escape"); page.locator(".u2-tt__panel--group").wait_for(state="hidden")
+    return v
+
+def has_level(page, scope, level):
+    panel = _group_panel(page, scope)
+    n = panel.get_by_label(f"Then by, level {level}", exact=True).count()
+    page.keyboard.press("Escape"); page.locator(".u2-tt__panel--group").wait_for(state="hidden")
+    return n

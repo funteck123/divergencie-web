@@ -1,7 +1,7 @@
 """TKT-0459: title, category and drawing on the picture in the report box; names line up on Enrollments. Fake data only."""
 import os, re, sys
 sys.path.insert(0, os.path.dirname(__file__))
-from harness import Session
+from harness import Session, set_group, read_group, has_level
 import enrollments_nest_journey as E
 
 SHOTS = os.environ.get("U2_SHOTS")
@@ -77,7 +77,7 @@ def align(group):
         pg = s.page
         pg.get_by_role("button", name=re.compile("^Enroll a Student")).wait_for(timeout=60000)
         if group:
-            pg.get_by_label(re.compile("Group by")).select_option("batch")
+            set_group(pg, value="batch")
             pg.get_by_role("button", name=re.compile("Batch: B8")).click()
         pg.get_by_role("button", name=re.compile("Rita Many")).click()
         pg.wait_for_timeout(400)

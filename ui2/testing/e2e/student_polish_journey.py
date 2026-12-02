@@ -1,7 +1,7 @@
 """TKT-0470 on the student page: Make default for the schedule view, readable calendar, invoice search at the right, "2026 Nov" group names, Ctrl+Z when drawing. Fake data."""
 import os, re, sys, datetime
 sys.path.insert(0, os.path.dirname(__file__))
-from harness import Session
+from harness import Session, set_group, read_group, has_level
 import portals_journey as P
 
 SHOTS = os.environ.get("U2_SHOTS")
@@ -34,7 +34,7 @@ def run(width, touch):
         search = inv.get_by_role("searchbox", name="Search My Invoices"); sb = search.bounding_box(); card = inv.bounding_box()
         out["search_at_right"] = (card["x"] + card["width"]) - (sb["x"] + sb["width"]) < 40
         out["search_narrow"] = width < 640 or sb["width"] <= 270
-        inv.get_by_label("Group by").select_option(label="Period")
+        set_group(pg, inv, label="Period")
         pg.wait_for_timeout(500)
         text = inv.inner_text()
         out["period_names"] = "Period: 2026 Nov" in text and "Period: 2026 Dec" in text and "202611" not in text

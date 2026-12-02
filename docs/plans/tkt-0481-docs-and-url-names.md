@@ -111,6 +111,13 @@ The first release has one how-to for every screen a person can reach. The covera
 - Common (4): signing in and out, installing the app on a phone, the new and classic UI switch, getting help (tickets).
 About 41 pages. Each is written from the live screen, not from memory of the code, and checked against it by a person with the page open.
 
+### 6.5 Quick interactive guides (added 2 Dec 2026 from TKT-0483)
+TKT-0483 asks for the Billing note "How a bill moves" to move into the docs, as a how-to with a quick interactive guide. The portal already has a guided tour component (`ui2/components/GuideTour.tsx`, used for the student page). The plan reuses it:
+- The note's text moves, word for word, to `/docs/management/billing/how-a-bill-moves` (lifecycle: Draft, then Sent, then needs approval, then settled; use the status filter or the By status view to jump to a stage).
+- The same page offers "Start the quick guide", which runs a short tour on the live Billing screen (status badge, Send, Unsend, Approve or Partial, By status view).
+- The blue note on the Billing page is removed only after that docs page and its How to link exist (phase 3, Management batch), so nobody loses the explanation in between. It stays until then.
+- The same method serves every other long explanation in Management screens: text goes to a how-to, the screen gets a How to link, the tour is added where a task has more than three steps.
+
 ## 7. Phases (each ships alone, each can be rolled back by one revert)
 1. **Docs skeleton and first page.** Renderer, tree, search, access rule, `docs/coverage.json` test, the Schedule how-to, the How to link on the Schedule page. No addresses change yet. Proof: unit tests, journey on laptop and phone, public page readable signed out, Management page refused signed out, Sentry clean.
 2. **Address rename.** The `git mv`, the redirect table, landing code, tests, robots and sitemap, all in one deploy. Proof: the redirect test (every old address, local and live), the full browser suite on `/portal`, a signed-in walk of every role's home on the live site, the installed-app start (`/app`) still lands on the right home, no new Sentry events for 24 hours.
