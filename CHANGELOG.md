@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file. See [commit
 ## [Unreleased]
 
 ### Added
+- Proposal for a detailed, transparent invoice (TKT-0440, docs/plans/tkt-0440-detailed-invoice.md); nothing built.
 - Schedule calendar: a Copy reminder button in the day and session dialogs, filled from the saved class reminder template, one format for every group; the camera button works over an open dialog and leaves it open for the ticket picture (TKT-0485).
 - Plan for a /docs documentation site and standard page addresses (TKT-0481, docs/plans/tkt-0481-docs-and-url-names.md).
 - Pay online on a student or parent invoice now opens the ways to pay in that invoice's own currency: the UPI QR for INR (kept in private storage, shown only to signed-in people) and a card link for every currency (TKT-0475).
