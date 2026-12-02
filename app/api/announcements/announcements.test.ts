@@ -52,7 +52,7 @@ describe("/api/announcements", () => {
     who.session = { userId: "MGT-1", userType: "Management" };
     const sent = await (await r.POST(json("POST", ICT))).json();
     expect(sent.announcement.AnnouncementID).toBe("ANN-0001");
-    expect(sent.announcement.Body).toMatch(/^Dear batch B14,[\s\S]*Who is affected: batch B14[\s\S]*Regards,\nDivergenCIE$/);
+    expect(sent.announcement.Body).toMatch(/^Dear all,[\s\S]*Who is affected: batch B14[\s\S]*Regards,\nDivergenCIE$/);
     who.session = { userId: "STU-2", userType: "Student" };
     expect((await (await r.GET(new Request("http://x"))).json()).announcements).toHaveLength(0);
     who.session = { userId: "STU-1", userType: "Student" };

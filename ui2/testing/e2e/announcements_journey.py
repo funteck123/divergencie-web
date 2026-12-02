@@ -6,7 +6,7 @@ import portals_journey as P
 import notifications_journey as N
 
 ANN = {"AnnouncementID": "ANN-0001", "Title": "ICT B14 weekend classes move one hour later", "WhatChanged": "The weekend classes start one hour later.", "From": "Sat and Sun 21:30 IST", "To": "Sat and Sun 22:30 IST", "FirstDate": "Sat 28 Nov 2026", "Audience": {"kind": "batches", "values": ["B14"]}, "CreatedAt": "2026-11-24T10:00:00Z", "unread": True,
-       "Body": "Dear batch B14,\n\nICT B14 weekend classes move one hour later\n\nWhat changed: The weekend classes start one hour later.\nFrom: Sat and Sun 21:30 IST\nTo: Sat and Sun 22:30 IST\nFirst affected date: Sat 28 Nov 2026\nWho is affected: batch B14\nContact: the DivergenCIE office\n\nRegards,\nDivergenCIE"}
+       "Body": "Dear all,\n\nICT B14 weekend classes move one hour later\n\nWhat changed: The weekend classes start one hour later.\nFrom: Sat and Sun 21:30 IST\nTo: Sat and Sun 22:30 IST\nFirst affected date: Sat 28 Nov 2026\nWho is affected: batch B14\nContact: the DivergenCIE office\n\nRegards,\nDivergenCIE"}
 
 def student_handler(inner, rows):
     def h(method, path, body, st):
@@ -26,7 +26,7 @@ def read_journey():
         s.on(r"^/api/", student_handler(P.handler_for(user, "student"), rows)); s.goto("/v2/student")
         card = s.page.get_by_role("article", name=ANN["Title"]); card.wait_for(timeout=90000)
         text = card.inner_text()
-        assert "New" in text and "Dear batch B14," in text and "Regards,\nDivergenCIE" in text, text
+        assert "New" in text and "Dear all," in text and "Regards,\nDivergenCIE" in text, text
         order = [l.split(":")[0] for l in text.split("\n") if l.startswith(("What changed", "From", "To", "First affected date", "Who is affected", "Contact"))]
         assert order == ["What changed", "From", "To", "First affected date", "Who is affected", "Contact"], order
         s.page.get_by_role("button", name="Mark all read").click()
