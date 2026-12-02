@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { captureScreen, SKIP_ATTRIBUTE } from "@/ui2/lib/captureScreen";
 import { collectTicketMeta } from "@/ui2/lib/ticketMeta";
 import "./ScreenshotFab.css";
@@ -12,6 +12,15 @@ import "./ScreenshotFab.css";
  */
 export function ScreenshotFab({ onCapture }: { onCapture: (shot: string | null, meta: Record<string, unknown>) => void }) {
   const [busy, setBusy] = useState(false);
+  const ref = useRef<HTMLButtonElement>(null);
+  // A dialog treats a press or focus outside itself as "close". The camera is how a person shows the dialog in a ticket, so its presses are
+  // stopped at the window, before the dialog's own listeners at the document can see them (TKT-0485).
+  useEffect(() => {
+    const stop = (e: Event) => { if (ref.current && e.target instanceof Node && ref.current.contains(e.target)) e.stopPropagation(); };
+    const types = ["pointerdown", "mousedown", "focusin"] as const;
+    for (const type of types) window.addEventListener(type, stop, true);
+    return () => { for (const type of types) window.removeEventListener(type, stop, true); };
+  }, []);
 
   async function take() {
     if (busy) return;
@@ -24,6 +33,7 @@ export function ScreenshotFab({ onCapture }: { onCapture: (shot: string | null, 
 
   return (
     <button
+      ref={ref}
       type="button"
       className="u2-shotfab"
       {...{ [SKIP_ATTRIBUTE]: "" }}
@@ -31,6 +41,7 @@ export function ScreenshotFab({ onCapture }: { onCapture: (shot: string | null, 
       title="Screenshot and report an issue"
       disabled={busy}
       aria-busy={busy}
+      onMouseDown={(e) => e.preventDefault()}
       onClick={() => void take()}
     >
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

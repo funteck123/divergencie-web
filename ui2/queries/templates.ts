@@ -8,8 +8,8 @@ const TEMPLATES = ["templates"] as const;
 const byName = (rows: TemplateRecord[]) => [...rows].sort((a, b) => a.Name.localeCompare(b.Name, undefined, { sensitivity: "base" }));
 
 /** Management, Staff and Teachers may read. Anyone else gets a 403, which shows as the error. */
-export function useTemplates() {
-  return useQuery({ queryKey: TEMPLATES, retry: false, queryFn: async () => await apiList<TemplateRecord>("/api/templates", "templates") });
+export function useTemplates(enabled = true) {
+  return useQuery({ queryKey: TEMPLATES, retry: false, enabled, queryFn: async () => await apiList<TemplateRecord>("/api/templates", "templates") });
 }
 export function useSaveTemplate() {
   const qc = useQueryClient();

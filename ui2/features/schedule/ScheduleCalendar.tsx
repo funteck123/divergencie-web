@@ -2,7 +2,11 @@
 
 import * as Dialog from "@radix-ui/react-dialog";
 import { useMemo, useState, type ReactNode } from "react";
-import { GROUP_COLORS, groupGradient, normalizeGroup } from "@/lib/client";
+import { toast } from "sonner";
+import { GROUP_COLORS, groupGradient, getCurrentUser, normalizeGroup } from "@/lib/client";
+import { copyToClipboard } from "@/ui2/lib/clipboard";
+import { useTemplates } from "@/ui2/queries/templates";
+import { REMINDER_TEMPLATE_NAME, reminderMessage } from "./reminderMessage";
 import { readableText } from "@/ui2/lib/contrast";
 import { normalizeTimezone, tzAbbrFor } from "@/lib/timezones";
 import { Button, LinkButton } from "@/ui2/components/Button";
@@ -52,6 +56,19 @@ export function ScheduleCalendar({ scheduleItems, attendanceItems, onLogAttendan
     return m;
   }, [scheduleItems]);
   const occ = useMemo(() => occurrenceNumbers(scheduleItems), [scheduleItems]);
+  // TKT-0485: Copy reminder, from the saved class reminder template. Only people allowed to read templates ask for them.
+  const role = typeof window === "undefined" ? "" : (getCurrentUser() as { UserType?: string } | null)?.UserType ?? "";
+  const templates = useTemplates(["Management", "Staff", "Teacher"].includes(role));
+  const reminderBody = templates.data?.find((x) => REMINDER_TEMPLATE_NAME.test(x.Name))?.Body;
+  const copyReminder = async (sessions: readonly ScheduleItem[], date: string) => {
+    if (!reminderBody) return;
+    try {
+      await copyToClipboard(reminderMessage(reminderBody, sessions, date, todayStr));
+      toast.success("Reminder copied.");
+    } catch {
+      toast.error("Could not copy the reminder.");
+    }
+  };
   const panelItem = panelId ? scheduleItems.find((x) => x.ScheduleID === panelId) : undefined;
 
   /** What a session shows when opened: the full attendance panel, or the quick log form. */
@@ -180,6 +197,7 @@ export function ScheduleCalendar({ scheduleItems, attendanceItems, onLogAttendan
                 {panelBody(panelItem)}
                 <div className="u2-dialog__actions">
                   {/* TKT-0443: each person has their own whiteboard for this class session; the page opens it, or makes it the first time */}
+                  {reminderBody && <Button variant="secondary" onClick={() => void copyReminder([panelItem], panelItem.Date)}>Copy reminder</Button>}
                   <LinkButton variant="secondary" href={`/whiteboard.html?${new URLSearchParams({ session: panelItem.ScheduleID, title: `${panelItem.ServiceName} ${panelItem.Date}` })}`}>Open whiteboard</LinkButton>
                   <Dialog.Close asChild>
                     <Button variant="ghost">Close</Button>
@@ -198,6 +216,7 @@ export function ScheduleCalendar({ scheduleItems, attendanceItems, onLogAttendan
             <Dialog.Title className="u2-dialog__title">{dayOpen}</Dialog.Title>
             <div className="u2-rows">{(dayOpen ? byDate.get(dayOpen) ?? [] : []).map((s) => chip(s, false))}</div>
             <div className="u2-dialog__actions">
+              {reminderBody && dayOpen && <Button variant="secondary" onClick={() => void copyReminder(byDate.get(dayOpen) ?? [], dayOpen)}>Copy reminder</Button>}
               <Dialog.Close asChild>
                 <Button variant="ghost">Close</Button>
               </Dialog.Close>
