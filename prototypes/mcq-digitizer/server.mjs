@@ -77,6 +77,7 @@ import { promisify } from "util";
 import { recordAttempt, getProgressForAccount, getAllProgress, getLeaderboard, ScoresUnavailableError, InvalidAttemptError, recordQuestionResults, getMistakeChartData, getUnresolvedMistakes, InvalidMistakeResultsError, getQuestionResponsesForAttempt } from "./scores.mjs";
 import { scoresClient } from "./scores.mjs";
 import { applyMarkFixes } from "./markFixes.mjs";
+import { splitFixFor } from "./splitFixes.mjs";
 import { listSelfMarked, recordTeacherCheck, InvalidCheckError } from "./selfMarked.mjs";
 import { SUBJECT_COMPONENTS } from "./subjectComponents.mjs";
 import { Worker } from "node:worker_threads";
@@ -365,7 +366,9 @@ function digitizeCacheFile(qpPath, msPath, subject, component) {
   try {
     const stamp = (p) => { const st = fs.statSync(p); return `${p}|${st.size}|${Math.floor(st.mtimeMs)}`; };
     const ex = fs.statSync(path.join(__dirname, "extract_mcq.py"));
-    const key = [stamp(qpPath), stamp(msPath), subject || "", component || "", `${ex.size}|${Math.floor(ex.mtimeMs)}`].join("\n");
+    const fix = splitFixFor(qpPath); // TKT-0304: a paper with a hand-fixed split has its own key (the wrapper's file and the fix), the others keep theirs
+    const fixKey = fix ? `fix|${JSON.stringify(fix)}|${stamp(path.join(__dirname, "extract_fixed.py"))}` : "";
+    const key = [stamp(qpPath), stamp(msPath), subject || "", component || "", `${ex.size}|${Math.floor(ex.mtimeMs)}`, fixKey].join("\n");
     return path.join(DIGITIZE_CACHE_DIR, crypto.createHash("sha1").update(key).digest("hex") + ".json");
   } catch {
     return null; // a source file is missing: let the normal path report it
@@ -381,8 +384,11 @@ async function digitizeStructuredFromPaths(qpPath, msPath, subject, component, {
   }
   let stdout;
   try {
-    const args = [path.join(__dirname, "extract_mcq.py"), "--structured", qpPath, msPath];
-    if (subject && component) args.push(subject, component);
+    const fix = subject && component ? splitFixFor(qpPath) : null; // TKT-0304: hand-fixed question split, see splitFixes.mjs
+    const args = fix
+      ? [path.join(__dirname, "extract_fixed.py"), qpPath, msPath, subject, component, JSON.stringify(fix.qp), JSON.stringify(fix.ms)]
+      : [path.join(__dirname, "extract_mcq.py"), "--structured", qpPath, msPath];
+    if (!fix && subject && component) args.push(subject, component);
     ({ stdout } = await execFileAsync(
       "python3", args,
       { maxBuffer: 64 * 1024 * 1024 },
