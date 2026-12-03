@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { readDB, writeDB, nextId, deleteRecords, getUserAndCredentials, usernameTaken, saveUserAndCredentials } from "@/lib/db";
+import { readDB, readCollections, writeDB, nextId, deleteRecords, getUserAndCredentials, usernameTaken, saveUserAndCredentials } from "@/lib/db";
 import { isValidTimezone, normalizeTimezone } from "@/lib/timezones";
 import { requireManagement } from "@/lib/authz";
 import { logAudit } from "@/lib/logging";
@@ -20,7 +20,7 @@ export async function GET(req) {
   const { error } = requireManagement(req);
   if (error) return error;
 
-  const db = await readDB();
+  const db = await readCollections(["users", "credentials"]); // TKT-0479: the account list needs two tables, not the whole database
   // SECURITY: this used to also join+return cred.Password (plaintext) --
   // confirmed live-exploitable (red-team pass, 2026-08-24): any Management
   // caller got every real account's actual login password back in this

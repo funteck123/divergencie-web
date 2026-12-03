@@ -21,7 +21,7 @@ test("adding a file inside a classic page folder fails, but a new component or A
 });
 
 test("existing API routes must not change", () => {
-  assert.equal(findViolations([f("M", "app/api/users/route.js", 2, 0)]).length, 1);
+  assert.equal(findViolations([f("M", "app/api/services/route.js", 2, 0)]).length, 1);
 });
 
 test("the two hook files may change a little, not a lot", () => {

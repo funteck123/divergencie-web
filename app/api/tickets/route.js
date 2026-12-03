@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { readDB, writeDB, nextId } from "@/lib/db";
+import { readDB, readCollections, writeDB, nextId } from "@/lib/db";
 import { requireSession, requireManagement } from "@/lib/authz";
 import { logAudit } from "@/lib/logging";
 import { parseImage, compressImage, saveTicketImage, ticketImageUrl } from "@/lib/ticketImage";
@@ -22,7 +22,7 @@ export async function GET(req) {
   const { session, error } = requireSession(req);
   if (error) return error;
 
-  const db = await readDB();
+  const db = await readCollections(["tickets"]); // TKT-0479: this page needs the tickets table only, not the whole database
   const tickets = db.tickets || [];
 
   const params = new URL(req.url).searchParams;

@@ -32,6 +32,8 @@ export const HOOKS = {
   "app/dashboard/teacher/page.js": { maxAdded: 1, maxDeleted: 0, why: "TKT-0385: a comment-only lint suppression, owner agreed 2026-11-01" },
   "app/dashboard/trial/page.js": { maxAdded: 1, maxDeleted: 0, why: "TKT-0385: a comment-only lint suppression, owner agreed 2026-11-01" },
   "components/ServicesGrid.tsx": { maxAdded: 4, maxDeleted: 80, why: "TKT-0424 (owner answer 3 Dec 2026): the home page course cards stay fixed; the failing request for a live list is removed" },
+  "app/api/tickets/route.js": { maxAdded: 3, maxDeleted: 3, why: "TKT-0479 (owner order 4 Dec 2026): the ticket list reads only the tickets table, not the whole database, so a database timeout no longer fails it" },
+  "app/api/users/route.js": { maxAdded: 3, maxDeleted: 2, why: "TKT-0479 (owner order 4 Dec 2026): the account list reads only users and credentials" },
   "components/Nav.tsx": { maxAdded: 1, maxDeleted: 0, why: "TKT-0385: a comment-only lint suppression, owner agreed 2026-11-01" },
   "components/SessionAttendance.jsx": { maxAdded: 1, maxDeleted: 0, why: "TKT-0385: a comment-only lint suppression, owner agreed 2026-11-01" },
   "app/api/templates/route.js": { maxAdded: 5, maxDeleted: 9, why: "TKT-0409: templates are Management only, reading included (owner request 4 Nov 2026)" },
