@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import InstallAppButton from "@/components/InstallAppButton";
 import UiSwitchButton from "@/components/UiSwitchButton";
+import ClassicShotFab from "@/components/ClassicShotFab";
 import { getCurrentUser, setCurrentUser, getImpersonatorInfo, setImpersonatorInfo, logout, api, roleHomePath } from "@/lib/client";
 
 // Generic "raise an issue" ticket — sender info is always the logged-in
@@ -142,6 +143,7 @@ export default function DashboardShell({ allowedType, children }) {
 
   return (
     <main className="min-h-screen">
+      <ClassicShotFab />
       {impersonator && (
         <div
           className="flex items-center justify-between px-6 py-2 text-sm"
