@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { readDB, writeDB, nextId, deleteRecords } from "@/lib/db";
+import { readDB, readCollections, writeDB, nextId, deleteRecords } from "@/lib/db";
 import { ensureScheduleGenerated, isSlotBooked, requiredGroupForBookingType, groupMatches, normalizeGroup, sortByDateTime, BOOKING_TYPES } from "@/lib/scheduleGen";
 import { requireSession, requireManagement } from "@/lib/authz";
 import { logAudit } from "@/lib/logging";
@@ -8,7 +8,7 @@ export async function GET(req) {
   const { error } = requireSession(req);
   if (error) return error;
 
-  const db = await readDB();
+  const db = await readCollections(["scheduleItems", "services", "enrollments", "trialItems", "interviewItems", "counters"]); // TKT-0479: only the tables this page uses
   if ((await ensureScheduleGenerated(db)) > 0) await writeDB(db, ["scheduleItems"]);
   // Every unbooked slot is open pool — manually-offered Trial/Interview slots
   // and auto-generated Service occurrences alike. Sending back the IDs only,

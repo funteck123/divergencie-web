@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { readDB, writeDB, nextId, deleteRecords } from "@/lib/db";
+import { readDB, readCollections, writeDB, nextId, deleteRecords } from "@/lib/db";
 import { requireManagement } from "@/lib/authz";
 import { batchesOf, ratesOf } from "@/lib/billing";
 import { logAudit } from "@/lib/logging";
@@ -8,7 +8,7 @@ export async function GET(req) {
   const { error } = requireManagement(req);
   if (error) return error;
 
-  const db = await readDB();
+  const db = await readCollections(["enrollments"]); // TKT-0479: only the table this list uses
   return NextResponse.json({ enrollments: db.enrollments });
 }
 

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { readDB, writeDB, nextId, deleteRecords } from "@/lib/db";
+import { readDB, readCollections, writeDB, nextId, deleteRecords } from "@/lib/db";
 import { ensureScheduleGenerated } from "@/lib/scheduleGen";
 import { requireSession, requireManagement } from "@/lib/authz";
 import { DEPARTMENTS } from "@/lib/accountTypes";
@@ -11,7 +11,7 @@ export async function GET(req) {
   const { error } = requireSession(req);
   if (error) return error;
 
-  const db = await readDB();
+  const db = await readCollections(["services", "scheduleItems", "enrollments", "trialItems", "interviewItems", "counters"]); // TKT-0479: only the tables this page uses
   if ((await ensureScheduleGenerated(db)) > 0) await writeDB(db, ["scheduleItems"]);
   return NextResponse.json({ services: db.services });
 }

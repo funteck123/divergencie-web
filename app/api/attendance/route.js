@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { readDB, writeDB, nextId, deleteRecords, insertAttendanceIfNew } from "@/lib/db";
+import { readDB, readCollections, writeDB, nextId, deleteRecords, insertAttendanceIfNew } from "@/lib/db";
 import { requireManagement, requireSession } from "@/lib/authz";
 import { isEnrollmentActiveForMonth } from "@/lib/billing";
 import { logAudit } from "@/lib/logging";
@@ -31,14 +31,14 @@ export async function GET(req) {
   if (!scheduleItemId) {
     const { error } = requireManagement(req);
     if (error) return error;
-    const db = await readDB();
+    const db = await readCollections(["attendanceItems"]); // TKT-0479
     return NextResponse.json({ attendanceItems: db.attendanceItems });
   }
 
   const { session, error } = requireSession(req);
   if (error) return error;
 
-  const db = await readDB();
+  const db = await readCollections(["scheduleItems", "enrollments", "users", "attendanceItems"]); // TKT-0479
   const slot = db.scheduleItems.find((s) => s.ScheduleID === scheduleItemId);
   if (!slot) return NextResponse.json({ error: "Schedule item not found." }, { status: 404 });
 
