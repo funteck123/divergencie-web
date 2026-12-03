@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { readDB, writeDB } from "@/lib/db";
+import { readDB, readCollections, writeDB } from "@/lib/db";
 import { ensureScheduleGenerated, isSlotBooked, groupMatches, sortByDateTime } from "@/lib/scheduleGen";
 import { requireSelfOrManagement } from "@/lib/authz";
 import { convertINRAmount } from "@/lib/fxRates";
@@ -12,7 +12,7 @@ export async function GET(req) {
   const { error } = requireSelfOrManagement(req, userId);
   if (error) return error;
 
-  const db = await readDB();
+  const db = await readCollections(["users", "services", "enrollments", "scheduleItems", "attendanceItems", "trialItems", "interviewItems", "invoices", "paychecks", "guides", "rescheduleRequests", "fxRates", "counters"]);
   if ((await ensureScheduleGenerated(db)) > 0) await writeDB(db, ["scheduleItems"]);
 
   const user = db.users.find((u) => u.UserID === userId);
