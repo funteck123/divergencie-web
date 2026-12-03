@@ -1,6 +1,6 @@
 import re, sys, os, json
 sys.path.insert(0, os.path.dirname(__file__))
-from harness import Session
+from harness import Session, set_view
 import accounts_journey as A
 
 def mk_services():
@@ -37,6 +37,21 @@ def main():
         s.goto("/v2/management/services")
         s.page.get_by_role("tab", name=re.compile("^Student")).wait_for(timeout=60000)
         out["groups_with_counts"] = s.page.get_by_role("tab").all_inner_texts()
+        # TKT-0496: Tree, Table and Default view are ONE button, like Filter and Group by
+        view = s.page.get_by_role("button", name=re.compile(r"^View:"))
+        out["view_button"] = view.inner_text()
+        out["old_switch_gone"] = s.page.get_by_role("button", name="Tree", exact=True).count() + s.page.get_by_role("button", name="Table", exact=True).count() + s.page.get_by_role("button", name=re.compile("Default view|Make default")).count()
+        sb, vb = s.page.get_by_label("Search services").bounding_box(), view.bounding_box()
+        out["view_on_search_line"] = abs((sb["y"] + sb["height"] / 2) - (vb["y"] + vb["height"] / 2)) < 12
+        view.click(); panel = s.page.locator(".u2-tt__panel--view")
+        out["panel_options"] = panel.get_by_role("radio").evaluate_all("els => els.map(e => e.value + ':' + e.checked)")
+        out["panel_has_make_default"] = panel.get_by_role("button", name="Make default").count()
+        s.page.keyboard.press("Escape"); panel.wait_for(state="hidden")
+        assert out["view_button"] == "View: Tree", out["view_button"]
+        assert out["old_switch_gone"] == 0, "the Tree/Table switch and the Default view button are replaced by the one View button"
+        assert out["view_on_search_line"], "the View button sits on the search line"
+        assert out["panel_options"] == ["tree:true", "table:false"], out["panel_options"]
+        assert out["panel_has_make_default"] == 1, "Make default lives in the View panel"
         s.page.get_by_role("button", name=re.compile("^Course")).click()
         s.page.get_by_role("button", name=re.compile("^Cambridge")).click()
         s.page.get_by_role("button", name=re.compile("^IGCSE")).click()
@@ -72,7 +87,7 @@ def main():
         post = next(c for c in s.calls if c[0] == "POST")[2]
         out["post_keys"] = sorted(post.keys())
         # table view + delete refused
-        s.page.get_by_role("button", name="Table").click()
+        set_view(s.page, "Table")
         s.page.wait_for_timeout(300)
         out["table_rows"] = s.page.locator("tbody tr").count()
         s.page.locator("tbody tr").first.get_by_role("button", name="Delete").click()

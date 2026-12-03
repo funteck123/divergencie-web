@@ -3,7 +3,7 @@
 import { useToolsSlot } from "@/ui2/components/ToolsSlot";
 import { useDeferredValue, useMemo, useState } from "react";
 import { parseAsString, useQueryState } from "nuqs";
-import { DefaultViewButton, useDefaultView } from "@/ui2/lib/defaultView";
+import { useDefaultView } from "@/ui2/lib/defaultView";
 import { toast } from "sonner";
 import { Button } from "@/ui2/components/Button";
 import { ConfirmDialog } from "@/ui2/components/ConfirmDialog";
@@ -16,6 +16,7 @@ import { ExpandList } from "./ExpandList";
 import { ALL_GROUPS } from "./serviceForm";
 import { ServiceSheet, type SheetTarget } from "./ServiceSheet";
 import { ServiceTree } from "./ServiceTree";
+import { ViewMenu } from "@/ui2/components/ViewMenu";
 import { groupLabel, inGroup, leavesOf, occurrenceText, rateText } from "./serviceSummary";
 import "./services.css";
 
@@ -89,17 +90,7 @@ export function ServicesView() {
       </div>
       <div className="u2-toolbar">
         <input type="search" className="u2-search" placeholder="Search services by name…" aria-label="Search services" value={q} onChange={(e) => void setQ(e.target.value || null)} />
-        <div className="u2-cluster">
-          <div className="u2-seg" role="group" aria-label="View">
-            <button type="button" className="u2-seg__btn" aria-pressed={view !== "table"} data-on={view !== "table"} onClick={() => void setView("tree")}>
-              Tree
-            </button>
-            <button type="button" className="u2-seg__btn" aria-pressed={view === "table"} data-on={view === "table"} onClick={() => void setView("table")}>
-              Table
-            </button>
-          </div>
-          <DefaultViewButton state={defaultView} />
-        </div>
+        <ViewMenu current={view === "table" ? "table" : "tree"} options={[{ value: "tree", label: "Tree" }, { value: "table", label: "Table" }]} onChange={(v) => void setView(v)} defaultState={defaultView} />
         {tools.slotEl}
         <Button variant="primary" className="u2-toolbar__new" onClick={() => setSheet({ mode: "create" })}>
           New service

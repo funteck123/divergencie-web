@@ -131,6 +131,13 @@ def set_group(page, scope=None, *, label=None, value=None, level=1):
     sel.select_option(label=label) if label is not None else sel.select_option(value)
     page.keyboard.press("Escape"); page.locator(".u2-tt__panel--group").wait_for(state="hidden")
 
+def set_view(page, label):
+    """Choose a view (Tree, Table ...) in the one View button's panel, then close it. TKT-0496."""
+    page.get_by_role("button", name=re.compile(r"^View:")).click()
+    panel = page.locator(".u2-tt__panel--view")
+    panel.get_by_role("radio", name=label).check()
+    page.keyboard.press("Escape"); panel.wait_for(state="hidden")
+
 def read_group(page, scope=None, level=1):
     panel = _group_panel(page, scope)
     v = panel.get_by_label("Group by" if level == 1 else f"Then by, level {level}", exact=True).input_value()
