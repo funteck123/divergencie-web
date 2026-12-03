@@ -163,6 +163,10 @@ export async function GET(req) {
     paychecks,
     availableTrialSlots,
     children: childrenSafe,
+    // TKT-0500: how students should see each teacher or staff member's name (Title plus last name), only for people who have a Title set.
+    facilitatorLabels: Object.fromEntries(
+      db.users.filter((u) => u.Title && (u.Name || "").trim()).map((u) => [u.Name.trim(), `${u.Title} ${u.Name.trim().split(/\s+/).pop()}`])
+    ),
     services: db.services,
     guides: (db.guides || []).filter((g) => (g.UserTypes || []).includes(user.UserType)),
     // Only Pending — once approved the slot's own RescheduledDate/Time

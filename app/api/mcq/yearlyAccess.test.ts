@@ -5,7 +5,7 @@ import { forgetPaperLists, paperAsked } from "@/lib/solverYearlyAccess";
 const state = { session: { userId: "STU-1", userType: "Student" }, course: "AS Level" };
 vi.mock("@/lib/authz", () => ({ requireSession: () => ({ session: state.session, error: null }) }));
 vi.mock("@/lib/mcqConfig", () => ({ getMcqExtractionUrl: async () => "https://live.example" }));
-vi.mock("@/lib/db", () => ({ readDB: async () => ({ enrollments: [{ UserID: "STU-1", ServiceID: "SVC-1", StartDate: "2020-01-01" }], services: [{ ServiceID: "SVC-1", Course: state.course, SubjectName: "Computer Science" }] }) }));
+vi.mock("@/lib/db", () => { const read = async () => ({ enrollments: [{ UserID: "STU-1", ServiceID: "SVC-1", StartDate: "2020-01-01" }], services: [{ ServiceID: "SVC-1", Course: state.course, SubjectName: "Computer Science" }] }); return { readDB: read, readCollections: read }; });
 vi.mock("@/lib/solverCache", () => ({ loadCacheIndex: async () => null, loadCachedPaper: async () => null }));
 
 const YEARLY = {

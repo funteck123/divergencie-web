@@ -73,7 +73,7 @@ export function MyInfoCard({ user, linkedChildren }: { user: UserRecord; linkedC
     <Card title="My Info">
       <div className="u2-info">
         {groups.map((g) => (
-          <section key={g.name} className="u2-info__group" aria-label={g.name}>
+          <section key={g.name} className={g.name === "Region" || g.name === "Links" ? "u2-info__group u2-info__group--strip" : "u2-info__group"} aria-label={g.name}>
             <h3 className="u2-info__name">{g.name}</h3>
             <dl className="u2-info__list">
               {g.rows.map(([k, v], i) => (
@@ -90,7 +90,7 @@ export function MyInfoCard({ user, linkedChildren }: { user: UserRecord; linkedC
   );
 }
 
-export function EnrollmentsCard({ services }: { services: readonly EnrolledService[] }) {
+export function EnrollmentsCard({ services, labels }: { services: readonly EnrolledService[]; labels?: Record<string, string> }) {
   const [q, setQ] = useState("");
   const [toolsSlot, setToolsSlot] = useState<HTMLElement | null>(null);
   const rows = useMemo(() => services.filter((s) => !q.trim() || (s.Name || "").toLowerCase().includes(q.trim().toLowerCase())), [services, q]);
@@ -100,7 +100,7 @@ export function EnrollmentsCard({ services }: { services: readonly EnrolledServi
     ...(services.some((s) => s._myBatch) ? [{ id: "batch", header: "Batch", width: 90, sortValue: (s: EnrolledService) => s._myBatch, cell: (s: EnrolledService) => s._myBatch || "—" }] : []),
     { id: "type", header: "Type", width: 100, cell: (s) => s.Type },
     { id: "rate", header: "Rate", width: 130, cell: (s) => formatRate(s._myRate) as string },
-    { id: "occ", header: "Occurrences", tip: (s) => occurrencesText(s), cell: (s) => <Sessions service={s} /> },
+    { id: "occ", header: "Occurrences", tip: (s) => occurrencesText(s), cell: (s) => <Sessions service={s} labels={labels} /> },
   ];
   return (
     <Card title="My Enrollments">

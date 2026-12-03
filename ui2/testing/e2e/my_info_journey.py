@@ -15,7 +15,7 @@ def info(width, touch):
         s.goto("/v2/student")
         pg = s.page
         pg.get_by_role("heading", name="My Info").wait_for(timeout=180000)
-        names = pg.locator(".u2-info__name").all_inner_texts()
+        names = [n.title() for n in pg.locator(".u2-info__name").all_inner_texts()]  # TKT-0501: the names are shown in capitals by CSS
         spill = pg.evaluate("""() => [...document.querySelectorAll('.u2-info dd, .u2-info dt')].filter(e => { const g = e.closest('.u2-info__group').getBoundingClientRect(), r = e.getBoundingClientRect(); return e.scrollWidth > e.clientWidth + 1 || r.right > g.right + 1 }).length""")
         if SHOTS: pg.screenshot(path=f"{SHOTS}/my_info_{width}.png")
         return {"blocks": names, "values": pg.locator(".u2-info dd").count(), "spilling": spill, "hscroll": s.hscroll(), "errors": s.errors[:3]}

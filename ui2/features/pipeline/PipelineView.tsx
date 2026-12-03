@@ -220,32 +220,32 @@ export function PipelineView() {
 
       <section className="u2-box">
         <h2>Pending Requests</h2>
-        {pendingRows.length === 0 && <p className="u2-muted">No pending requests.</p>}
-        <div className="u2-rows">
-          {pendingRows.map((row) => (
-            <div key={row._id} className="u2-box u2-box--inner u2-request">
-              <div className="u2-request__who">
-                <Badge kind="info">{row._type}</Badge>
-                <strong className="u2-strong">{row.RequesterName}</strong>
-                <span className="u2-muted">{serviceName(row.ServiceID)}</span>
-              </div>
-              <div className="u2-request__assign">
-              <SlotAssign
-                serviceId={row.ServiceID}
-                openSlots={openSlots}
-                onApprove={async (scheduleId) => { await withBusy(row._id, () => decide(row, "approve", scheduleId), "Approved."); }}
-                onCreateAndApprove={async (date, time, duration, facilitator) => {
-                  await withBusy(row._id, async () => {
-                    const slot = await createSlot.mutateAsync({ serviceType: row._booking, serviceId: row.ServiceID, date, time, duration, facilitator });
-                    await decide(row, "approve", slot.ScheduleID);
-                  }, "Slot created and approved.");
-                }}
-              />
-              </div>
-              <Button size="sm" variant="ghost" className="u2-danger-text" loading={busy.has(row._id)} onClick={() => void withBusy(row._id, () => decide(row, "reject"), "Rejected.")}>Reject</Button>
-            </div>
-          ))}
-        </div>
+        {/* TKT-0498: a table like the Accounts one, instead of a stack of boxes. */}
+        <DataTable<PRow>
+          caption="Pending requests" rows={pendingRows} rowKey={(r) => r._id} emptyText="No pending requests."
+          columns={[
+            { id: "type", header: "Type", width: 150, sortValue: (r) => r._type, cell: (r) => <Badge kind="info">{r._type}</Badge> },
+            { id: "name", header: "Name", width: 170, sortValue: (r) => r.RequesterName ?? "", tip: (r) => r.RequesterName ?? "", cell: (r) => <strong className="u2-strong">{r.RequesterName}</strong> },
+            { id: "service", header: "Service", width: 260, sortValue: (r) => serviceName(r.ServiceID), tip: (r) => serviceName(r.ServiceID), cell: (r) => serviceName(r.ServiceID) },
+            {
+              id: "slot", header: "Slot", width: 520,
+              cell: (row) => (
+                <SlotAssign
+                  serviceId={row.ServiceID}
+                  openSlots={openSlots}
+                  onApprove={async (scheduleId) => { await withBusy(row._id, () => decide(row, "approve", scheduleId), "Approved."); }}
+                  onCreateAndApprove={async (date, time, duration, facilitator) => {
+                    await withBusy(row._id, async () => {
+                      const slot = await createSlot.mutateAsync({ serviceType: row._booking, serviceId: row.ServiceID, date, time, duration, facilitator });
+                      await decide(row, "approve", slot.ScheduleID);
+                    }, "Slot created and approved.");
+                  }}
+                />
+              ),
+            },
+            { id: "actions", header: "", title: "Actions", width: 100, cell: (row) => <Button size="sm" variant="ghost" className="u2-danger-text" loading={busy.has(row._id)} onClick={() => void withBusy(row._id, () => decide(row, "reject"), "Rejected.")}>Reject</Button> },
+          ]}
+        />
       </section>
 
       <section className="u2-box">

@@ -104,9 +104,9 @@ export function trendNote(attempts: readonly AttemptRow[]): string {
   const first = pct(tests[0] as AttemptRow);
   const last = pct(tests[tests.length - 1] as AttemptRow);
   const diff = Math.round(last - first);
-  if (diff >= 3) return `Up ${diff} points over your last ${tests.length} Tests.`;
-  if (diff <= -3) return `Down ${-diff} points over your last ${tests.length} Tests.`;
-  return `Steady over your last ${tests.length} Tests, at about ${Math.round(last)}%.`;
+  if (diff >= 3) return `Up ${diff} points over your last ${tests.length} Tests. Keep going, it is working.`;
+  if (diff <= -3) return `Your last ${tests.length} Tests dipped by ${-diff} points. That happens to everyone. Look at your Mistakes tab, fix two or three, and the next one climbs.`;
+  return `Steady over your last ${tests.length} Tests, at about ${Math.round(last)}%. One topic more and it moves up.`;
 }
 
 /** TKT-0452: the mistakes chart is per chapter. A past paper belongs to no chapter, and a mistake with no chapter is not in one either, so neither is a bar. */

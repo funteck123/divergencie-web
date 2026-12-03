@@ -7,7 +7,7 @@ const LIB = { IGCSE: { Physics: { "Paper 2": [{ qpId: "QPID_PHYS_1", title: "Ch1
 
 vi.mock("@/lib/authz", () => ({ requireSession: () => ({ session: state.session, error: null }) }));
 vi.mock("@/lib/mcqConfig", () => ({ getMcqExtractionUrl: async () => state.url }));
-vi.mock("@/lib/db", () => ({ readDB: async () => ({ enrollments: [{ UserID: "STU-1", ServiceID: "SVC-1", StartDate: "2020-01-01" }], services: [{ ServiceID: "SVC-1", Course: "IGCSE", SubjectName: "Physics" }] }) }));
+vi.mock("@/lib/db", () => { const read = async () => ({ enrollments: [{ UserID: "STU-1", ServiceID: "SVC-1", StartDate: "2020-01-01" }], services: [{ ServiceID: "SVC-1", Course: "IGCSE", SubjectName: "Physics" }] }); return { readDB: read, readCollections: read }; });
 vi.mock("@/lib/solverCache", () => ({ loadCacheIndex: async () => state.saved, loadCachedPaper: async (id: string) => (state.saved?.papers[id] ? STORED : null) }));
 
 const mod = () => import("./[...path]/route.js");

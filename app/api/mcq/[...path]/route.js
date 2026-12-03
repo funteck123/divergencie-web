@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireSession } from "@/lib/authz";
-import { readDB } from "@/lib/db";
+import { readDB, readCollections } from "@/lib/db";
 import { getMcqExtractionUrl } from "@/lib/mcqConfig";
 import { SCORE_PATHS, scoresReply } from "@/lib/solverScores";
 import { FROM_CACHE, forcedCache, liveFailed, savedCopies } from "@/lib/solverSavedProxy";
@@ -51,8 +51,22 @@ function isEnrollmentActiveToday(enrollment) {
   return true;
 }
 
+// TKT-0502/0503 (owner, 4 Dec 2026, "make it faster"): the three things every Question Solver call waited on, now remembered for a short time per server instance.
+// The service address (a database read), the same JSON answers from the service for everyone (library lists, search), and only the two tables the subject check needs.
+const MEMO_ON = !process.env.VITEST; // the unit tests change the service address and its answers between cases
+const MEMO_MS = 60_000;
+let urlMemo = null;
+async function memoExtractionUrl() {
+  if (MEMO_ON && urlMemo && Date.now() - urlMemo.at < MEMO_MS) return urlMemo.url;
+  const url = await getMcqExtractionUrl();
+  urlMemo = { url, at: Date.now() };
+  return url;
+}
+const JSON_CACHEABLE = new Set(["library", "search", "subject-meta", "yearly-library", "solved-library", "paper-titles"]);
+const JSON_MEMO_MS = 120_000;
+const jsonMemo = new Map(); // "url|path?query" -> { at, body }
 async function enrolledSubjectKeys(userId) {
-  const db = await readDB();
+  const db = await readCollections(["enrollments", "services"]);
   const activeServiceIds = new Set(
     (db.enrollments || []).filter((e) => e.UserID === userId && isEnrollmentActiveToday(e)).map((e) => e.ServiceID)
   );
@@ -122,7 +136,7 @@ export async function GET(req, { params }) {
     if (mine) return NextResponse.json(mine.body, { status: mine.status });
   }
 
-  const extractionUrl = await getMcqExtractionUrl();
+  const extractionUrl = await memoExtractionUrl();
   if (!extractionUrl) {
     return NextResponse.json({ error: "MCQ extraction service URL not configured yet." }, { status: 503 });
   }
@@ -147,12 +161,15 @@ export async function GET(req, { params }) {
   const upstreamHeaders = {};
   if (isAudio && req.headers.get("range")) upstreamHeaders.Range = req.headers.get("range");
 
+  const memoKey = `${extractionUrl}|${subPath}${search}`;
+  const memoHit = MEMO_ON && JSON_CACHEABLE.has(subPath) ? jsonMemo.get(memoKey) : null;
+  const fromMemo = memoHit && Date.now() - memoHit.at < JSON_MEMO_MS ? { ok: true, status: 200, headers: new Headers({ "content-type": "application/json" }), json: async () => structuredClone(memoHit.body) } : null;
   let upstream;
   try {
     // 26 Nov 2026 (outage): no limit here meant a stalled service held every request for the whole 90 seconds of the function, so nothing showed and the saved copies were never
     // tried. Every JSON call now gives up in 25 seconds (a question picture 40, the library 10); PDFs and audio are streams and keep no limit.
     const streams = isAudio || subPath === "pdf" || subPath === "yearly-pdf" || subPath === "solved-pdf";
-    upstream = await fetch(`${extractionUrl}/api/${subPath}${search}`, isAudio ? { headers: upstreamHeaders } : subPath === "library" ? { signal: AbortSignal.timeout(10_000) } : streams ? undefined : { signal: AbortSignal.timeout(subPath === "question-image" ? 40_000 : 25_000) });
+    upstream = fromMemo ?? await fetch(`${extractionUrl}/api/${subPath}${search}`, isAudio ? { headers: upstreamHeaders } : subPath === "library" ? { signal: AbortSignal.timeout(10_000) } : streams ? undefined : { signal: AbortSignal.timeout(subPath === "question-image" ? 40_000 : 25_000) });
   } catch (e) {
     const s = await savedLibrary();
     if (s) return NextResponse.json(withDcLibrary(s), FROM_CACHE);
@@ -199,6 +216,7 @@ export async function GET(req, { params }) {
 
   const body = await upstream.json().catch(() => null);
   const s = liveFailed({ threw: false, status: upstream.status, jsonOk: body !== null }) ? await savedLibrary() : null;
+  if (!fromMemo && upstream.ok && body !== null && JSON_CACHEABLE.has(subPath)) { jsonMemo.set(memoKey, { at: Date.now(), body }); if (jsonMemo.size > 200) jsonMemo.delete(jsonMemo.keys().next().value); }
   if (s) return NextResponse.json(withDcLibrary(s), FROM_CACHE);
   if (body === null) {
     return NextResponse.json({ error: `Question Solver did not answer properly (it may be restarting or busy; upstream status ${upstream.status}). Wait a minute and try again.` }, { status: 502 });

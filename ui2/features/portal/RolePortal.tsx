@@ -36,7 +36,7 @@ export function RolePortal({ role, user }: { role: PortalRole; user: SessionUser
       <AnnouncementsCard />
       {/* data-tour marks the parts the student guide points at */}
       <div data-tour="info"><MyInfoCard user={u} /></div>
-      <div data-tour="enrollments"><EnrollmentsCard services={services} /></div>
+      <div data-tour="enrollments"><EnrollmentsCard services={services} labels={data.facilitatorLabels} /></div>
       <div data-tour="resources">{role === "Staff" ? <StaffResourcesCard user={u} /> : <ResourcesCard services={services} user={u} showExternalTools={student} />}</div>
       <div data-tour="guides"><GuidesCard guides={data.guides} /></div>
       <div data-tour="schedule"><ScheduleCard

@@ -17,6 +17,7 @@ export interface FormValues {
   currency: string;
   timezone: string;
   role: string;
+  title: string;
   passportNumber: string;
   whatsappNumber: string;
   parentWhatsappNumber: string;
@@ -56,6 +57,7 @@ export function initialValues(user: UserRecord): FormValues {
     currency: user.Currency || "INR",
     timezone: normalizeTimezone(user.Timezone),
     role: user.Role || "",
+    title: user.Title || "",
     passportNumber: user.PassportNumber || "",
     whatsappNumber: formatInternationalNumber(user.WhatsAppNumber) || "",
     parentWhatsappNumber: formatInternationalNumber(user.ParentWhatsAppNumber) || "",
@@ -90,6 +92,7 @@ export function buildPatchFields(user: UserRecord, v: FormValues): Record<string
   if (user.Status !== "Converted") f.status = v.status;
   if (ROLE_ELIGIBLE.includes(user.UserType)) {
     f.role = v.role;
+    f.title = v.title;
     f.passportNumber = v.passportNumber;
     f.whatsappNumber = v.whatsappNumber;
     f.email = v.email;
@@ -139,6 +142,7 @@ export function buildCreateBody(userType: string, v: FormValues): Record<string,
   if (userType === "Parent") body.studentIds = v.studentIds;
   if (ROLE_ELIGIBLE.includes(userType)) {
     body.role = v.role;
+    body.title = v.title;
     body.passportNumber = v.passportNumber;
     body.whatsappNumber = v.whatsappNumber;
     body.email = v.email;

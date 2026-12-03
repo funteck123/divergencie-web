@@ -11,7 +11,7 @@ import { DataTable, type Column } from "@/ui2/components/DataTable";
 import { Field } from "@/ui2/components/Field";
 import { ApiError } from "@/ui2/queries/client";
 import { getQuestionImage, getQuestionResponses, loadProgress } from "@/ui2/queries/solver";
-import { BarChart, LineChart, type Series } from "./Charts";
+import { LineChart, type Series } from "./Charts";
 import { Feedback } from "./Feedback";
 import { SOLID_AT, splitMistakeChart, completionFor, togo, trendNote, type Completion } from "./progressLogic";
 import { attemptMatches, chapterLabel, historyRows, naturalQuestionSort, pctOf, seriesByAccount, type HistoryRow } from "./solverLogic";
@@ -217,22 +217,35 @@ function Answers({ account, attemptId, paperId }: { account: string; attemptId: 
   );
 }
 
+/** TKT-0505: the Mistakes page as a ranked list. Each subject shows its chapters biggest first, with a bar you can read at a glance and the count beside it. Past papers are left out quietly. */
 function Mistakes({ chart, subject, setSubject, label }: { chart: Record<string, Record<string, number>>; subject: string; setSubject: (s: string) => void; label: (s: string, c: string | null) => string }) {
-  const { chapters, unsorted } = useMemo(() => splitMistakeChart(chart), [chart]); // TKT-0452: past papers are not chapters, so they are not bars
+  const { chapters } = useMemo(() => splitMistakeChart(chart), [chart]); // TKT-0452: past papers are not chapters, so they are not rows
   const subjects = Object.keys(chart);
   const shown = subject ? [subject] : subjects;
   return (
     <div className="u2-rows">
-      <p className="u2-muted">One bar per chapter: total mistakes ever made there, including ones you&apos;ve since fixed. This is history, not your current weak spots.</p>
       <Field label="Subject"><Combobox value={subject} onChange={setSubject} placeholder="All subjects" options={opts(subjects)} /></Field>
-      {shown.length === 0 && <p className="u2-muted">No mistakes recorded yet.</p>}
-      {shown.map((s) => (
-        <div key={s}>
-          <h3 style={{ margin: "0 0 var(--u2-space-2)" }}>{s}</h3>
-          {Object.keys(chapters[s] ?? {}).length > 0 && <BarChart label={`Mistakes per chapter, ${s}`} data={Object.entries(chapters[s] ?? {}).sort(([a], [b]) => (parseFloat(a) - parseFloat(b)) || a.localeCompare(b)).map(([c, n]) => ({ key: c, label: label(s, c), value: n }))} />}
-          {(unsorted[s] ?? 0) > 0 && <p className="u2-muted">{unsorted[s]} mistake{unsorted[s] === 1 ? "" : "s"} from past papers {unsorted[s] === 1 ? "is" : "are"} not shown, because past paper questions are not sorted into chapters.</p>}
-        </div>
-      ))}
+      {shown.length === 0 && <p className="u2-muted">No mistakes recorded yet. Take a Test and the chapters to work on show up here.</p>}
+      {shown.map((s) => {
+        const rows = Object.entries(chapters[s] ?? {}).sort(([a, x], [b, y]) => (y - x) || a.localeCompare(b));
+        const top = Math.max(1, ...rows.map(([, n]) => n));
+        return (
+          <section key={s} className="u2-mbars" aria-label={`Mistakes per chapter, ${s}`}>
+            <h3>{s}</h3>
+            {rows.length > 0 && <p className="u2-muted">Start at the top: the chapter with the most mistakes gives you the most to win back.</p>}
+            <ol>
+              {rows.map(([c, n], k) => (
+                <li key={c} className="u2-mbar">
+                  <span className="u2-mbar__rank">{k + 1}</span>
+                  <span className="u2-mbar__label">{label(s, c)}</span>
+                  <span className="u2-mbar__track" aria-hidden><i style={{ width: `${Math.max(4, (n / top) * 100)}%` }} /></span>
+                  <span className="u2-mbar__n">{n}</span>
+                </li>
+              ))}
+            </ol>
+          </section>
+        );
+      })}
     </div>
   );
 }
@@ -258,7 +271,6 @@ function Board({ lb, account, titles, attempts, names }: { lb: Leaderboard; acco
   );
   return (
     <div className="u2-rows">
-      <p className="u2-muted">&quot;Overall&quot; counts attempts and questions answered only. Comparing accuracy across subjects isn&apos;t fair, so average % appears once you pick a subject, chapter or paper.</p>
       <div className="u2-grid3">
         <Field label="Subject"><Combobox value={subject} onChange={(v) => { setSubject(v); setChapter(""); setPaper(""); }} placeholder="Overall (all subjects)" options={opts(Object.keys(lb.bySubject ?? {}))} /></Field>
         <Field label="Chapter"><Combobox value={chapter} onChange={(v) => { setChapter(v); setPaper(""); }} placeholder="All chapters" disabled={!subject} options={opts(chapters, (c) => chapterLabel(names, subject, c))} /></Field>

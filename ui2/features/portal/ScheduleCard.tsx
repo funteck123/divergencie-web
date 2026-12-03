@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { formatDate, formatDay } from "@/lib/formatDate";
 import { GROUP_COLORS } from "@/lib/client";
@@ -70,6 +70,10 @@ export function ScheduleCard({ user, services, scheduleItems, attendance, resche
   );
   const color = (GROUP_COLORS as Record<string, string>)[user.UserType];
   const views = showImage ? VIEWS : VIEWS.filter((v) => v.id !== "image");
+  // TKT-0507: the schedule picture is drawn on the server and takes a second or two. Ask for it as soon as the card shows, so the tab opens it from the browser's own copy.
+  useEffect(() => {
+    if (showImage && who.UserID) new Image().src = `/api/schedule/image?userId=${who.UserID}`;
+  }, [showImage, who.UserID]);
 
   async function quickLog(scheduleItemId: string, status: string, loggedDuration: number | string) {
     try {

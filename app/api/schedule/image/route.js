@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import crypto from "crypto";
 import sharp from "sharp";
-import { readDB } from "@/lib/db";
+import { readCollections } from "@/lib/db";
 import { drawSchedule, SCHEDULE_IMAGE_STYLE } from "@/lib/scheduleImage";
 import { normalizeTimezone, convertWeeklyTime } from "@/lib/timezones";
 import { requireSelfOrParentOrManagement } from "@/lib/authz";
@@ -49,7 +49,7 @@ export async function GET(req) {
   const userId = searchParams.get("userId");
   const download = searchParams.get("download") === "1";
 
-  const db = await readDB();
+  const db = await readCollections(["users", "services", "enrollments"]); // TKT-0507: only the tables the picture uses
   const { error } = requireSelfOrParentOrManagement(req, db, userId);
   if (error) return error;
 
@@ -137,7 +137,7 @@ export async function GET(req) {
     headers: {
       "Content-Type": "image/webp",
       "Content-Disposition": `inline; filename="DC_Schedule_${user.Name}.webp"`,
-      "Cache-Control": "private, max-age=0, must-revalidate",
+      "Cache-Control": "private, max-age=30, must-revalidate",
       ETag: etag,
     },
   });

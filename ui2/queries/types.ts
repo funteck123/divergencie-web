@@ -21,6 +21,8 @@ export interface UserRecord {
   Role?: string;
   Department?: string;
   PassportNumber?: string;
+  /** TKT-0500: Mr, Ms, Mrs or Dr, how students see this teacher or staff member. */
+  Title?: string;
   TimesheetURL?: string;
   ProgressTrackerURL?: string;
   WorkFolderURL?: string;
@@ -315,6 +317,8 @@ export interface PendingRequest {
 /** What GET /api/me?userId= returns. Which parts are filled depends on the account type. */
 export interface MeBundle {
   user: UserRecord;
+  /** TKT-0500: full name to "Mr Akhtar", for people with a Title. */
+  facilitatorLabels?: Record<string, string>;
   enrollments?: EnrollmentRecord[];
   services?: ServiceRecord[];
   scheduleItems?: ScheduleItem[];

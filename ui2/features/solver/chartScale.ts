@@ -18,3 +18,15 @@ export function pickTicks(xs: readonly number[], count: number): number[] {
   if (u.length <= count) return u;
   return Array.from({ length: count }, (_, i) => u[Math.round((i * (u.length - 1)) / (count - 1))] as number);
 }
+
+const DAY_MS = 86_400_000;
+/** TKT-0504: axis dates at least `gapDays` apart (the first and the last included when they fit), taken from the moments attempts were made, thinned evenly to `max`. */
+export function pickDatedTicks(xs: readonly number[], gapDays: number, max: number): number[] {
+  const u = [...new Set(xs)].sort((a, b) => a - b);
+  const kept: number[] = [];
+  for (const x of u) if (kept.length === 0 || x - (kept[kept.length - 1] as number) >= gapDays * DAY_MS) kept.push(x);
+  const end = u[u.length - 1];
+  if (end !== undefined && kept[kept.length - 1] !== end && end - (kept[kept.length - 1] as number) >= gapDays * DAY_MS) kept.push(end);
+  if (kept.length <= max) return kept;
+  return Array.from({ length: max }, (_, i) => kept[Math.round((i * (kept.length - 1)) / (max - 1))] as number);
+}

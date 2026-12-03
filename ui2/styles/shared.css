@@ -79,10 +79,15 @@
   .u2-facts dt { color: var(--u2-color-text-muted); }
   .u2-facts dd { margin: 0; overflow-wrap: anywhere; }
   /* TKT-0461: My Info in named blocks, each label above its value, so a long email wraps inside its own block and never runs into the next one. */
-  .u2-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: var(--u2-space-5) var(--u2-space-6); }
-  .u2-info__group { min-width: 0; display: grid; align-content: start; gap: var(--u2-space-2); }
-  .u2-info__name { margin: 0; padding-bottom: var(--u2-space-1); border-bottom: 1px solid var(--u2-color-border); font-size: var(--u2-text-sm); font-weight: var(--u2-weight-semibold); }
+  .u2-info { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--u2-space-8) var(--u2-space-6); }
+  @media (min-width: 720px) { .u2-info { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .u2-info__group { min-width: 0; display: grid; align-content: start; gap: var(--u2-space-3); }
+  /* TKT-0501: no rule under the block names; the name itself is small and quiet, and the space between blocks does the separating. */
+  .u2-info__name { margin: 0; color: var(--u2-color-text-muted); font-size: var(--u2-text-xs); font-weight: var(--u2-weight-semibold); letter-spacing: 0.06em; text-transform: uppercase; }
   .u2-info__list { margin: 0; display: grid; gap: var(--u2-space-3); }
+  /* Region and Links are short facts: one line across the panel, each fact label over value, instead of two more tall columns. */
+  .u2-info__group--strip { grid-column: 1 / -1; }
+  .u2-info__group--strip .u2-info__list { display: flex; flex-wrap: wrap; gap: var(--u2-space-3) var(--u2-space-8); }
   .u2-info__list dt { color: var(--u2-color-text-muted); font-size: var(--u2-text-xs); }
   .u2-info__list dd { margin: 0; overflow-wrap: anywhere; }
   /* A table cell that opens a record (an account name, a ticket message): plain text, no box, so a row is not full of buttons. */

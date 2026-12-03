@@ -9,7 +9,8 @@ import type { SearchHit } from "./solverTypes";
 import type { PickedPaper } from "./LibraryStage";
 import "./solver.css";
 
-const WAIT_MS = 300; // after the last key press
+const WAIT_MS = 120; // after the last key press (TKT-0503: was 300)
+const remembered = new Map<string, SearchHit[]>(); // answers already seen this visit: typing the same words again, or backspacing, shows at once
 
 /**
  * Find a question by its wording and open the paper it is in (TKT-0237). The server limits hits to the subjects this account may see.
@@ -28,10 +29,12 @@ export function QuestionSearch({ busy, onPick }: { busy: boolean; onPick: (p: Pi
       setHits(null); setState("idle"); // eslint-disable-line react-hooks/set-state-in-effect -- clearing results when the box is emptied
       return;
     }
-    setState("loading");
+    const seen = remembered.get(q);
+    if (seen) { setHits(seen); setState("idle"); return; } // eslint-disable-line react-hooks/set-state-in-effect -- an answer we already hold
+    setState("loading"); // the earlier results stay on screen meanwhile, so the list never blanks while typing
     const timer = window.setTimeout(() => {
       searchQuestions(q).then(
-        (r) => { if (run === latest.current) { setHits(r.results); setState("idle"); } },
+        (r) => { remembered.set(q, r.results); if (run === latest.current) { setHits(r.results); setState("idle"); } },
         () => { if (run === latest.current) { setHits(null); setState("error"); } },
       );
     }, WAIT_MS);

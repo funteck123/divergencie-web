@@ -36,14 +36,14 @@ def main():
         out["axis_labels"] = pg.evaluate("[...document.querySelectorAll('svg text.u2-chart__tick')].map(t => t.textContent).filter(t => !t.endsWith('%') && !t.includes('solved'))")
         pg.screenshot(path="snapshots/score-chart-fixed.png")
         pg.get_by_role("tab", name="Mistakes").click(); pg.wait_for_timeout(800)
-        out["mistake_bar_labels"] = pg.evaluate("[...document.querySelectorAll('figure svg text')].map(t => t.textContent).filter(t => /Motion|Forces|Past|chapter/i.test(t))")
+        out["mistake_bar_labels"] = pg.evaluate("[...document.querySelectorAll('.u2-mbar__label')].map(t => t.textContent)")
         out["past_paper_notes"] = [t for t in pg.locator("p.u2-muted").all_inner_texts() if "past paper" in t.lower() and "not shown" in t.lower()]
         pg.screenshot(path="snapshots/mistakes-chart-fixed.png")
         out["errors"] = s.errors[:3]
     for k, v in out.items(): print(k, v)
     assert out["points"] == 7 and out["x_sorted_distinct"] and out["smallest_gap_px"] >= 6, out
     assert len(out["axis_labels"]) == len(set(out["axis_labels"])), out   # each date is written once
-    assert not any("Past" in x or "chapter" in x.lower() for x in out["mistake_bar_labels"]) and len(out["past_paper_notes"]) == 2 and all(" are not shown" in n for n in out["past_paper_notes"]), out
+    assert not any("Past" in x or "chapter" in x.lower() for x in out["mistake_bar_labels"]) and len(out["past_paper_notes"]) == 0, out
     assert any("Motion" in x for x in out["mistake_bar_labels"]) and not out["errors"], out
     print("JOURNEY OK")
 

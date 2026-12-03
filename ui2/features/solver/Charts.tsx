@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useMemo, useState } from "react";
-import { pickTicks, spreadScale } from "./chartScale";
+import { pickDatedTicks, pickTicks, spreadScale } from "./chartScale";
 import "./solver.css";
 
 export interface Point { x: number; y: number; label: string }
@@ -72,11 +72,11 @@ export function LineChart({ series, emptyText, kind = "score", passMark }: { ser
       yMax,
       xAt: (x: number) => pad.l + place(x) * plotW,
       yAt: (v: number) => pad.t + plotH - (v / yMax) * plotH,
-      ticks: pickTicks(xs, w < 520 ? 3 : 5),
+      ticks: kind === "count" ? pickTicks(xs, w < 520 ? 3 : 5) : pickDatedTicks(xs, 5, w < 520 ? 4 : 9), // TKT-0504: score dates at least 5 days apart
     };
   }, [series, kind, w, h]);
   const fmtX = (t: number) => (kind === "count" ? String(Math.round(t)) : fmtDay(t));
-  const yTicks = [...new Set([0, Math.round(yMax / 2), yMax])];
+  const yTicks = kind === "count" ? [...new Set([0, Math.round(yMax / 2), yMax])] : Array.from({ length: 11 }, (_, i) => i * 10); // TKT-0504: a line every 10 %
 
   if (!mine || mine.points.length === 0) return <p className="u2-muted">{emptyText}</p>;
   const path = (pts: Point[]) => smoothPath(pts.map((p) => [xAt(p.x), yAt(p.y)] as const));

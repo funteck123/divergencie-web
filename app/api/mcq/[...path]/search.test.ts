@@ -5,8 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const state = { session: { userId: "STU-1", userType: "Student" } as { userId: string; userType: string }, upstream: [] as unknown[], upstreamStatus: 200, calledUrl: "" };
 vi.mock("@/lib/authz", () => ({ requireSession: () => ({ session: state.session, error: null }) }));
 vi.mock("@/lib/mcqConfig", () => ({ getMcqExtractionUrl: async () => "http://svc" }));
-vi.mock("@/lib/db", () => ({
-  readDB: async () => ({
+vi.mock("@/lib/db", () => { const read = async () => ({
     enrollments: [
       { UserID: "STU-1", ServiceID: "S-PHY" },
       { UserID: "STU-1", ServiceID: "S-OLD", EndDate: "2020-01-01" },
@@ -17,8 +16,9 @@ vi.mock("@/lib/db", () => ({
       { ServiceID: "S-OLD", Course: "IGCSE", SubjectName: "Chemistry" },
       { ServiceID: "S-CHEM", Course: "A-Level", SubjectName: "Chemistry" },
     ],
-  }),
-}));
+  });
+  return { readDB: read, readCollections: read };
+});
 
 import { GET } from "./route";
 

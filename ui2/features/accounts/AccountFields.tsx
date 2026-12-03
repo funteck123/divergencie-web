@@ -80,6 +80,9 @@ export function AccountFields({ mode, userType, user, values: v, set, users }: A
           <Field label="Role">
             <TextInput value={v.role} placeholder="e.g. SM Assistant" onChange={(e) => set("role", e.target.value)} />
           </Field>
+          <Field label="Title (how students see the name)">
+            <Combobox value={v.title} onChange={(x) => set("title", x)} options={["Mr", "Ms", "Mrs", "Dr"].map((x) => ({ value: x, label: x }))} placeholder="No title" />
+          </Field>
           <Field label="Passport / IC Number">
             <TextInput value={v.passportNumber} onChange={(e) => set("passportNumber", e.target.value)} />
           </Field>

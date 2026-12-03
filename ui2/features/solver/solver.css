@@ -154,4 +154,15 @@
   .u2-solution { margin-top: var(--u2-space-2); }
   .u2-solution summary { cursor: pointer; font-size: var(--u2-text-sm); color: var(--u2-color-text-muted); }
   .u2-solution img { max-width: 100%; height: auto; margin-top: var(--u2-space-2); border: 1px solid var(--u2-color-border); border-radius: var(--u2-radius); }
+
+  /* TKT-0505: Mistakes, a ranked list instead of a bar chart with slanted labels */
+  .u2-mbars h3 { margin: 0 0 var(--u2-space-1); }
+  .u2-mbars ol { list-style: none; margin: var(--u2-space-2) 0 0; padding: 0; display: grid; gap: var(--u2-space-2); }
+  .u2-mbar { display: grid; grid-template-columns: var(--u2-space-6) minmax(0, 2fr) minmax(0, 3fr) var(--u2-space-8); align-items: center; gap: var(--u2-space-3); padding: var(--u2-space-2) var(--u2-space-3); background: var(--u2-color-surface); border: 1px solid var(--u2-color-border); border-radius: var(--u2-radius-md); }
+  .u2-mbar__rank { color: var(--u2-color-text-muted); font-variant-numeric: tabular-nums; }
+  .u2-mbar__label { overflow-wrap: anywhere; }
+  .u2-mbar__track { display: block; height: var(--u2-space-3); background: var(--u2-color-surface-sunken, var(--u2-color-border)); border-radius: var(--u2-radius-round); overflow: hidden; }
+  .u2-mbar__track i { display: block; height: 100%; background: var(--u2-color-coral); border-radius: var(--u2-radius-round); }
+  .u2-mbar__n { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+  @media (max-width: 639px) { .u2-mbar { grid-template-columns: var(--u2-space-6) minmax(0, 1fr) var(--u2-space-8); } .u2-mbar__track { grid-column: 2 / 4; grid-row: 2; } }
 }

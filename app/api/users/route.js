@@ -87,6 +87,15 @@ function applyRole(user, userType, role) {
 
 // Passport/IC number, shown on the Teacher/Staff/Ambassador payslip PDF,
 // same eligibility as Role.
+// TKT-0500: how students see a teacher or staff member ("Mr", "Ms", "Mrs", "Dr"); empty means no title is shown. Same eligibility as Role.
+const TITLES = ["", "Mr", "Ms", "Mrs", "Dr"];
+function applyTitle(user, userType, title) {
+  if (ROLE_ELIGIBLE.includes(userType) && TITLES.includes(title || "")) {
+    if (title) user.Title = title;
+    else delete user.Title;
+  }
+}
+
 function applyPassportNumber(user, userType, passportNumber) {
   if (ROLE_ELIGIBLE.includes(userType)) {
     user.PassportNumber = passportNumber || "";
@@ -273,6 +282,7 @@ export async function POST(req) {
   applyDepartment(user, userType, department);
   applyRole(user, userType, role);
   applyPassportNumber(user, userType, passportNumber);
+  applyTitle(user, userType, body.title);
   applyWhatsAppNumber(user, userType, whatsappNumber);
   applyEmail(user, userType, email);
   applyCurrency(user, currency);
@@ -346,6 +356,7 @@ export async function PATCH(req) {
     timezone,
     course,
     role,
+    title,
     passportNumber,
     batch,
     department,
@@ -382,6 +393,7 @@ export async function PATCH(req) {
       timezone,
       course,
       role,
+      title,
       passportNumber,
       batch,
       department,
@@ -474,6 +486,7 @@ export async function PATCH(req) {
   if (course !== undefined) user.Course = course;
   if (role !== undefined) applyRole(user, user.UserType, role);
   if (passportNumber !== undefined) applyPassportNumber(user, user.UserType, passportNumber);
+  if (title !== undefined) applyTitle(user, user.UserType, title);
   if (whatsappNumber !== undefined) applyWhatsAppNumber(user, user.UserType, whatsappNumber);
   if (email !== undefined) applyEmail(user, user.UserType, email);
   if (studentIds !== undefined) user.StudentIDs = studentIds;
