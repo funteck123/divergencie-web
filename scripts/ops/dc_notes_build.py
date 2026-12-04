@@ -40,6 +40,7 @@ def main():
         pdf, title, subject = r["path"], r["title"].strip(), r.get("subject", "").strip()
         chapter, chapter_no = r.get("chapter", "").strip(), r.get("chapterNo", "").strip() or None
         kind = r.get("kind", "").strip() or "DC Notes"
+        course, subject_name = r.get("course", "").strip(), r.get("subjectName", "").strip()  # who may see it: the course and subject of an enrolled service (empty: Management only)
         nid = "n" + hashlib.sha1(pdf.encode()).hexdigest()[:12]
         if dry:
             print("would build", nid, "|", subject, "|", title); continue
@@ -53,13 +54,13 @@ def main():
                 pages.append({"id": pid, "name": f"Page {i}"})
                 objs.append({"id": f"o{i}", "t": "img", "x": 0, "y": 0, "w": W, "h": round(W * h / w), "rot": 0, "asset": aid, "pg": pid})
             board = {"id": nid, "name": title, "objs": objs, "imgs": {}, "pages": pages, "view": {"x": -100, "y": -80, "z": 1}, "grid": "dots", "updated": int(time.time() * 1000)}
-            res = call("/api/dcnotes", json.dumps({"title": title, "subject": subject, "chapter": chapter, "chapterNo": chapter_no, "kind": kind, "board": board}).encode())
+            res = call("/api/dcnotes", json.dumps({"title": title, "subject": subject, "chapter": chapter, "chapterNo": chapter_no, "kind": kind, "course": course, "subjectName": subject_name, "board": board}).encode())
             # the list is a stored file and a save can occasionally read an older copy and drop a neighbour: confirm this note is listed (and retry) before moving on
             for _ in range(3):
                 listed = {n["id"]: n for n in call("/api/dcnotes", method="GET")["notes"]}
                 if nid in listed: break
                 time.sleep(3)
-                res = call("/api/dcnotes", json.dumps({"title": title, "subject": subject, "chapter": chapter, "chapterNo": chapter_no, "kind": kind, "board": board}).encode())
+                res = call("/api/dcnotes", json.dumps({"title": title, "subject": subject, "chapter": chapter, "chapterNo": chapter_no, "kind": kind, "course": course, "subjectName": subject_name, "board": board}).encode())
             print("built", nid, res, "|", title, "| listed" if nid in listed else "| NOT LISTED", flush=True)
 
 

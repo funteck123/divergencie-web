@@ -5,6 +5,7 @@ vi.mock("@/lib/authz", () => ({
   requireSession: () => (state.session ? { session: state.session, error: null } : { session: null, error: new Response(JSON.stringify({ error: "no" }), { status: 401 }) }),
   requireManagement: () => (state.manager ? { session: { userId: "MGT-1", userType: "Management" }, error: null } : { session: null, error: new Response(JSON.stringify({ error: "no" }), { status: 403 }) }),
 }));
+vi.mock("@/lib/db", () => ({ readCollections: async () => ({ enrollments: [{ UserID: "STU-1", ServiceID: "S-CHEM" }], services: [{ ServiceID: "S-CHEM", Course: "IGCSE", SubjectName: "Chemistry" }, { ServiceID: "S-BIO", Course: "IGCSE", SubjectName: "Biology" }] }) }));
 vi.mock("@/lib/whiteboard/wbStore", () => ({
   NOTES_USER: "dcnotes",
   getBoard: async (_u: string, id: string) => state.store[id] ?? null,
@@ -22,7 +23,7 @@ beforeEach(() => { state.session = { userId: "STU-1", userType: "Student" }; sta
 describe("DC Notes route", () => {
   it("lists the notes for a student and opens one as a board", async () => {
     state.manager = true;
-    const made = await POST(req("/api/dcnotes", { method: "POST", body: JSON.stringify({ title: "A note", subject: "Chemistry", board }) }));
+    const made = await POST(req("/api/dcnotes", { method: "POST", body: JSON.stringify({ title: "A note", subject: "Chemistry", course: "IGCSE", subjectName: "Chemistry", board }) }));
     expect(made.status).toBe(200);
     expect((await made.json()).pages).toBe(2);
     state.manager = false;
@@ -42,5 +43,24 @@ describe("DC Notes route", () => {
     expect((await (await POST(req("/api/dcnotes?asset=1&ext=jpg", { method: "POST", body: "abc" }))).json()).id).toMatch(/\.jpg-3$/);
     expect((await POST(req("/api/dcnotes?asset=1&ext=exe", { method: "POST", body: "abc" }))).status).toBe(400);
     expect((await POST(req("/api/dcnotes", { method: "POST", body: JSON.stringify({ title: "", board }) }))).status).toBe(400);
+  });
+  it("shows a student only the subjects they are enrolled in, and Management everything", async () => {
+    state.manager = true;
+    const mk = (id: string, course: string, subjectName: string) => POST(req("/api/dcnotes", { method: "POST", body: JSON.stringify({ title: id, subject: id, course, subjectName, board: { ...board, id } }) }));
+    await mk("nchem", "IGCSE", "Chemistry"); await mk("nbio", "IGCSE", "Biology"); await mk("nhidden", "management", "");
+    state.manager = false; // STU-1 is enrolled in Chemistry only
+    const ids = async (url: string) => ((await (await GET(req(url))).json()).notes ?? []).map((n: { id: string }) => n.id);
+    expect(await ids("/api/dcnotes")).toEqual(["nchem"]);
+    expect((await GET(req("/api/dcnotes?id=nbio"))).status).toBe(404);   // another subject: not found, not forbidden
+    expect((await GET(req("/api/dcnotes?id=nchem"))).status).toBe(200);
+    state.session = { userId: "MGT-1", userType: "Management" };
+    expect((await ids("/api/dcnotes")).sort()).toEqual(["nbio", "nchem", "nhidden"]);
+  });
+  it("sets the scope of items already listed", async () => {
+    state.manager = true;
+    state.index = [{ id: "nx", title: "x", subject: "x", pages: 1, updated: 1 }];
+    const r = await POST(req("/api/dcnotes?scope=1", { method: "POST", body: JSON.stringify({ items: [{ id: "nx", course: "A-Level", subjectName: "Physics" }, { id: "nope", course: "IGCSE", subjectName: "Biology" }] }) }));
+    expect((await r.json()).changed).toBe(1);
+    expect((state.index[0] as { scope: string }).scope).toBe("a levels physics");
   });
 });
