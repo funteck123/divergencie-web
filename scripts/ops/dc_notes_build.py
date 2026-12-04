@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """TKT-0449: turn note PDFs into DC Notes (a whiteboard board of page pictures) through the real API.
 
-Input: a CSV with columns path,title,subject,chapter,chapterNo (chapter and chapterNo may be empty; made from data/ops-work/t449/final.csv after the owner's rules are applied).
+Input: a CSV with columns path,title,subject,chapter,chapterNo (chapter, chapterNo and kind may be empty, kind defaults to DC Notes; made from data/ops-work/t449/final.csv after the owner's rules are applied).
 For each PDF: render each page to a JPEG (pdftoppm), upload every picture to POST /api/dcnotes?asset=1&ext=jpg, then POST the board with the title and subject.
 Uses the Management key of the dcp1 command line (~/.dcp1/config.json). Re-running a file replaces the same note (same id from the path).
 
@@ -15,7 +15,7 @@ W = 1000  # width of every page picture on the board
 
 
 def call(path, data=None, ctype="application/json", method="POST"):
-    req = urllib.request.Request(BASE + path, data=data, method=method, headers={"Authorization": "Bearer " + KEY, "Content-Type": ctype, "User-Agent": "dc-notes-build"})
+    req = urllib.request.Request(BASE + path, data=data if method != "GET" else None, method=method, headers={"Authorization": "Bearer " + KEY, "Content-Type": ctype, "User-Agent": "dc-notes-build"})
     return json.load(urllib.request.urlopen(req, timeout=120))
 
 
@@ -39,6 +39,7 @@ def main():
     for r in rows[:limit]:
         pdf, title, subject = r["path"], r["title"].strip(), r.get("subject", "").strip()
         chapter, chapter_no = r.get("chapter", "").strip(), r.get("chapterNo", "").strip() or None
+        kind = r.get("kind", "").strip() or "DC Notes"
         nid = "n" + hashlib.sha1(pdf.encode()).hexdigest()[:12]
         if dry:
             print("would build", nid, "|", subject, "|", title); continue
@@ -52,8 +53,14 @@ def main():
                 pages.append({"id": pid, "name": f"Page {i}"})
                 objs.append({"id": f"o{i}", "t": "img", "x": 0, "y": 0, "w": W, "h": round(W * h / w), "rot": 0, "asset": aid, "pg": pid})
             board = {"id": nid, "name": title, "objs": objs, "imgs": {}, "pages": pages, "view": {"x": -100, "y": -80, "z": 1}, "grid": "dots", "updated": int(time.time() * 1000)}
-            res = call("/api/dcnotes", json.dumps({"title": title, "subject": subject, "chapter": chapter, "chapterNo": chapter_no, "board": board}).encode())
-            print("built", nid, res, "|", title, flush=True)
+            res = call("/api/dcnotes", json.dumps({"title": title, "subject": subject, "chapter": chapter, "chapterNo": chapter_no, "kind": kind, "board": board}).encode())
+            # the list is a stored file and a save can occasionally read an older copy and drop a neighbour: confirm this note is listed (and retry) before moving on
+            for _ in range(3):
+                listed = {n["id"]: n for n in call("/api/dcnotes", method="GET")["notes"]}
+                if nid in listed: break
+                time.sleep(3)
+                res = call("/api/dcnotes", json.dumps({"title": title, "subject": subject, "chapter": chapter, "chapterNo": chapter_no, "kind": kind, "board": board}).encode())
+            print("built", nid, res, "|", title, "| listed" if nid in listed else "| NOT LISTED", flush=True)
 
 
 if __name__ == "__main__":
