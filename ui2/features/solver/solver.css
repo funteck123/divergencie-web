@@ -168,7 +168,9 @@
 
   /* TKT-0449: DC Notes list under the library picker */
   .u2-dcnotes { display: grid; gap: var(--u2-space-3); margin-top: var(--u2-space-6); }
-  .u2-dcnotes h2, .u2-dcnotes h3 { margin: 0; }
+  .u2-dcnotes h2, .u2-dcnotes h3, .u2-dcnotes h4 { margin: 0; }
+  .u2-dcnotes__chapter { display: grid; gap: var(--u2-space-2); margin-top: var(--u2-space-3); }
+  .u2-dcnotes h4 { font-size: var(--u2-text-sm); color: var(--u2-color-text-muted); }
   .u2-dcnotes__group ul { list-style: none; margin: var(--u2-space-2) 0 0; padding: 0; display: grid; gap: var(--u2-space-2); }
   .u2-dcnotes__group li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--u2-space-3); }
 }

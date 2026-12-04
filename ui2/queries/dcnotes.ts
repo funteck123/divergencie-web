@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { apiList } from "./client";
 
-export interface DcNote { id: string; title: string; subject: string; pages: number; updated: number }
+export interface DcNote { id: string; title: string; subject: string; chapter?: string; chapterNo?: number | null; pages: number; updated: number }
 
 /** TKT-0449: the notes DivergenCIE shares, for the DC Notes list in the Question Solver. A fault shows no list rather than an error: the solver must work without it. */
 export function useDcNotes() {

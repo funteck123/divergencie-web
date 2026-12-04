@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """TKT-0449: turn note PDFs into DC Notes (a whiteboard board of page pictures) through the real API.
 
-Input: a CSV with columns path,title,subject (made from data/ops-work/t449/final.csv after the owner's rules are applied).
+Input: a CSV with columns path,title,subject,chapter,chapterNo (chapter and chapterNo may be empty; made from data/ops-work/t449/final.csv after the owner's rules are applied).
 For each PDF: render each page to a JPEG (pdftoppm), upload every picture to POST /api/dcnotes?asset=1&ext=jpg, then POST the board with the title and subject.
 Uses the Management key of the dcp1 command line (~/.dcp1/config.json). Re-running a file replaces the same note (same id from the path).
 
@@ -38,6 +38,7 @@ def main():
     dry = "--dry-run" in a
     for r in rows[:limit]:
         pdf, title, subject = r["path"], r["title"].strip(), r.get("subject", "").strip()
+        chapter, chapter_no = r.get("chapter", "").strip(), r.get("chapterNo", "").strip() or None
         nid = "n" + hashlib.sha1(pdf.encode()).hexdigest()[:12]
         if dry:
             print("would build", nid, "|", subject, "|", title); continue
@@ -51,7 +52,7 @@ def main():
                 pages.append({"id": pid, "name": f"Page {i}"})
                 objs.append({"id": f"o{i}", "t": "img", "x": 0, "y": 0, "w": W, "h": round(W * h / w), "rot": 0, "asset": aid, "pg": pid})
             board = {"id": nid, "name": title, "objs": objs, "imgs": {}, "pages": pages, "view": {"x": -100, "y": -80, "z": 1}, "grid": "dots", "updated": int(time.time() * 1000)}
-            res = call("/api/dcnotes", json.dumps({"title": title, "subject": subject, "board": board}).encode())
+            res = call("/api/dcnotes", json.dumps({"title": title, "subject": subject, "chapter": chapter, "chapterNo": chapter_no, "board": board}).encode())
             print("built", nid, res, "|", title, flush=True)
 
 

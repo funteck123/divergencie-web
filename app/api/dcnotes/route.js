@@ -36,13 +36,13 @@ export async function POST(req) {
     if (!text || text.length > MAX_BODY_BYTES) return NextResponse.json({ error: "Too large." }, { status: 413 });
     let body;
     try { body = JSON.parse(text); } catch { return NextResponse.json({ error: "Not JSON." }, { status: 400 }); }
-    const { title, subject, board } = body ?? {};
+    const { title, subject, chapter, chapterNo, board } = body ?? {};
     if (!title || typeof title !== "string" || !board || !WB_ID.test(board.id ?? "") || !validBoard(board.id, board)) return NextResponse.json({ error: "title and a board are required." }, { status: 400 });
     await saveBoard(NOTES_USER, board.id, board, { force: true });
     const pages = Array.isArray(board.pages) ? board.pages.length : 1;
     const list = (await readNotesIndex()).filter((n) => n.id !== board.id);
-    list.push({ id: board.id, title: title.slice(0, 160), subject: String(subject || "").slice(0, 80), pages, updated: Date.now() });
-    list.sort((a, b) => `${a.subject} ${a.title}`.localeCompare(`${b.subject} ${b.title}`));
+    list.push({ id: board.id, title: title.slice(0, 160), subject: String(subject || "").slice(0, 80), chapter: String(chapter || "").slice(0, 120), chapterNo: Number.isFinite(Number(chapterNo)) ? Number(chapterNo) : null, pages, updated: Date.now() });
+    list.sort((a, b) => a.subject.localeCompare(b.subject) || (a.chapterNo ?? 999) - (b.chapterNo ?? 999) || a.title.localeCompare(b.title));
     await writeNotesIndex(list);
     return NextResponse.json({ ok: true, id: board.id, pages });
   } catch (e) { return NextResponse.json({ error: e.message }, { status: 503 }); }
