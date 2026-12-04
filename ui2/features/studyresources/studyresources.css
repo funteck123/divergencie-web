@@ -1,0 +1,11 @@
+/* Specificity lift: see DESIGN_RULES.md ("CSS specificity lift"). */
+:not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#) {
+  /* TKT-0509: DC Study Resources, subject then chapter */
+  .u2-sres { display: grid; gap: var(--u2-space-4); }
+  .u2-sres h2, .u2-sres h3 { margin: 0; }
+  .u2-sres h3 { font-size: var(--u2-text-sm); color: var(--u2-color-text-muted); }
+  .u2-sres__group { display: grid; gap: var(--u2-space-3); padding-top: var(--u2-space-4); border-top: 1px solid var(--u2-color-border); }
+  .u2-sres__chapter { display: grid; gap: var(--u2-space-2); }
+  .u2-sres__chapter ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--u2-space-2); }
+  .u2-sres__chapter li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--u2-space-3); }
+}
