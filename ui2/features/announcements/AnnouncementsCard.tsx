@@ -2,7 +2,6 @@
 
 import { Badge } from "@/ui2/components/Badge";
 import { Button } from "@/ui2/components/Button";
-import { Skeleton } from "@/ui2/components/Skeleton";
 import { Card } from "@/ui2/features/portal/Cards";
 import { useAnnouncements, useMarkAnnouncementsRead } from "@/ui2/queries/announcements";
 import "./announcements.css";
@@ -14,7 +13,7 @@ export function AnnouncementsCard() {
   const q = useAnnouncements();
   const mark = useMarkAnnouncementsRead();
   if (q.error) return null; // an announcement fault must never break the dashboard
-  if (!q.data) return <Skeleton height={60} />;
+  if (!q.data) return null; // owner, 4 Dec 2026 ("why this extra space"): a grey box held the place while loading and left a gap whenever there was nothing to show
   if (q.data.length === 0) return null;
   const unread = q.data.filter((a) => a.unread);
   return (
