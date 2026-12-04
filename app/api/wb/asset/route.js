@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireSession } from "@/lib/authz";
-import { getAsset, putAsset } from "@/lib/whiteboard/wbStore";
+import { NOTES_USER, getAsset, putAsset } from "@/lib/whiteboard/wbStore";
 import { MAX_BODY_BYTES, WB_ASSET_ID, WB_ASSET_TYPES } from "@/lib/whiteboard/wbRules";
 
 // TKT-0443: pictures, video, audio and PDF placed on a board. Stored under the signed-in person's folder by checksum. A function takes a body of at most 4.5 MB, so larger files are refused (413).
@@ -21,7 +21,7 @@ export async function GET(req) {
   const id = new URL(req.url).searchParams.get("id") || "";
   if (!WB_ASSET_ID.test(id)) return NextResponse.json({ error: "Not found." }, { status: 404 });
   try {
-    const a = await getAsset(session.userId, id);
+    const a = (await getAsset(session.userId, id)) ?? (await getAsset(NOTES_USER, id)); // TKT-0449: page pictures of a DC Note are shared
     if (!a) return NextResponse.json({ error: "Not found." }, { status: 404 });
     // sandbox + nosniff: a picture or SVG opened on its own page can never run a script on this site
     return new NextResponse(a.bytes, { headers: { "Content-Type": a.type, "Cache-Control": "private, max-age=31536000, immutable", "Content-Security-Policy": "sandbox", "X-Content-Type-Options": "nosniff" } });

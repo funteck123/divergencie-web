@@ -165,4 +165,10 @@
   .u2-mbar__track i { display: block; height: 100%; background: var(--u2-color-coral); border-radius: var(--u2-radius-round); }
   .u2-mbar__n { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
   @media (max-width: 639px) { .u2-mbar { grid-template-columns: var(--u2-space-6) minmax(0, 1fr) var(--u2-space-8); } .u2-mbar__track { grid-column: 2 / 4; grid-row: 2; } }
+
+  /* TKT-0449: DC Notes list under the library picker */
+  .u2-dcnotes { display: grid; gap: var(--u2-space-3); margin-top: var(--u2-space-6); }
+  .u2-dcnotes h2, .u2-dcnotes h3 { margin: 0; }
+  .u2-dcnotes__group ul { list-style: none; margin: var(--u2-space-2) 0 0; padding: 0; display: grid; gap: var(--u2-space-2); }
+  .u2-dcnotes__group li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--u2-space-3); }
 }

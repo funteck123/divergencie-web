@@ -10,6 +10,7 @@ import type { LibraryBundle } from "@/ui2/queries/solver";
 import { solvedPdfUrl, yearlyPdfUrl } from "@/ui2/queries/solver";
 import { boardsOf, chapterKey, pickerChapterOf, componentsOf, fetchButtonLabel, isReadingComponent, isStructuredComponent, PAPER_TYPE_LABEL, paperTypeChoices, sessionsOf, subjectHasTypes, subjectsOf, topicalChapters, yearlyPaperLabel, yearsOf, type PaperType } from "./solverLogic";
 import { QuestionSearch } from "./QuestionSearch";
+import { DcNotes } from "./DcNotes";
 import { NEW_PAPER, isGoodPick, pickHint, statusLabel, type PaperStatus } from "./progressLogic";
 import type { AttemptMeta, TopicalPaper, YearlyPaper } from "./solverTypes";
 import "./solver.css";
@@ -158,6 +159,7 @@ export function LibraryStage({ bundle, loading, error, canMistakes, busy, status
         <Button size="sm" variant="ghost" onClick={onProgress}>View my progress &amp; the leaderboard</Button>
         {onTeacherCheck && <Button size="sm" variant="ghost" onClick={onTeacherCheck}>Check self-marked papers</Button>}
       </div>
+      <DcNotes />
     </section>
   );
 }

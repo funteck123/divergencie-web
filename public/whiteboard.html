@@ -1066,6 +1066,11 @@ loadPrefs();buildTools();applyTheme();applyMap();resize();
 function sessionBoards(){if(!SESSION)return listBoards();return fetch("/api/wb/list?session="+encodeURIComponent(SESSION)).then(r=>r.ok?r.json():[]).catch(()=>[]).then(a=>a.sort((x,y)=>y.updated-x.updated))}
 (function(){const el=document.getElementById("sess");if(SESSION&&el){el.hidden=false;el.textContent="Class session"+(STITLE?": "+STITLE:"");el.style.cssText="color:var(--mut);font-size:12px;border:1px solid var(--line);border-radius:12px;padding:2px 8px;white-space:nowrap"}})();
 (function boot(){let want=(location.hash||"").slice(1);try{want=want||localStorage.getItem("wb_last_"+UID)||""}catch(e){}
+ // TKT-0449: ?note=<id> opens a DC Note. The first time it becomes the person's own board (a copy they can write on); later visits reopen that copy.
+ const NOTE=/^[A-Za-z0-9_-]{1,40}$/.test(QS.get("note")||"")?QS.get("note"):"";
+ if(NOTE){let mine="";try{mine=localStorage.getItem("wb_note_"+UID+"_"+NOTE)||""}catch(e){}
+  const fresh=()=>fetch("/api/dcnotes?id="+NOTE).then(r=>{if(!r.ok)throw new Error("note "+r.status);return r.json()}).then(b=>{b.id=uid()+uid();b.updated=Date.now();load(b);fit();try{localStorage.setItem("wb_note_"+UID+"_"+NOTE,b.id)}catch(e){}return persist(true)});
+  (mine?fetchBoard(mine).then(b=>b?load(b):fresh()):fresh()).then(()=>{props();draw()}).catch(e=>toast("Could not open the note: "+e));return}
  sessionBoards().then(L=>{const id=SESSION?(L[0]&&L[0].id):(L.some(b=>b.id===want)?want:(L[0]&&L[0].id));if(id)return fetchBoard(id).then(b=>{if(b)load(b);else return newBoard()});return newBoard()}).then(()=>{props();draw()}).catch(e=>{toast("Could not load board: "+e)})})();
 props();
 </script><script>

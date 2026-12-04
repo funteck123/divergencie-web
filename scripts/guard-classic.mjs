@@ -42,6 +42,7 @@ export const HOOKS = {
   "app/api/mcq/[...path]/search.test.ts": { maxAdded: 12, maxDeleted: 12, why: "TKT-0479/0502: the mocked database also answers readCollections" },
   "app/api/mcq/mcqRoute.test.ts": { maxAdded: 12, maxDeleted: 12, why: "TKT-0479/0502: the mocked database also answers readCollections" },
   "app/api/mcq/yearlyAccess.test.ts": { maxAdded: 12, maxDeleted: 12, why: "TKT-0479/0502: the mocked database also answers readCollections" },
+  "app/api/wb/asset/route.js": { maxAdded: 3, maxDeleted: 3, why: "TKT-0449: page pictures of a DC Note are shared, so a picture not found in the person's own folder is looked for in the shared notes folder" },
   "components/Nav.tsx": { maxAdded: 1, maxDeleted: 0, why: "TKT-0385: a comment-only lint suppression, owner agreed 2026-11-01" },
   "components/SessionAttendance.jsx": { maxAdded: 1, maxDeleted: 0, why: "TKT-0385: a comment-only lint suppression, owner agreed 2026-11-01" },
   "app/api/templates/route.js": { maxAdded: 5, maxDeleted: 9, why: "TKT-0409: templates are Management only, reading included (owner request 4 Nov 2026)" },
