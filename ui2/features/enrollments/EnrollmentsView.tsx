@@ -81,8 +81,8 @@ export function EnrollmentsView() {
 
   const columns = useMemo<Column<Row>[]>(
     () => [
-      { id: "person", header: "Person", width: 170, sortValue: (r) => r._person, tip: (r) => r._person, cell: (r) => <strong className="u2-strong">{r._person}</strong> },
-      { id: "service", header: "Service", sortValue: (r) => r._service, tip: (r) => r._service, cell: (r) => {
+      { id: "person", header: "Person", width: 150, sortValue: (r) => r._person, tip: (r) => r._person, cell: (r) => <strong className="u2-strong">{r._person}</strong> },
+      { id: "service", header: "Service", width: 220, sortValue: (r) => r._service, tip: (r) => r._service, cell: (r) => {
         const st = enrollmentState(r, today);
         const note = typeof r.AdminNote === "string" ? r.AdminNote : "";
         return (
@@ -94,12 +94,12 @@ export function EnrollmentsView() {
           </>
         );
       } },
-      { id: "batch", header: "Batch", width: 90, sortValue: (r) => r._batch, cell: (r) => r._batch },
-      { id: "rate", header: "Rate", width: 110, numeric: true, sortValue: (r) => r._rate, cell: (r) => r._rate || "Not set" },
-      { id: "start", header: "Start", width: 110, numeric: true, sortValue: (r) => r.StartDate ?? "", cell: (r) => (r.StartDate ? (formatDate(r.StartDate) as string) : "Not set") },
-      { id: "end", header: "End", width: 110, numeric: true, sortValue: (r) => r.EndDate ?? "", cell: (r) => (r.EndDate ? (formatDate(r.EndDate) as string) : "Ongoing") },
+      { id: "batch", header: "Batch", width: 70, sortValue: (r) => r._batch, cell: (r) => r._batch },
+      { id: "rate", header: "Rate", width: 90, numeric: true, sortValue: (r) => r._rate, cell: (r) => r._rate || "Not set" },
+      { id: "start", header: "Start", width: 100, numeric: true, sortValue: (r) => r.StartDate ?? "", cell: (r) => (r.StartDate ? (formatDate(r.StartDate) as string) : "Not set") },
+      { id: "end", header: "End", width: 100, numeric: true, sortValue: (r) => r.EndDate ?? "", cell: (r) => (r.EndDate ? (formatDate(r.EndDate) as string) : "Ongoing") },
       {
-        id: "actions", header: "", title: "Actions", width: 300,
+        id: "actions", header: "", title: "Actions", width: 280,
         cell: (r) => {
           const st = enrollmentState(r, today);
           return (

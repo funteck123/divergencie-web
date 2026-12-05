@@ -21,7 +21,7 @@ def main():
     out = {}
     users = [u for u in A.mk_users() if u["UserType"] == "Student"][:3]
     es = [{"EnrolmentID": f"ENR-{i+1}", "UserID": u["UserID"], "ServiceID": "SVC-1", "BatchID": "B1", "RateID": "R1", "Currency": "INR", "StartDate": "2026-01-10", "EndDate": ""} for i, u in enumerate(users)]
-    with Session(state={"users": A.mk_users(), "services": SV.mk_services(), "enrollments": es}) as s:
+    with Session(state={"users": A.mk_users(), "services": SV.mk_services(), "enrollments": es}, width=942, height=665) as s:
         s.on(r"^/api/users", lambda m, p, b, st: (200, {"users": st["users"]}) if m == "GET" else None)
         s.on(r"^/api/services", lambda m, p, b, st: (200, {"services": st["services"]}) if m == "GET" else None)
         s.on(r"^/api/enrollments", handler)
@@ -52,6 +52,7 @@ def main():
         # Bulk pause of the two live rows
         pg.get_by_role("checkbox", name="Select all rows").check()
         out["bulk_selected"] = pg.get_by_text(re.compile("^3 selected")).count() == 1
+        out["service_col_px"] = pg.evaluate("(() => { const th = [...document.querySelectorAll('thead th')].find(e => /Service/.test(e.textContent)); return th ? Math.round(th.getBoundingClientRect().width) : 0 })()")  # TKT-0538: the Service column keeps a real width
         pg.screenshot(path="snapshots/v2-enrollment-states.png")
         bar = pg.get_by_role("region", name="Actions for selected enrollments")
         bar.get_by_role("button", name="Pause", exact=True).click()
@@ -65,6 +66,7 @@ def main():
     for k in ("dot_active", "dot_paused", "dot_back_active", "dot_ended", "ended_has_no_pause", "bulk_selected", "bulk_paused_dots"):
         assert out[k] is True, k
     assert out["note_mark"] == "Paid by cash, check in January"
+    assert out["service_col_px"] >= 180, out
     assert out["patch_count"] == 6, out["patch_count"]  # pause, resume, end, note, two bulk pauses
     assert out["errors"] == []
 
