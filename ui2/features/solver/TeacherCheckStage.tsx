@@ -34,7 +34,6 @@ export function TeacherCheckStage({ titles, onBack }: { titles: Record<string, s
   return (
     <div className="u2-solver">
       <h2>Self-marked papers</h2>
-      <p className="u2-muted">Papers where the student gave their own marks. Open one to check them.</p>
       {q.isPending ? <Skeleton height={160} label="Loading self-marked papers" /> : q.error ? <p role="alert" className="u2-errorbox">Couldn&apos;t load the papers ({msg(q.error)}).</p> : (
         <DataTable caption="Self-marked papers" rows={q.data} columns={cols} rowKey={(r) => r.attemptId} emptyText="No student has marked a paper themselves yet." />
       )}

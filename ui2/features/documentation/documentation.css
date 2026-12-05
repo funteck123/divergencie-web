@@ -1,4 +1,4 @@
-/* TKT-0510: documentation page. Specificity lift: see DESIGN_RULES.md. */
+/* Owner request 5 Dec 2026: documentation page. Specificity lift: see DESIGN_RULES.md. */
 :not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#) {
   .u2-docs { display: grid; gap: var(--u2-space-6); max-width: 760px; }
   .u2-docs section { display: grid; gap: var(--u2-space-3); }

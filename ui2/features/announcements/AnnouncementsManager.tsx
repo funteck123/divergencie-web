@@ -28,7 +28,6 @@ export function AnnouncementsManager() {
     <>
       <section className="u2-box">
         <h2>Send an announcement</h2>
-        <p className="u2-muted">The wording is built in one fixed format: greeting, what changed, from, to, first affected date, who is affected, contact, sign-off.</p>
         <AnnouncementForm />
       </section>
       <section className="u2-box">

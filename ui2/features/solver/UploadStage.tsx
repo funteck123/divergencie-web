@@ -14,7 +14,6 @@ export function UploadStage({ busy, error, onDigitize, onBack }: { busy: boolean
   return (
     <div className="u2-solver">
       <div className="u2-rowactions"><Button variant="ghost" onClick={onBack}>← Back to library</Button></div>
-      <p className="u2-muted">Upload a multiple-choice question paper and its mark scheme. Papers you upload aren&apos;t saved to your progress history.</p>
       <Field label="Question paper (PDF)" error={pdf(qp) || undefined}>
         <input type="file" accept="application/pdf,.pdf" onChange={(e) => setQp(e.target.files?.[0] ?? null)} />
       </Field>

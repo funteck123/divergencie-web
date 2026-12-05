@@ -1,4 +1,4 @@
-"""TKT-0510: the documentation page opens for Management only (all roles shown); a student is turned away. Fake data, local server."""
+"""Owner request 5 Dec 2026: the documentation page opens for Management only (all roles shown); a student is turned away. Fake data, local server."""
 import sys, os
 sys.path.insert(0, os.path.dirname(__file__))
 from harness import Session

@@ -123,7 +123,6 @@ function Body({ user }: { user: UserRecord }) {
           Download monthly totals (CSV)
         </Button>
       </div>
-      <p className="u2-muted">One row per attendance record, plus a &quot;Not logged&quot; row for each past session of a service this account is enrolled in that has no record. Opens in Excel and Google Sheets.</p>
     </div>
   );
 }

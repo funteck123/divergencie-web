@@ -39,7 +39,6 @@ export function NotificationsView() {
   return (
     <section className="u2-notes">
       <h1>Notifications</h1>
-      <p className="u2-muted">Everything that waits for Management. It updates when you open the page. The list sends nothing; announcements are sent from the box below it.</p>
       <div className="u2-toolbar">
       <ul className="u2-notes__chips" aria-label="Waiting by type">
         {KINDS.map((k) => (

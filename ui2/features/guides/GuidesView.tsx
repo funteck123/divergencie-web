@@ -63,7 +63,6 @@ function ResourceToggles() {
   return (
     <section className="u2-box">
       <h2>Student Resources Tools</h2>
-      <p className="u2-muted">Turn any Resources button on or off for every student at once, without a code change.</p>
       {toggles.error && <p role="alert" className="u2-form__error">{toggles.error.message}</p>}
       {!toggles.data ? (
         <p className="u2-muted">Loading…</p>
@@ -97,7 +96,6 @@ function McqConfig() {
   return (
     <section className="u2-box">
       <h2>MCQ Digitizer Extraction Service</h2>
-      <p className="u2-muted">Current Cloudflare tunnel URL for the extraction service. Update this whenever the tunnel restarts. Every student request routes through this one value, no redeploy needed.</p>
       <Field label="Extraction service tunnel URL" error={error}>
         <div className="u2-inline">
           <TextInput placeholder="https://random-words.trycloudflare.com" value={url} onChange={(e) => setDraft(e.target.value)} />

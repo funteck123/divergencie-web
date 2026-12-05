@@ -97,9 +97,9 @@ export function EnrollmentsCard({ services, labels }: { services: readonly Enrol
   const cols: Column<EnrolledService>[] = [
     { id: "name", header: "Service", width: 320, sortValue: (s) => s.Name, tip: (s) => s.Name, cell: (s) => s.Name },
     // Only when it applies: a service with no named batch (a role, a booklet) has nothing to show.
-    ...(services.some((s) => s._myBatch) ? [{ id: "batch", header: "Batch", width: 90, sortValue: (s: EnrolledService) => s._myBatch, cell: (s: EnrolledService) => s._myBatch || "—" }] : []),
-    { id: "type", header: "Type", width: 100, cell: (s) => s.Type },
-    { id: "rate", header: "Rate", width: 130, cell: (s) => formatRate(s._myRate) as string },
+    ...(services.some((s) => s._myBatch) ? [{ id: "batch", header: "Batch", width: 70, sortValue: (s: EnrolledService) => s._myBatch, cell: (s: EnrolledService) => s._myBatch || "—" }] : []),
+    { id: "type", header: "Type", width: 80, cell: (s) => s.Type },
+    { id: "rate", header: "Rate", width: 100, cell: (s) => formatRate(s._myRate) as string },
     { id: "occ", header: "Occurrences", tip: (s) => occurrencesText(s), cell: (s) => <Sessions service={s} labels={labels} /> },
   ];
   return (

@@ -163,7 +163,6 @@ export function InterviewPortal({ user }: { user: SessionUser }) {
       <PersonalInfo user={data.user} onSave={save} />
       <Documents user={data.user} onSave={save} />
       <Card title="Request an Interview">
-        <p className="u2-muted">Pick the service you&apos;re interviewing for. No need to choose a time. A slot will be assigned once your request is approved.</p>
         {!data.user.ResumeURL ? (
           <p className="u2-form__error">Upload a Resume in Documents above before requesting an interview.</p>
         ) : (

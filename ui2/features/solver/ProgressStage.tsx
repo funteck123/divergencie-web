@@ -93,7 +93,6 @@ function CompletionTab({ rows }: { rows: Completion[] }) {
   const pctw = (n: number, t: number) => `${t ? (n / t) * 100 : 0}%`;
   return (
     <div className="u2-rows">
-      <p className="u2-muted">A paper counts as solved once you score {SOLID_AT}% or more on it in Test mode. Tried means you opened it in any mode.</p>
       {subjects.map((subject) => (
         <section key={subject} className="u2-done" aria-label={subject}>
           <h3>{subject}</h3>

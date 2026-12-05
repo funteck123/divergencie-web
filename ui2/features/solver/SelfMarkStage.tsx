@@ -21,9 +21,7 @@ export function ExamEndedStage(p: { title: string; elapsed: number; answered: nu
       {p.error && <p role="alert" className="u2-errorbox">{p.error}</p>}
       {p.status && <p role="status" className="u2-muted">{p.status}</p>}
       <Button variant="primary" loading={p.busy} onClick={p.onAi}>Submit for AI grading</Button>
-      <p className="u2-muted">The grader marks each answer against the mark scheme.</p>
       <Button variant="secondary" disabled={p.busy} onClick={p.onSelf}>Mark it myself</Button>
-      <p className="u2-muted">You read the mark scheme and give your own marks. Your teacher can check them later.</p>
       <div className="u2-rowactions">
         <Button variant="ghost" disabled={p.busy} onClick={p.onReopen}>← Back to the exam</Button>
         <Button variant="ghost" disabled={p.busy} onClick={p.onLeave}>Leave without saving</Button>
@@ -42,7 +40,6 @@ export function SelfMarkStage(p: { title: string; items: readonly StructuredItem
         <span>Your marks, {t.marked} of {order.length} questions marked</span>
         <span className="u2-banner__big">{t.marked === 0 ? "0 / 0" : `${t.awarded} / ${t.outOf}`}</span>
       </div>
-      <p className="u2-muted">Compare your answer with the answer shown, then give yourself marks. Leave a question empty to skip it.</p>
       {p.items.map((it) => {
         const n = it.questionNumber;
         const m = p.marks[n];

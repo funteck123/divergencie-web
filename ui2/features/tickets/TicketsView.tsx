@@ -348,7 +348,6 @@ function UptimePanel() {
       <div className="u2-toolbar">
         <div>
           <h2>Prototype Service Status</h2>
-          <p className="u2-muted">DC Question Solver &amp; Syllabus Viewer. Live check, not the daily automated alert.</p>
         </div>
         <Button variant="ghost" className="u2-toolbar__new" loading={check.isPending} onClick={() => check.mutate()}>
           Check Uptime

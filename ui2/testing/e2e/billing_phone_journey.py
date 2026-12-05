@@ -35,9 +35,6 @@ def main():
         out["sheet_button_heights"] = sorted({b["h"] for b in heights(s.page, "[role=dialog]")})
         s.page.screenshot(path="snapshots/billing-phone-sheet.png"); s.page.keyboard.press("Escape"); s.page.wait_for_timeout(400)
         s.page.get_by_role("tab", name="Generate and create").click(); s.page.wait_for_timeout(600)
-        summ = s.page.get_by_text("How amounts are calculated"); out["note_summary_count"] = summ.count()
-        before = s.page.locator("details.u2-note p").is_visible(); summ.first.click(); s.page.wait_for_timeout(300)
-        out["note_opens_on_tap"] = {"before": before, "after": s.page.locator("details.u2-note p").is_visible()}
         s.page.get_by_text("Select Student").first.click(); s.page.get_by_role("option", name="Leo Tan Wei Ming").first.click(); s.page.wait_for_timeout(700)
         amt = s.page.get_by_label(re.compile("^Amount for")).first
         if amt.count():
@@ -54,7 +51,6 @@ def main():
     assert len(out["sheet_button_heights"]) == 1, "buttons in the sheet differ in height: %s" % out["sheet_button_heights"]
     first = out["first_card_buttons"][:3]
     assert len({b["h"] for b in first}) == 1, "Send and the menu buttons in a card differ in height: %s" % first
-    assert out["note_opens_on_tap"] == {"before": False, "after": True}, out["note_opens_on_tap"]
     ab = out["amount_box"]; assert ab and ab["stacked_below"] and ab["w"] >= 250, "the Amount box is cramped: %s" % ab
     assert not out["errors"], out["errors"]
     print("JOURNEY OK")

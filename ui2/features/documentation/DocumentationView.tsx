@@ -3,7 +3,7 @@
 import { docsFor } from "./docs";
 import "./documentation.css";
 
-/** TKT-0510: the documentation page body. Shows the sections `docsFor` allows for the signed-in role. */
+/** Owner request 5 Dec 2026: the documentation page body. Shows the sections `docsFor` allows for the signed-in role. */
 export function DocumentationView({ role }: { role: string }) {
   const sections = docsFor(role);
   if (sections.length === 0) return <p className="u2-muted">No documentation for your role yet.</p>;

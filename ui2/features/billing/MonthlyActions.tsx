@@ -83,10 +83,6 @@ function GeneratePanel({ onDone }: { onDone: (s: { text: string; skippedItems: s
         Use for: the normal monthly run.
       </p>
       {/* TKT-0432: this was a hover tooltip, which a phone cannot show. A tap-to-open note works with a finger, a mouse and a keyboard. */}
-      <details className="u2-note">
-        <summary>How amounts are calculated</summary>
-        <p className="u2-muted">Amount is auto-calculated: (Service monthly cost ÷ scheduled hours) × attended hours. INR Amount is auto-converted using the exchange rate as of the 1st of the invoice/paycheck&apos;s own month, only INR Due is manually adjustable, for tracking partial payments.</p>
-      </details>
       <YearMonth year={year} month={month} setYear={setYear} setMonth={setMonth} />
       <div className="u2-form__actions">
         <Button variant="primary" loading={gen.isPending} onClick={() => void run()}>
@@ -207,7 +203,6 @@ function ManualInvoicePanel({ people, services, enrollments }: { people: readonl
   return (
     <section className="u2-box">
       <h2>Create Invoice</h2>
-      <p className="u2-muted">Use for: one-off exceptions Generate Drafts won&apos;t create.</p>
       <form onSubmit={submit} className="u2-form">
         <Field label="Student">
           <Combobox value={personId} onChange={selectPerson} placeholder="Select Student…" options={people.map((p) => ({ value: p.UserID, label: p.Name }))} />
@@ -261,7 +256,6 @@ function ManualPaycheckPanel({ people, services }: { people: readonly UserRecord
   return (
     <section className="u2-box">
       <h2>Create Paycheck</h2>
-      <p className="u2-muted">Use for: one-off exceptions Generate Drafts won&apos;t create.</p>
       <form onSubmit={submit} className="u2-form">
         <Field label="Staff">
           <Combobox value={personId} onChange={setPersonId} placeholder="Select Staff…" options={people.map((p) => ({ value: p.UserID, label: p.Name }))} />

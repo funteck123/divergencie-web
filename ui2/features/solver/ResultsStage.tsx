@@ -22,7 +22,6 @@ export function ResultsStage({ results, saveStatus, canOpenProgress, onProgress,
         {results.kind === "structured" && results.self && <span>{results.correct} of {results.gradable} questions with full marks</span>}
       </div>
       <PaperPdfLinks links={pdfLinks} showMs />
-      {results.kind === "structured" && <p className="u2-muted">A question only counts as correct if it scored full marks. The score on each one shows how close a partial answer got.</p>}
       <div className="u2-review" aria-label="Review">
         {results.kind === "mcq"
           ? results.results.map((r) => (

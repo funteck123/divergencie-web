@@ -17,6 +17,8 @@
   .u2-sessions { display: grid; gap: var(--u2-space-2); padding: var(--u2-space-2) 0; white-space: normal; }
   .u2-sessions__group { display: flex; flex-wrap: wrap; align-items: center; gap: var(--u2-space-2); }
   .u2-sessions__list { display: flex; flex-wrap: wrap; gap: var(--u2-space-1); margin: 0; padding: 0; list-style: none; }
+  /* TKT-0512: in the table, all the chips of a row sit on one line; on a phone the table is cards and the chips wrap */
+  @media (min-width: 720px) { .u2-sessions { display: flex; flex-wrap: nowrap; align-items: center; gap: var(--u2-space-3); white-space: nowrap; } .u2-sessions__group, .u2-sessions__list { flex-wrap: nowrap; } }
   .u2-sessions__chip { display: inline-flex; align-items: center; gap: var(--u2-space-2); padding: 2px var(--u2-space-2); background: var(--u2-color-bg-subtle); border: 1px solid var(--u2-color-border); border-radius: var(--u2-radius); color: var(--u2-color-text); font-size: var(--u2-text-xs); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .u2-sessions__hours { color: var(--u2-color-text-muted); }
   .u2-sessions__who { color: var(--u2-color-text-muted); font-size: var(--u2-text-xs); overflow-wrap: anywhere; }
@@ -36,7 +38,8 @@
   .u2-toolbar__new { min-width: 0; max-width: 100%; }
   .u2-search.u2-search--end { margin-left: auto; min-width: 0; flex: 0 1 260px; }
   @media (max-width: 639px) { .u2-search.u2-search--end { flex: 1 1 100%; } }
-  .u2-classroom.u2-classroom--bar { align-self: stretch; justify-self: auto; min-height: 0; gap: var(--u2-space-2); padding: 0 var(--u2-space-3); font-size: var(--u2-text-sm); }
+  .u2-classroom.u2-classroom--bar { align-self: stretch; justify-self: auto; min-height: var(--u2-control-h-sm); gap: var(--u2-space-2); padding: 0 var(--u2-space-3); font-size: var(--u2-text-sm); }
+  @media (max-width: 639px) { .u2-classroom.u2-classroom--bar { min-height: var(--u2-touch-target); } }
   .u2-classroom--bar svg { width: 14px; height: 14px; }
   /* TKT-0475: the Pay online panel. The QR is a square at a fixed size so a phone scans it from a laptop screen and a laptop camera reads it from a phone. */
   .u2-pay { display: flex; flex-direction: column; align-items: center; gap: var(--u2-space-3); padding: var(--u2-space-4); border: 1px solid var(--u2-color-border); border-radius: var(--u2-radius); }

@@ -153,7 +153,6 @@ export function ServiceFormFields({ form, setForm, users }: { form: ServiceForm;
       </Field>
 
       <FieldGroup legend="Open to">
-        <p className="u2-muted">Trial books Student-open services; each Interview track books its own matching group (Teacher, Staff, Ambassador).</p>
         <div className="u2-checks">
           {ALL_GROUPS.map((g) => (
             <CheckField key={g} label={g} checked={form.group.includes(g)} onChange={() => toggleGroup(g)} />
@@ -204,7 +203,6 @@ export function ServiceFormFields({ form, setForm, users }: { form: ServiceForm;
             <TextInput value={form.subjectName} onChange={(e) => set("subjectName", e.target.value)} />
           </Field>
           <FieldGroup legend="Resource links">
-            <p className="u2-muted">Shown on the Student&apos;s and Teacher&apos;s own Resources section for this service.</p>
             <Field label="Recordings link">
               <TextInput value={form.recordingsLink} onChange={(e) => set("recordingsLink", e.target.value)} />
             </Field>
@@ -231,7 +229,6 @@ export function ServiceFormFields({ form, setForm, users }: { form: ServiceForm;
       </div>
 
       <FieldGroup legend="Named links">
-        <p className="u2-muted">Free-form, named (for example a Book service with a &quot;Questions&quot; link and an &quot;Answers&quot; link).</p>
         <LinkRows links={form.links} onChange={(next) => set("links", next)} />
       </FieldGroup>
 
@@ -246,7 +243,6 @@ export function ServiceFormFields({ form, setForm, users }: { form: ServiceForm;
         </>
       ) : (
         <FieldGroup legend="Optional components">
-          <p className="u2-muted">For example distinct exam papers within one subject. Most subjects need just one, left unnamed.</p>
           {form.components.map((c, ci) => (
             <div key={c.componentId ?? ci} className="u2-box">
               <div className="u2-inline">
@@ -280,7 +276,6 @@ export function ServiceFormFields({ form, setForm, users }: { form: ServiceForm;
                       </Button>
                     )}
                     <FieldGroup legend="Rates">
-                      <p className="u2-muted">Whoever enrolls in this batch picks one. A rate can be reserved for one group.</p>
                       <RateRows rates={b.rates} groups={form.group} onChange={(next) => setBatch({ ...b, rates: next })} />
                     </FieldGroup>
                     <FieldGroup legend="Recurring occurrences">

@@ -103,7 +103,6 @@ export function TemplatesView() {
   return (
     <section className="u2-accounts">
       <h1>Message templates</h1>
-      <p className="u2-muted">Texts staff send again and again, for example a payment reminder or a payment acknowledgement. Only Management can see and change them.</p>
       <section className="u2-box">
         <h2>Add a template</h2>
         <TemplateForm />

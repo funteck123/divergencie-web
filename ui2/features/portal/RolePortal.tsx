@@ -31,8 +31,8 @@ export function RolePortal({ role, user }: { role: PortalRole; user: SessionUser
 
   return (
     <div className="u2-accounts">
-      {student ? <StudentGuide userId={user.UserID} action={<ClassroomButton inBar />} /> : <PortalTitle />}
-      {role === "Teacher" && <ClassroomButton />}
+      {/* TKT-0510: the teacher's DC Classroom button sits on the title line, like the student's */}
+      {student ? <StudentGuide userId={user.UserID} action={<ClassroomButton inBar />} /> : role === "Teacher" ? <div className="u2-toolbar"><PortalTitle /><span className="u2-toolbar__new u2-titlebar-actions"><ClassroomButton inBar /></span></div> : <PortalTitle />}
       <AnnouncementsCard />
       {/* data-tour marks the parts the student guide points at */}
       <div data-tour="info"><MyInfoCard user={u} /></div>
