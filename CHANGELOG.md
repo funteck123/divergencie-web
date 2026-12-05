@@ -19,6 +19,7 @@ All notable changes to this project will be documented in this file. See [commit
 - Documentation page (/v2/documentation), Management only for now: the explanations taken off the pages (score trend, mistakes, leaderboard, study resources, pipeline) live there, one section per role. `docsFor(role)` is ready for each role to see only its own section later (owner request, 5 Dec 2026).
 
 ### Changed
+- DC Whiteboard: the screenshot taken for a report now shows the whole screen (toolbars, panels and board), not only the board canvas; the board alone is the fallback (TKT-0533).
 - My Enrollments switch always shows Active, Paused and Ended (with 0 when none) once something is paused or ended (TKT-0532).
 - Account update accepts the "enrolled in any service" flag on its own, without another field (TKT-0530).
 - Explanation paragraphs are off the pages and in the documentation page: Question Solver (upload, marking modes, solved and correct, teacher check), Notifications, Announcements, Resources tools, Templates, Services form, Billing (how amounts are calculated, create invoice and paycheck), Tickets status, Attendance export, Interview request. Field hints, confirmations, empty and error messages stay (owner request, 5 Dec 2026).
