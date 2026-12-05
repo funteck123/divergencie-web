@@ -423,6 +423,7 @@ export async function PATCH(req) {
       scoreAStar,
       referrerName,
       referrerUserId,
+      enrollAnyService,
     ].every((v) => v === undefined)
   ) {
     return NextResponse.json({ error: "at least one field to update is required." }, { status: 400 });
