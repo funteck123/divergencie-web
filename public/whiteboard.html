@@ -1,5 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>DC Whiteboard | DivergenCIE</title><link rel="icon" href="/assets/images/logo.jpg">
 <style>
+.tb .lb{display:none}@media(max-width:1100px){.logo small,#back .lb{display:none}#st{max-width:90px}}#tools,#pages,#props,.fly{scrollbar-width:none;-ms-overflow-style:none}#tools::-webkit-scrollbar,#pages::-webkit-scrollbar,#props::-webkit-scrollbar,.fly::-webkit-scrollbar{display:none}
+#flyPin{display:none;flex-direction:column;flex-wrap:nowrap;max-width:300px;max-height:70vh;overflow-y:auto;gap:2px}#flyPin.open{display:flex}.pinh{font-weight:700;padding:2px 4px 6px}#flyPin label{display:flex;gap:8px;align-items:center;padding:3px 4px;border-radius:4px;cursor:pointer;font-size:13px}#flyPin label:hover{background:var(--hv)}#flyPin button.pinr{width:auto;height:auto;padding:5px 10px;margin-top:6px;align-self:flex-end;border-color:var(--line)}
 @font-face{font-family:Satoshi;src:url(/fonts/satoshi-400.woff2) format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:Satoshi;src:url(/fonts/satoshi-500.woff2) format('woff2');font-weight:500;font-display:swap}
 @font-face{font-family:Satoshi;src:url(/fonts/satoshi-700.woff2) format('woff2');font-weight:700;font-display:swap}
@@ -13,9 +15,9 @@ svg.ic.fx{transform:scaleX(-1)}svg.ic.r90{transform:rotate(90deg)}
 #top{position:fixed;left:0;right:0;top:0;height:48px;background:var(--pn);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;padding:0 12px;z-index:30}
 #top a{color:var(--acc);text-decoration:none;white-space:nowrap}
 .logo{display:inline-flex;align-items:center;gap:8px;font:900 18px/1 Satoshi,Arial,sans-serif;letter-spacing:-.3px}.logo img{width:28px;height:28px;border-radius:6px;object-fit:cover}.logo b{color:#e8a832;font-weight:900}.logo small{font:700 11px/1 Satoshi,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin-left:2px}body.dark .logo{color:#fff}
-#name{flex:1;min-width:50px;border:1px solid transparent;border-radius:4px;padding:4px 8px;font:inherit;background:none;color:var(--ink);-webkit-user-select:text;user-select:text}
+#name{flex:1 1 auto;min-width:160px;width:0;border:1px solid transparent;border-radius:4px;padding:4px 8px;font:inherit;background:none;color:var(--ink);-webkit-user-select:text;user-select:text}
 #name:hover,#name:focus{border-color:var(--line);background:var(--pn)}
-#st{color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:22vw}
+#st{color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:22vw;flex:0 100 auto;min-width:0}
 .tb{display:flex;gap:6px;align-items:center;flex:none}
 button,select,input[type=text],input[type=search],textarea{font:inherit;color:var(--ink)}
 button{border:1px solid var(--line);background:var(--pn);border-radius:4px;padding:5px 10px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;justify-content:center}
@@ -40,7 +42,7 @@ select{background:var(--pn);border:1px solid var(--line);border-radius:4px;paddi
 #tools hr{border:0;border-top:1px solid var(--line);margin:3px 0;width:100%}
 .fly{position:fixed;z-index:26;padding:6px;display:none;flex-wrap:wrap;gap:3px;max-width:230px}
 .fly.open{display:flex}.fly button{width:40px;height:40px}
-#props{position:fixed;left:64px;top:60px;padding:6px 10px;z-index:22;display:flex;gap:10px;align-items:center;max-width:calc(100vw - 76px);overflow-x:auto;scrollbar-width:thin}
+#props{position:fixed;left:64px;top:60px;padding:6px 10px;z-index:22;display:flex;gap:10px;align-items:center;max-width:calc(100vw - 76px);overflow-x:auto;scrollbar-width:none}
 #props:empty{display:none}
 #props .grp{display:flex;gap:4px;align-items:center;flex:none;padding-right:10px;border-right:1px solid var(--line)}#props .grp:last-child{border:0;padding:0}
 #props button.ib{width:30px;height:30px;padding:0;border-color:transparent;background:none}#props button.ib:hover{background:var(--hv)}#props button.ib.on{background:var(--on);color:var(--acc)}
@@ -78,7 +80,7 @@ body.sb #side{transform:none}#side h3{margin:0 0 8px;font:500 15px Roboto,Arial}
 body.pres #top,body.pres #tools,body.pres #props,body.pres #undo,body.pres #pages,body.pres #zoom,body.pres #mm{display:none!important}body.pres #cv,body.pres #ov{top:0;height:100vh}body.pres #pinfo{display:block}
 #printImg{display:none}
 #live{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-@media(max-width:700px){#st,#top .logo,.tb .lb{display:none}#top{gap:4px;padding:0 6px}.tb{gap:3px}#pages{bottom:52px;max-width:70vw}#mm{bottom:100px}#props{left:60px;top:56px;max-width:calc(100vw - 68px)}.tb button{padding:5px 7px}#find{left:8px;right:8px}#find input{flex:1;width:auto}}
+@media(max-width:700px){#st,#top .logo{display:none}#name{min-width:90px}#top{gap:4px;padding:0 6px}.tb{gap:3px}#pages{bottom:52px;max-width:70vw}#mm{bottom:100px}#props{left:60px;top:56px;max-width:calc(100vw - 68px)}.tb button{padding:5px 7px}#find{left:8px;right:8px}#find input{flex:1;width:auto}}
 @media print{body>*:not(#printImg){display:none!important}#printImg{display:block!important;width:100%;max-height:100vh;object-fit:contain}html,body{overflow:visible}}
 /* Layout like Microsoft Whiteboard (TKT-0469): the toolbar runs along the bottom, or down one side if chosen in Settings. */
 #tools{left:50%;top:auto;bottom:12px;transform:translateX(-50%);flex-direction:row;align-items:center;max-height:none;max-width:calc(100vw - 24px);overflow-x:auto;overflow-y:hidden}
@@ -177,7 +179,7 @@ body.shr #bBoards,body.shr #bTpl,body.shr #bNew,body.shr #bImp,body.shr #side{di
 </defs></svg>
 <div id="top"><a href="/v2" id="back" title="Back to DivergenCIE" aria-label="Back to DivergenCIE">&#8592;<span class="lb"> Back</span></a><span class="logo" aria-label="DC Whiteboard"><img src="/assets/images/logo.jpg" alt=""><span>Divergen<b>CIE</b></span><small class="lb">Whiteboard</small></span><span id="sess" class="lb" hidden></span>
 <input id="name" value="Untitled board" aria-label="Board name" maxlength="120"><span id="st"></span>
-<div class="tb"><button id="bBoards" title="Boards"><svg class="ic"><use href="#i-boards"/></svg><span class="lb">Boards</span></button><button id="bShare" title="Share and export"><svg class="ic"><use href="#i-share"/></svg><span class="lb">Share</span></button><button id="bMore" title="More: templates, present, theme, help"><svg class="ic"><use href="#i-menu"/></svg></button><button id="bSettings" title="Settings" aria-label="Settings"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="7.2"/><path d="M12 2v2.8M12 19.2V22M2 12h2.8M19.2 12H22M4.9 4.9l2 2M17.1 17.1l2 2M19.1 4.9l-2 2M6.9 17.1l-2 2"/></svg></button><button id="bReport" title="Take a picture of the board and report an issue" aria-label="Report an issue"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span class="lb">Report</span></button><button id="bSave" class="p" title="Save to your account now (Ctrl+S)"><svg class="ic"><use href="#i-save"/></svg><span class="lb">Save</span></button></div></div>
+<div class="tb"><button id="bBoards" aria-label="Boards" title="Boards"><svg class="ic"><use href="#i-boards"/></svg><span class="lb">Boards</span></button><button id="bShare" aria-label="Share and export" title="Share and export"><svg class="ic"><use href="#i-share"/></svg><span class="lb">Share</span></button><button id="bMore" title="More: templates, present, theme, help"><svg class="ic"><use href="#i-menu"/></svg></button><button id="bSettings" title="Settings" aria-label="Settings"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="7.2"/><path d="M12 2v2.8M12 19.2V22M2 12h2.8M19.2 12H22M4.9 4.9l2 2M17.1 17.1l2 2M19.1 4.9l-2 2M6.9 17.1l-2 2"/></svg></button><button id="bReport" title="Take a picture of the board and report an issue" aria-label="Report an issue"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span class="lb">Report</span></button><button id="bSave" aria-label="Save" class="p" title="Save to your account now (Ctrl+S)"><svg class="ic"><use href="#i-save"/></svg><span class="lb">Save</span></button></div></div>
 <canvas id="cv" tabindex="0" role="application" aria-label="Whiteboard canvas. Tab cycles objects, arrow keys move the selection, Enter edits its text, question mark shows shortcuts."></canvas>
 <div id="ov"></div>
 <div id="tools" class="pn" role="toolbar" aria-label="Tools"></div>
@@ -614,15 +616,38 @@ const TOOLGROUPS=[
  [["frame","Frame (F)"]],[["table","Table (B)"]],[["image","Image, video, audio or PDF (I, or paste / drop)"]],[["embed","Embed YouTube or link card (U)"]]];
 const lastOf={};
 function buildTools(){const T=$("tools"),U=$("bUndo"),R=$("bRedo");T.innerHTML="";T.appendChild(U);T.appendChild(R);T.appendChild(document.createElement("hr"));document.querySelectorAll(".fly").forEach(x=>x.remove());
- TOOLGROUPS.forEach((g,gi)=>{if(g==="-"){T.appendChild(document.createElement("hr"));return}
+ const pin=pinnedSet();
+ TOOLGROUPS.forEach((g,gi)=>{if(g==="-"){if(T.lastChild&&T.lastChild.tagName!=="HR")T.appendChild(document.createElement("hr"));return}
+  if(!pin.has(gi))return;
   const b=document.createElement("button");b.dataset.gi=gi;b.className=g.length>1?"g":"";T.appendChild(b);
   if(g.length>1){const f=document.createElement("div");f.className="fly pn";f.id="fly"+gi;g.forEach(t=>{const x=document.createElement("button");x.dataset.t=t[0];x.title=t[1];x.setAttribute("aria-label",t[1]);x.innerHTML='<svg class="ic"><use href="#i-'+t[0]+'"/></svg>';x.onclick=()=>{lastOf[gi]=t[0];closeFly();setTool(t[0])};f.appendChild(x)});document.body.appendChild(f);
    b.oncontextmenu=e=>{e.preventDefault();openFly(gi,b)}}
   b.onclick=()=>{const t=lastOf[gi]||g[0][0];if(g.length>1&&tool===t&&!$("fly"+gi).classList.contains("open")&&g.some(q=>q[0]===tool)){openFly(gi,b)}else{closeFly();setTool(t)}}});
+ buildMore(pin);
  setToolUI()}
-function openFly(gi,b){closeFly();const f=$("fly"+gi),r=b.getBoundingClientRect();f.classList.add("open");const w=f.offsetWidth,h=f.offsetHeight,side=S.toolbar;f.style.left=(side==="left"?r.right+8:side==="right"?r.left-w-8:Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2)))+"px";f.style.top=(side==="bottom"?r.top-h-10:Math.max(56,Math.min(r.top,innerHeight-h-12)))+"px";f.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x.dataset.t===tool))}
+/* Pinned tools (TKT-0534): the person picks which tool groups show in the bar; the rest sit under More tools. */
+const PINKEY="wb_pinned_"+UID;
+function pinGroups(){const a=[];TOOLGROUPS.forEach((g,gi)=>{if(g!=="-")a.push(gi)});return a}
+function pinnedSet(){const all=pinGroups();let v=null;try{v=JSON.parse(localStorage.getItem(PINKEY)||"null")}catch(e){}
+ return new Set(Array.isArray(v)?all.filter(gi=>v.indexOf(gi)>=0):all)}
+function savePins(set){try{if(set.size===pinGroups().length)localStorage.removeItem(PINKEY);else localStorage.setItem(PINKEY,JSON.stringify([...set]))}catch(e){}}
+function groupLabel(g){return g.map(q=>q[1].replace(/ \(.*\)$/,"")).slice(0,3).join(", ")+(g.length>3?"...":"")}
+function buildMore(pin){const T=$("tools");document.querySelectorAll("#flyMore,#flyPin").forEach(x=>x.remove());
+ const rest=pinGroups().filter(gi=>!pin.has(gi));
+ T.appendChild(document.createElement("hr"));
+ const mb=document.createElement("button");mb.id="bMoreTools";mb.title="More tools";mb.setAttribute("aria-label","More tools");mb.innerHTML='<svg class="ic"><use href="#i-menu"/></svg>';mb.hidden=!rest.length;T.appendChild(mb);
+ const f=document.createElement("div");f.className="fly pn";f.id="flyMore";rest.forEach(gi=>TOOLGROUPS[gi].forEach(t=>{const x=document.createElement("button");x.dataset.t=t[0];x.title=t[1];x.setAttribute("aria-label",t[1]);x.innerHTML='<svg class="ic"><use href="#i-'+t[0]+'"/></svg>';x.onclick=()=>{lastOf[gi]=t[0];closeFly();setTool(t[0])};f.appendChild(x)}));document.body.appendChild(f);
+ mb.onclick=()=>{const open=f.classList.contains("open");closeFly();if(!open)openFly("More",mb)};
+ const cb=document.createElement("button");cb.id="bPinTools";cb.title="Choose pinned tools";cb.setAttribute("aria-label","Choose pinned tools");cb.innerHTML='<svg class="ic" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>';T.appendChild(cb);
+ const pf=document.createElement("div");pf.className="fly pn";pf.id="flyPin";pf.innerHTML='<div class="pinh">Pinned tools</div>';
+ pinGroups().forEach(gi=>{const l=document.createElement("label");const c=document.createElement("input");c.type="checkbox";c.checked=pin.has(gi);c.dataset.gi=gi;c.onchange=()=>{const n=new Set([...document.querySelectorAll("#flyPin input")].filter(i=>i.checked).map(i=>+i.dataset.gi));savePins(n);const keep=pf.scrollTop;buildTools();openFly("Pin",$("bPinTools"));$("flyPin").scrollTop=keep};
+  const ic=document.createElement("span");ic.innerHTML='<svg class="ic"><use href="#i-'+TOOLGROUPS[gi][0][0]+'"/></svg>';l.appendChild(c);l.appendChild(ic.firstChild);l.appendChild(document.createTextNode(groupLabel(TOOLGROUPS[gi])));pf.appendChild(l)});
+ const rb=document.createElement("button");rb.className="pinr";rb.textContent="Reset";rb.onclick=()=>{try{localStorage.removeItem(PINKEY)}catch(e){}buildTools();openFly("Pin",$("bPinTools"))};pf.appendChild(rb);document.body.appendChild(pf);
+ cb.onclick=()=>{const open=pf.classList.contains("open");closeFly();if(!open)openFly("Pin",cb)}}
+function openFly(gi,b){closeFly();const f=$(gi==="More"?"flyMore":gi==="Pin"?"flyPin":"fly"+gi),r=b.getBoundingClientRect();f.classList.add("open");const w=f.offsetWidth,h=f.offsetHeight,side=S.toolbar;f.style.left=(side==="left"?r.right+8:side==="right"?r.left-w-8:Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2)))+"px";f.style.top=(side==="bottom"?r.top-h-10:Math.max(56,Math.min(r.top,innerHeight-h-12)))+"px";f.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x.dataset.t===tool))}
 function closeFly(){document.querySelectorAll(".fly.open").forEach(f=>f.classList.remove("open"))}
 function setToolUI(){TOOLGROUPS.forEach((g,gi)=>{if(g==="-")return;const b=$("tools").querySelector('[data-gi="'+gi+'"]');if(!b)return;let t=g.some(q=>q[0]===tool)?tool:(lastOf[gi]||g[0][0]);if(g.some(q=>q[0]===tool))lastOf[gi]=tool;const meta=g.filter(q=>q[0]===t)[0];b.innerHTML='<svg class="ic"><use href="#i-'+t+'"/></svg>';b.title=meta[1];b.setAttribute("aria-label",meta[1]);b.classList.toggle("on",g.some(q=>q[0]===tool))});
+ const mt=$("bMoreTools");if(mt){const mf=$("flyMore");mt.classList.toggle("on",!!mf&&!!mf.querySelector('[data-t="'+tool+'"]'))}
  cv.style.cursor=tool==="hand"?"grab":tool==="select"?"default":tool==="eraser"?"cell":(tool==="text"||tool==="textbox")?"text":"crosshair"}
 let edTimer=0,pendNew=null;
 function pendEdit(o){dropPending();pendNew=o;edTimer=setTimeout(()=>{pendNew=null;edTimer=0;startEdit(o,{isNew:true})},0)}
@@ -631,7 +656,7 @@ function setTool(t){dropPending();finishEdit();closeFly();if(cropId)cropId=null;
  if(["pen","hl","eraser","laser","line","arrow","elbow","curve","text","textbox","note","frame","table","stamp","embed","image"].concat(GEO).indexOf(t)>=0)sel=[];
  if(t==="image"){tool="select";$("fimg").click()}
  else if(t==="embed"){tool="select";ask("Embed a video","","Paste a YouTube / Vimeo link (becomes a player) or any URL (becomes a link card)",v=>{if(v)addEmbed(v)})}
- else if(t==="stamp"){const b=$("tools").querySelector('[data-t="stamp"]')||$("tools").querySelector('[data-gi="'+TOOLGROUPS.findIndex(g=>g!=="-"&&g[0][0]==="stamp")+'"]');if(b)openEmoji(b)}
+ else if(t==="stamp"){const b=$("tools").querySelector('[data-t="stamp"]')||$("tools").querySelector('[data-gi="'+TOOLGROUPS.findIndex(g=>g!=="-"&&g[0][0]==="stamp")+'"]');const bb=b||$("bMoreTools");if(bb&&!bb.hidden)openEmoji(bb)}
  setToolUI();props();draw()}
 /* ============ text editing overlay ============ */
 function edBox(o,r,k){if(o.t==="table"){let x=o.x,y=o.y;for(let i=0;i<k;i++)x+=o.cw[i];for(let i=0;i<r;i++)y+=o.rh[i];return[x,y,o.cw[k],o.rh[r]]}

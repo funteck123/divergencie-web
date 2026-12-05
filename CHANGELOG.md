@@ -21,6 +21,7 @@ All notable changes to this project will be documented in this file. See [commit
 - Documentation page (/v2/documentation), Management only for now: the explanations taken off the pages (score trend, mistakes, leaderboard, study resources, pipeline) live there, one section per role. `docsFor(role)` is ready for each role to see only its own section later (owner request, 5 Dec 2026).
 
 ### Changed
+- DC Whiteboard header: the board name takes the free space, Boards, Share, Report and Save show icons only, no scrollbars show on the tool bar, page tabs or Background panel (they still scroll), and the bottom tool bar has a "Choose pinned tools" button with a "More tools" flyout for the rest (TKT-0534).
 - Whiteboard and notes storage reads now bypass the storage CDN cache: a changed or deleted file (a share link, a notes list) could be read as its old version for minutes.
 - DC Whiteboard: the screenshot taken for a report now shows the whole screen (toolbars, panels and board), not only the board canvas; the board alone is the fallback (TKT-0533).
 - My Enrollments switch always shows Active, Paused and Ended (with 0 when none) once something is paused or ended (TKT-0532).
