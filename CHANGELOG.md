@@ -18,6 +18,7 @@ All notable changes to this project will be documented in this file. See [commit
 - Documentation page (/v2/documentation), Management only for now: the explanations taken off the pages (score trend, mistakes, leaderboard, study resources, pipeline) live there, one section per role. `docsFor(role)` is ready for each role to see only its own section later (owner request, 5 Dec 2026).
 
 ### Changed
+- My Enrollments switch always shows Active, Paused and Ended (with 0 when none) once something is paused or ended (TKT-0532).
 - Account update accepts the "enrolled in any service" flag on its own, without another field (TKT-0530).
 - Explanation paragraphs are off the pages and in the documentation page: Question Solver (upload, marking modes, solved and correct, teacher check), Notifications, Announcements, Resources tools, Templates, Services form, Billing (how amounts are calculated, create invoice and paycheck), Tickets status, Attendance export, Interview request. Field hints, confirmations, empty and error messages stay (owner request, 5 Dec 2026).
 - Teacher dashboard: the DC Classroom button sits on the title line like the student's (TKT-0510). My Info is one horizontal band that wraps to more rows only when the page is narrow (TKT-0511). My Enrollments: the sessions of a row sit on one line and the Batch, Type and Rate columns are narrower (TKT-0512).

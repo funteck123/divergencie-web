@@ -111,7 +111,7 @@ export function EnrollmentsCard({ services, labels }: { services: readonly Enrol
     <Card title="My Enrollments">
       {mixed && (
         <div className="u2-seg" role="group" aria-label="Enrollment state">
-          {(["active", "paused", "ended"] as const).filter((k) => k === "active" || split.counts[k] > 0).map((k) => (
+          {(["active", "paused", "ended"] as const).map((k) => ( // TKT-0532: all three always show once any enrollment is paused or ended, also with a count of 0
             <button key={k} type="button" className="u2-seg__btn" aria-pressed={view === k} data-on={view === k} onClick={() => setView(k)}>
               {k[0]!.toUpperCase() + k.slice(1)} <span className="u2-seg__count">{split.counts[k]}</span>
             </button>
