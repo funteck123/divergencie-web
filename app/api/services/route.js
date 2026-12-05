@@ -11,7 +11,7 @@ export async function GET(req) {
   const { error } = requireSession(req);
   if (error) return error;
 
-  const db = await readCollections(["services", "scheduleItems", "enrollments", "trialItems", "interviewItems", "counters"]); // TKT-0479: only the tables this page uses
+  const db = await readCollections(["services", "scheduleItems", "enrollments", "trialItems", "interviewItems", "fxRates", "counters"]); // TKT-0479: only the tables this page uses; fxRates is read too because writeDB() rewrites it when new schedule slots are saved (left out, it would be wiped)
   if ((await ensureScheduleGenerated(db)) > 0) await writeDB(db, ["scheduleItems"]);
   return NextResponse.json({ services: db.services });
 }

@@ -8,7 +8,7 @@ export async function GET(req) {
   const { error } = requireSession(req);
   if (error) return error;
 
-  const db = await readCollections(["scheduleItems", "services", "enrollments", "trialItems", "interviewItems", "counters"]); // TKT-0479: only the tables this page uses
+  const db = await readCollections(["scheduleItems", "services", "enrollments", "trialItems", "interviewItems", "fxRates", "counters"]); // TKT-0479: only the tables this page uses; fxRates is read too because writeDB() rewrites it when new schedule slots are saved (left out, it would be wiped)
   if ((await ensureScheduleGenerated(db)) > 0) await writeDB(db, ["scheduleItems"]);
   // Every unbooked slot is open pool — manually-offered Trial/Interview slots
   // and auto-generated Service occurrences alike. Sending back the IDs only,
