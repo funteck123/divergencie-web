@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { actionPatch, appliesTo, enrollmentState, failureMessage, pickService, ratesFor } from "./enrollLogic";
+import { startAgainInitial, actionPatch, appliesTo, enrollmentState, failureMessage, pickService, ratesFor } from "./enrollLogic";
 import type { ServiceRecord } from "@/ui2/queries/types";
 
 const svc: ServiceRecord = {
@@ -49,4 +49,11 @@ describe("rates for a flagged account (TKT-0530)", () => {
   const svc = { ServiceID: "S", OptionalComponents: [{ Batches: [{ BatchID: "B", Rates: [{ RateID: "R1", Currency: "USD", Rate: 7, Group: "Staff" }, { RateID: "R2", Currency: "USD", Rate: 9, Group: "" }] }] }] } as never;
   it("an unflagged teacher does not see a Staff-only rate", () => expect(ratesFor(svc, "B", "Teacher").map((r) => r.RateID)).toEqual(["R2"]));
   it("a flagged account sees every rate", () => expect(ratesFor(svc, "B", "Teacher", true).map((r) => r.RateID)).toEqual(["R1", "R2"]));
+});
+
+describe("start again (TKT-0515)", () => {
+  it("builds the sheet start from an ended enrollment, starting today", () => {
+    expect(startAgainInitial({ UserID: "U1", ServiceID: "S1", BatchID: "B1", RateID: "R1" }, "2026-12-05")).toEqual({ userId: "U1", serviceId: "S1", batchId: "B1", rateId: "R1", startDate: "2026-12-05" });
+    expect(startAgainInitial({ UserID: "U1", ServiceID: "S1" }, "2026-12-05")).toMatchObject({ batchId: "", rateId: "" });
+  });
 });

@@ -8,6 +8,7 @@ All notable changes to this project will be documented in this file. See [commit
 - The classic UI is discontinued (owner decision, 5 Dec 2026): no new features there, every classic dashboard shows a notice, and the rule is written in README.md, AGENTS.md and docs/classic-ui-discontinued.md. Nothing is deleted yet and no end date is set. Last classic addition: the "DC Study Resources" button (TKT-0509).
 
 ### Added
+- Enrollments: a "Start again" button on each ended row opens the Enroll sheet with the same person, service, batch and rate and today as the start date; the old record stays as history (TKT-0515).
 - Enrollments: Pause, Resume and End on each row, a quiet status dot (active, paused, ended), a Management-only note, and ticking rows for bulk Pause, Resume or End. A paused enrollment is hidden from the person's schedule (TKT-0515, 0517, 0518, 0519).
 - Accounts: a "Can be enrolled in any service" flag; a flagged account is offered every service and rate in the Enroll sheet (TKT-0530). Start date is compulsory, marked with an asterisk, and the "Optional" sentences are gone (TKT-0529). Each service has an Enroll button that opens the Enroll sheet with that service chosen (TKT-0528).
 - One dd/mm/yyyy date field replaces all browser date pickers (TKT-0516). Management header: one "+ | Tickets" control; Tickets opens in a side panel (TKT-0520).

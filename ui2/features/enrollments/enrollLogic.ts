@@ -48,3 +48,7 @@ export const actionPatch = (a: BulkAction, today: string): Record<string, string
 /** The rows an action changes: pause only live ones, resume only paused ones, end all that have not ended. */
 export const appliesTo = (a: BulkAction, state: EnrollmentState): boolean => (a === "pause" ? state === "active" : a === "resume" ? state === "paused" : state !== "ended");
 export const todayLocal = (now = new Date()) => `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+
+/** TKT-0515: what "Start again" puts in the Enroll sheet for an ended enrollment: the same person, service, batch and rate, starting today, no end date. The old record is not touched. */
+export interface EnrollInitial { userId: string; serviceId: string; batchId: string; rateId: string; startDate: string }
+export const startAgainInitial = (e: { UserID: string; ServiceID: string; BatchID?: string; RateID?: string }, today: string): EnrollInitial => ({ userId: e.UserID, serviceId: e.ServiceID, batchId: e.BatchID ?? "", rateId: e.RateID ?? "", startDate: today });

@@ -16,7 +16,7 @@ import type { EnrollmentRecord, ServiceRecord, UserRecord } from "@/ui2/queries/
 import { useUsers } from "@/ui2/queries/users";
 import "@/ui2/features/accounts/accounts.css";
 import { ALL_GROUPS } from "@/ui2/features/services/serviceForm";
-import { actionPatch, batchesFor, enrollmentState, todayLocal } from "./enrollLogic";
+import { actionPatch, batchesFor, enrollmentState, startAgainInitial, todayLocal } from "./enrollLogic";
 import { EnrollBulkBar } from "./EnrollBulkBar";
 import "./enrollments.css";
 import { EnrollmentEditSheet } from "./EnrollmentEditSheet";
@@ -51,6 +51,7 @@ export function EnrollmentsView() {
   const [q, setQ] = useQueryState("q", parseAsString.withDefault(""));
   const deferredQ = useDeferredValue(q);
   const [enrolling, setEnrolling] = useState(false);
+  const [startAgain, setStartAgain] = useState<Row | null>(null); // TKT-0515: an ended enrollment to begin again as a new one
   // TKT-0528: the Enroll button of a service on the Services page arrives here with ?enroll=<ServiceID> and opens the sheet with that service chosen
   const [enrollService, setEnrollService] = useQueryState("enroll", parseAsString.withDefault(""));
   const [editing, setEditing] = useState<EnrollmentRecord | null>(null);
@@ -114,6 +115,11 @@ export function EnrollmentsView() {
             {st !== "ended" && (
               <Button size="sm" variant="ghost" onClick={() => setEnding(r)}>
                 End
+              </Button>
+            )}
+            {st === "ended" && (
+              <Button size="sm" variant="ghost" title="Enroll again as a new enrollment, starting today. This one stays as history." onClick={() => setStartAgain(r)}>
+                Start again
               </Button>
             )}
             <Button size="sm" variant="ghost" className="u2-danger-text" onClick={() => setRemoving(r)}>
@@ -180,7 +186,7 @@ export function EnrollmentsView() {
         <DataTable toolsInto={tools.slot} caption={`${g} enrollments`} toolbarEnd={<Button variant="primary" onClick={() => setEnrolling(true)}>Enroll a {g}</Button>} rows={rows} columns={columns} rowKey={(r) => r.EnrolmentID} selected={selected} onSelectedChange={setSelected} nest={nest} loading={loading} initialSort={{ id: "person", dir: "asc" }} emptyText={`No ${g.toLowerCase()} enrollments yet.`} />
       )}
 
-      <EnrollSheet open={enrolling || (!!enrollService && !services.isPending && !users.isPending)} group={g} initialServiceId={enrollService || undefined} people={people.filter((u) => roleGroupOf(u) === g)} services={svcList} onClose={() => { setEnrolling(false); void setEnrollService(null); }} />
+      <EnrollSheet open={enrolling || !!startAgain || (!!enrollService && !services.isPending && !users.isPending)} group={g} initialServiceId={enrollService || undefined} initial={startAgain ? startAgainInitial(startAgain, today) : undefined} people={people.filter((u) => roleGroupOf(u) === g)} services={svcList} onClose={() => { setEnrolling(false); setStartAgain(null); void setEnrollService(null); }} />
       <EnrollmentEditSheet enrollment={editing} users={people} services={svcList} onClose={() => setEditing(null)} />
       <ConfirmDialog
         open={!!ending}

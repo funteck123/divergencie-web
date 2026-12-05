@@ -12,7 +12,7 @@ import { Field, TextInput } from "@/ui2/components/Field";
 import { Sheet } from "@/ui2/components/Sheet";
 import { useAddRate, useEnroll, type EnrollRow, type NewRate } from "@/ui2/queries/enrollments";
 import type { ServiceRecord, UserRecord } from "@/ui2/queries/types";
-import { batchesFor, failureMessage, pickService, rateLabel, ratesFor } from "./enrollLogic";
+import { batchesFor, failureMessage, pickService, rateLabel, ratesFor, type EnrollInitial } from "./enrollLogic";
 import "@/ui2/features/services/services.css";
 
 const currencyOptions: ComboOption[] = CURRENCIES_FULL.map((c: { code: string }) => ({ value: c.code, label: c.code }));
@@ -21,18 +21,18 @@ const emptyRow = (): EnrollRow => ({ serviceId: "", batchId: "", rateId: "" });
 const emptyRate = (): NewRate => ({ currency: "INR", rate: "", description: "", billingType: "Monthly" });
 
 /** Enroll one person of a group into one or more services (the classic "Enroll a ... into Service(s)" card, in a side panel). */
-export function EnrollSheet({ open, group, people, services, initialServiceId, onClose }: { open: boolean; group: string; /** TKT-0528: the service chosen in the first row when the sheet opens. */ initialServiceId?: string; people: readonly UserRecord[]; services: readonly ServiceRecord[]; onClose: () => void }) {
+export function EnrollSheet({ open, group, people, services, initialServiceId, initial, onClose }: { open: boolean; group: string; /** TKT-0528: the service chosen in the first row when the sheet opens. */ initialServiceId?: string; /** TKT-0515 Start again: person, service, batch, rate and start date filled in. */ initial?: EnrollInitial; people: readonly UserRecord[]; services: readonly ServiceRecord[]; onClose: () => void }) {
   return (
     <Sheet open={open} onOpenChange={(o) => !o && onClose()} title={`Enroll a ${group} into service(s)`}>
-      {open && <EnrollForm key={group} group={group} initialServiceId={initialServiceId} people={people} services={services} onClose={onClose} />}
+      {open && <EnrollForm key={group} group={group} initialServiceId={initialServiceId} initial={initial} people={people} services={services} onClose={onClose} />}
     </Sheet>
   );
 }
 
-function EnrollForm({ group, people, services, initialServiceId, onClose }: { group: string; initialServiceId?: string; people: readonly UserRecord[]; services: readonly ServiceRecord[]; onClose: () => void }) {
-  const [userId, setUserId] = useState("");
-  const [rows, setRows] = useState<EnrollRow[]>(() => [initialServiceId && services.some((s) => s.ServiceID === initialServiceId) ? { ...emptyRow(), ...pickService(services, initialServiceId) } : emptyRow()]);
-  const [startDate, setStartDate] = useState("");
+function EnrollForm({ group, people, services, initialServiceId, initial, onClose }: { group: string; initialServiceId?: string; initial?: EnrollInitial; people: readonly UserRecord[]; services: readonly ServiceRecord[]; onClose: () => void }) {
+  const [userId, setUserId] = useState(initial?.userId ?? "");
+  const [rows, setRows] = useState<EnrollRow[]>(() => [initial ? { serviceId: initial.serviceId, batchId: initial.batchId, rateId: initial.rateId } : initialServiceId && services.some((s) => s.ServiceID === initialServiceId) ? { ...emptyRow(), ...pickService(services, initialServiceId) } : emptyRow()]);
+  const [startDate, setStartDate] = useState(initial?.startDate ?? "");
   const [endDate, setEndDate] = useState("");
   const [rateRow, setRateRow] = useState<number | null>(null);
   const [rateDraft, setRateDraft] = useState<NewRate>(emptyRate);
@@ -44,7 +44,7 @@ function EnrollForm({ group, people, services, initialServiceId, onClose }: { gr
 
   const selected = people.find((u) => u.UserID === userId);
   const anyService = selected?.EnrollAnyService === true; // TKT-0530: a flagged account is offered every service
-  const eligible = useMemo(() => services.filter((s) => anyService || s.ServiceID === initialServiceId || (groupMatches(s.Group, group) as boolean)), [services, group, anyService, initialServiceId]); // the service the person came with stays in the list even when it is not open to this group
+  const eligible = useMemo(() => services.filter((s) => anyService || s.ServiceID === (initial?.serviceId ?? initialServiceId) || (groupMatches(s.Group, group) as boolean)), [services, group, anyService, initialServiceId, initial?.serviceId]); // the service the person came with stays in the list even when it is not open to this group
   const nameOfService = (id: string) => services.find((s) => s.ServiceID === id)?.Name ?? id;
   const update = (i: number, patch: Partial<EnrollRow>) => setRows((p) => p.map((r, j) => (j === i ? { ...r, ...patch } : r)));
   const chosen = rows.filter((r) => r.serviceId).length;
