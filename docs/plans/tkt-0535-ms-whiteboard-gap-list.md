@@ -85,7 +85,7 @@ Gap size: S = hours, M = a day or two, L = several days, XL = a project. "Unveri
 | 16 | Pan tool | S1 | Yes: `hand` (H), Space, middle mouse | none |
 | 17 | Spacebar + drag pans | H21 | Yes | none |
 | 18 | Lasso (behind the ink menu, Alt+Q) | B1, H21 | Yes: `lasso` (Q), Alt+Q | none |
-| 19 | Rectangle select with Shift/Ctrl+drag while Select is active | B1, H21 | Partly: drag on empty board selects; Shift-drag marquee behaviour unchecked | S |
+| 19 | Rectangle select with Shift/Ctrl+drag while Select is active | B1, H21 | Yes: Shift+drag on empty board is box select (`downAt`, drag `box`); plain drag pans | none |
 | 20 | Barrel button on pen switches to lasso | H18 | No | S (hardware-dependent) |
 | 21 | Ink: pen 1, 2, 3 | H21, H11 | Partly: one pen with options; no three presets | M |
 | 22 | 15 ink colours | H11 | Partly: 7 swatches plus native colour input | S |
@@ -93,30 +93,30 @@ Gap size: S = hours, M = a day or two, L = several days, XL = a project. "Unveri
 | 24 | Choose pen thickness from drop-down on second tap of pen | H11 | Partly: size option in the properties panel | S |
 | 25 | Custom colour via "+": grid picker, hex field, transparency slider | B1 | Partly: native colour input and opacity slider; no hex field in own UI, no saved colours | M |
 | 26 | Single and double arrow pen (Alt+A, Alt+Shift+A) | H11, H21 | Partly: arrow tool and Alt+A exist; "pen that draws arrows" and double-arrow toggle not found | M |
-| 27 | Shift while inking draws straight line | H11, H4 | Unchecked (code has the word "straight" but not confirmed for pen) | S |
-| 28 | Eraser (Alt+X), pen's eraser end erases | H11, H18 | Partly: `eraser` (E), Alt+X; hardware eraser end unchecked | S |
+| 27 | Shift while inking draws straight line | H11, H4 | Yes: Shift while drawing a stroke snaps to straight / 15 degree angles (`snapAngle`, drag `draw`) | none |
+| 28 | Eraser (Alt+X), pen's eraser end erases | H11, H18 | Partly: `eraser` (E), Alt+X; the pen's eraser end is not handled | S |
 | 29 | Laser pointer (Alt+L) | H11, H21 | Yes: `laser` (K), Alt+L | none |
-| 30 | Ink-to-shape ("Enhance inked shapes", Alt+B): square, rectangle, triangle, circle, hexagon, pentagon, parallelogram; undo reverts | H12, H22, H21 | Yes: draw-to-shape toggle; shape list may differ (pentagon unchecked); no Alt+B | S |
+| 30 | Ink-to-shape ("Enhance inked shapes", Alt+B): square, rectangle, triangle, circle, hexagon, pentagon, parallelogram; undo reverts | H12, H22, H21 | Partly: `inkShape` turns strokes into line, ellipse or rectangle only; no triangle, hexagon, pentagon, parallelogram; no Alt+B | M |
 | 31 | Ruler (Alt+R), move by drag, rotate by wheel or Alt+arrows | H12, H18, H21 | No | M |
 | 32 | Sticky note: pick colour, drag onto canvas | H8, S1 | Partly: `note` tool, 7 colours | S |
 | 33 | Note grid: add many notes at once, "Add note" inside the grid | H8 | No | M |
 | 34 | Ink written on a note stays anchored to it | H8 | No | M |
 | 35 | Note background colour picker in context menu | H8, H19 | Yes: fill colour in properties | none |
 | 36 | Text box tool; font cannot be changed | H9 | Yes: `text` (T) and `textbox`; DC allows font choice | none |
-| 37 | Reshape text area by dragging left or right side without changing font size | B1 | Unchecked | S |
+| 37 | Reshape text area by dragging left or right side without changing font size | B1 | Partly: all 8 size handles (`HND`) exist for text; not probed whether a side drag keeps the font size | S |
 | 38 | Text colour picker | H9, H19 | Yes | none |
 | 39 | Shapes: insert, border colour, fill colour | H19, B1 | Yes: 13 shapes | none |
-| 40 | Hold Shift while dragging a size handle for proportional resize; Shift while inserting a shape | H21 | Unchecked | S |
+| 40 | Hold Shift while dragging a size handle for proportional resize; Shift while inserting a shape | H21 | Yes: Shift locks ratio on handle resize (`lockR`) and while inserting a shape | none |
 | 41 | Shape alignment (guides) | B1, H4 | Yes: smart guides, align and distribute commands | none |
 | 42 | Reactions: add a reaction (heart etc.) to the canvas; used to vote | S1, H4, H19, B1 | Partly: `stamp` tool places emoji (J); no reaction palette, no "vote" use | M |
 | 43 | Voting on ideas (dot voting template; blog says voting was on the roadmap) | B1, S3 | No | M |
 | 44 | Images from device | H13 | Yes: `image` tool, paste, drop | none |
 | 45 | Bing stock images | H13 | No | cannot copy (Bing); see 3 |
-| 46 | PDF documents, choose pages | H13 | Partly: PDF inserts via `image` tool and in-house viewer; page picker unchecked | S |
+| 46 | PDF documents, choose pages | H13 | No: a PDF is inserted whole; no page picker | S |
 | 47 | PowerPoint documents | H13 | No | L |
 | 48 | Resize pictures and documents by corner | H13 | Yes | none |
 | 49 | Alt text editing on images, documents and objects ("Edit alt text") | H13, H9, H19 | No | M |
-| 50 | Insert links by paste or Links button: becomes link, preview or interactive card | H16 | Partly: `embed` tool makes link cards; paste behaviour and "Links" button unchecked | S |
+| 50 | Insert links by paste or Links button: becomes link, preview or interactive card | H16 | Partly: pasted URL becomes an embed card (`handleText` > `addEmbed`); no Links button | S |
 | 51 | Online videos: YouTube, SlideShare, Vimeo, Stream, Flip, TED; plays only for the person who plays it | H17 | Partly: YouTube embed (U); other providers no | M |
 | 52 | Forms polls and other Loop components pasted by link | H5 | No | cannot copy (Loop, Forms) |
 | 53 | Comments: tool, right-click "New Comment", object "New Comment"; comment hint bubble with avatar, comment card with replies; anchored to object, can detach | H10, S1 | No | L |
@@ -129,15 +129,15 @@ Gap size: S = hours, M = a day or two, L = several days, XL = a project. "Unveri
 | # | MS feature | Source | In DC today | Gap |
 |---|---|---|---|---|
 | 57 | Click an object opens a small context bar: colour pickers, edit text, copy, delete, alt text, "..." (Bring to Front, Send to Back, Lock), New Comment | H19, H8, H10 | Partly: properties panel and right-click menu give the same actions; layout differs, no alt text, no comment | M |
-| 58 | Right-click empty canvas: add sticky note, text box, New Comment, Paste, Unlock all | H4, H8, H9, H10, H15 | Partly: board menu has Text box and Paste; sticky note? unchecked; no Comment, no Unlock all | S |
+| 58 | Right-click empty canvas: add sticky note, text box, New Comment, Paste, Unlock all | H4, H8, H9, H10, H15 | Partly: right-click on empty board has Paste, Paste as text, Select all, Zoom to fit, Zoom to 100%; no Sticky note, New Comment or Unlock all | S |
 | 59 | Shift+F10 opens context menu | H18 | Yes: `ms-menu` | none |
-| 60 | Ctrl+right-click shows browser menu | H21 | No | S |
+| 60 | Ctrl+right-click shows browser menu | H21 | Yes: Ctrl+right-click on the board already gives the browser menu (`contextmenu` handler) | none |
 | 61 | Shortcuts Alt+S, W, W+1/2/3, X, Q, H, L, A, Shift+A, R, B, Plus, Minus | H21 | Partly: S, W, X, Q, H, L, A, Plus, Minus done; Alt+W+1/2/3, Alt+Shift+A, Alt+R, Alt+B missing | S |
-| 62 | Ctrl+A, Ctrl+V, Ctrl+Z/Y, Ctrl+C, Del, Esc, Ctrl+Shift+] and [ | H21, H19 | Yes (Ctrl+Y unchecked) | S |
-| 63 | Keyboard object control: Tab to select objects, Enter/Space select, Ctrl+Enter multi-select, arrows move, Shift+arrows resize, Alt+Left/Right rotate, Shift+Alt+arrows width/height, Enter edits text | H18, H21 | Unchecked; likely partly | M |
-| 64 | Ctrl+arrows pan; arrows pan; Shift+Up/Down zoom | H18, H21 | Unchecked | S |
-| 65 | Ctrl+click adds to multi-select; Shift+drag multi-select | H21 | Unchecked | S |
-| 66 | Mouse wheel zooms | H18 | Yes, optional in Settings (default may differ) | S, decision |
+| 62 | Ctrl+A, Ctrl+V, Ctrl+Z/Y, Ctrl+C, Del, Esc, Ctrl+Shift+] and [ | H21, H19 | Yes: Ctrl+Z, Ctrl+Shift+Z and Ctrl+Y (`redo`), Ctrl+C/X/V/A/D, Delete, Esc, Ctrl+Shift+] and [ | none |
+| 63 | Keyboard object control: Tab to select objects, Enter/Space select, Ctrl+Enter multi-select, arrows move, Shift+arrows resize, Alt+Left/Right rotate, Shift+Alt+arrows width/height, Enter edits text | H18, H21 | Partly: Tab and Shift+Tab cycle selection (`cycleSel`), arrows nudge (Shift = 10 px), Enter edits text. Missing: Ctrl+Enter multi-select, Alt+arrows rotate (Alt+Left/Right is page switch in DC), Shift+arrows resize (Shift+arrows nudge in DC) | M |
+| 64 | Ctrl+arrows pan; arrows pan; Shift+Up/Down zoom | H18, H21 | No: arrows only nudge a selection; arrows do not pan, Shift+Up/Down does not zoom | S |
+| 65 | Ctrl+click adds to multi-select; Shift+drag multi-select | H21 | Partly: Shift+click adds to selection and Shift+drag box-selects; Ctrl+click does not | S |
+| 66 | Mouse wheel zooms | H18 | Yes: wheel zoom is ON by default (`S.wheelZoom:true`), switchable in Settings | none |
 
 ### 1d. Templates
 
@@ -150,14 +150,14 @@ Gap size: S = hours, M = a day or two, L = several days, XL = a project. "Unveri
 | 71 | My templates, Shared with me; rename, share, delete; save current board as template | S3, B1 | No | L |
 | 72 | Preview before use; switch between templates in a group | B1 | No | M |
 | 73 | Template names seen: Note pack (yellow), Affinity diagram, Topic brainstorm, Where in the world, Daily stand-up, Moodboard, Cause and effect diagram, Jobs to be done, Dot voting; also Two truths and a lie, compare and contrast, kanbans | S3, H4, H14 | Have: Kanban, Retrospective, Mind map, Flowchart, SWOT, User journey, 2x2, Weekly planner. Missing the nine named ones | L (build our own versions) |
-| 74 | Drag a template onto the board (adds to current board) | H14 | Unchecked (DC may replace or add) | S, decision |
+| 74 | Drag a template onto the board (adds to current board) | H14 | No: choosing a template makes a NEW board (`newBoard(tpl)`); it does not add to the open board | S, decision |
 | 75 | Set a default background for all new boards | H5 | No | S |
 
 ### 1e. Settings, background, view
 
 | # | MS feature | Source | In DC today | Gap |
 |---|---|---|---|---|
-| 76 | Background colour and grids | H22 | Yes: grid cycle (dots, lines, blank); background colour unchecked | S |
+| 76 | Background colour and grids | H22 | Partly: grid style cycles dots, lines, blank; no background colour, no default background | S |
 | 77 | Export as image | H22 | Yes: PNG, SVG, PDF, JSON | none (DC exceeds) |
 | 78 | Collaborative cursors toggle | H22 | No | see row 11 |
 | 79 | Enhance inked shapes toggle | H22 | Yes | none |
@@ -195,10 +195,10 @@ Gap size: S = hours, M = a day or two, L = several days, XL = a project. "Unveri
 
 ### Counts
 
-Counted by script from the table above (95 rows):
-- Yes: 27. Partly: 26. No: 31. Not yet checked in DC code (treated as partly, need a code check): 8 (rows 19, 27, 37, 40, 74, 76 and 13 plus 63 to 65, where the table says "unchecked"). Not comparable (DC-only extras or MS-service-bound): 3 (rows 55, 56, 92).
-- Rows where the DC column says "unchecked" or "unchecked in part": 15 (rows 19, 27, 28, 30, 37, 40, 46, 50, 58, 62, 63, 64, 65, 74, 76). Check these in code before building.
-- Rows "from general product knowledge, unverified": 0. Every row cites a fetched page or screenshot; rows 55 and 56 are DC features Microsoft's pages do not cover.
+After the code check of 6 Dec 2026 (Job 17), counted by script over 95 rows:
+- Yes: 29. Partly: 29. No: 33. Still unverified (row 13, Boards card menu): 1. Not comparable (DC-only extras or MS-service-bound): 3 (rows 55, 56, 92).
+- The 15 rows that were "unchecked" are now all resolved against the code: 19, 27, 40, 62 yes; 28, 30, 37, 50, 58, 63, 65, 76 partly; 46, 64, 74 no. Row 60 (Ctrl+right-click) and row 66 (wheel zoom default) were also found to be yes.
+- Rows "from general product knowledge, unverified": 0.
 
 ## 2. Needs the owner's decision
 
@@ -212,8 +212,8 @@ Each item changes or replaces something DC Whiteboard has today. Nothing will be
 6. **Arrow pen.** Now: Arrow is a separate tool (A). Microsoft: arrow is a mode of the pen (Alt+A toggles single, Alt+Shift+A double). Question: change Alt+A to toggle an arrow mode on the pen instead of picking the Arrow tool?
 7. **Reaction versus Stamp.** Now: stamp/emoji tool (J), any emoji. Microsoft: Reaction button with a small set (heart etc.), also used for voting. Question: keep Stamp and add Reaction beside it, or turn Stamp into Reaction?
 8. **Template picker.** Now: a plain grid of 8. Microsoft: side categories, search, Recommended, preview, My templates, Shared with me, "Show for new whiteboards". Question: rebuild the dialog in that layout (replaces the current one), and should it open by default on every new board (Microsoft default is yes)?
-9. **Template insert behaviour.** Now: unchecked whether a template replaces or adds. Microsoft: dragging adds to the current board. Question: should choosing a template add to the current board, or start a new board?
-10. **Mouse wheel.** Now: Settings option, default off in the Settings text (wheel scrolls). Microsoft: wheel zooms. Question: make wheel-zoom the default?
+9. **Template insert behaviour.** Now (checked): a template starts a NEW board. Microsoft: dragging adds to the current board. Question: should choosing a template add to the current board, or start a new board?
+10. **Mouse wheel.** Checked in code: wheel zoom is already the default, same as Microsoft. No decision needed (kept for numbering).
 11. **Settings location.** Now: Settings opens from More. Microsoft: gear at top right. Question: add a gear next to Save (the header already has a Settings button as of TKT-0534; confirm this is enough), and move Background and Collaborative cursors under it?
 12. **Presenting.** Now: Present turns frames into slides. Microsoft: presenting is Follow (everyone follows your view). Question: keep slide presenting and add Follow beside it? Follow needs live co-editing (row 82), so confirm the owner wants that project.
 13. **Context bar on click.** Now: a properties panel and a right-click menu. Microsoft: a small floating bar next to the selected object with colour, text, copy, delete, "..." menu. Question: add the floating bar and keep the panel, or replace the panel?
@@ -260,3 +260,21 @@ Each phase ships alone and changes nothing from section 2 until the owner answer
 - **Phase 8: optional AI.** Suggest ideas as sticky notes (row 90). Only after the owner approves cost.
 
 Before any phase starts, check the 15 "unchecked" rows in code, one by one.
+
+## 5. Phase 1 status (6 Dec 2026, Job 17)
+
+Built in `public/whiteboard.html`, covered by `ui2/testing/e2e/whiteboard_phase1_journey.py`. Every item is a new command (palette plus Keyboard shortcuts help); no existing key, default, look or menu order changed.
+- Alt+W then 1/2/3 (rows 21, 61): `Alt+1/2/3` pick pen presets (black, red, blue; size 3). The presets are DC's own colours, not Microsoft's.
+- Alt+Shift+A (row 26): double-headed arrow, toggles on and off. Alt+A is unchanged.
+- Alt+R ruler (row 31): shown as an overlay; drag the round handle, turn it with the wheel over the handle; a pen or highlighter stroke that starts near it runs straight along it. Alt+arrow turning is not built (Alt+Left/Right is page switch in DC).
+- Alt+B (row 30): turns a selected pen stroke into a shape with the existing recogniser (line, ellipse, rectangle only).
+- Unlock all (row 54): right-click on empty board (only shown when something is locked) and a palette command.
+- Alt text for images (rows 49, 93): button in the image properties bar plus palette command "Edit alt text of image". Stored on the image object; not yet read out anywhere else.
+- Ctrl+click multi-select, arrow keys pan and Shift+Up/Down zoom when nothing is selected (rows 64, 65).
+- Settings: "Show Templates when I start a new board" (off by default, so nothing changes) and "New boards start with" dots/grid/blank (default dots). Templates dialog got "Show for new whiteboards" and "Start with blank canvas" (rows 69, 70, 75; there is no background colour in DC, so the default background is the grid style only).
+
+Skipped, with reason:
+- Shift+drag proportional resize (row 40): already exists.
+- Ctrl+right-click browser menu (row 60): already exists.
+- Alt+Left/Right rotate and Shift+arrow resize (row 63): both keys are already used in DC (page switch, nudge by 10 px). Owner decision.
+- Ctrl+Enter multi-select (row 63): meaning unclear without focus rings on objects; not built.
