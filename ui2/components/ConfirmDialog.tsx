@@ -1,5 +1,6 @@
 "use client";
 
+import { DialogContent } from "@/ui2/components/DialogContent";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useState, type ReactNode } from "react";
 import { Button } from "./Button";
@@ -53,7 +54,7 @@ export function ConfirmDialog({ open, onOpenChange, title, description, confirmL
     >
       <Dialog.Portal>
         <Dialog.Overlay className="u2-portal u2-dialog__overlay" />
-        <Dialog.Content className="u2-portal u2-dialog">
+        <DialogContent className="u2-portal u2-dialog">
           <Dialog.Title className="u2-dialog__title">{title}</Dialog.Title>
           <Dialog.Description asChild>
             <div className="u2-dialog__body">{description}</div>
@@ -81,7 +82,7 @@ export function ConfirmDialog({ open, onOpenChange, title, description, confirmL
               {confirmLabel}
             </Button>
           </div>
-        </Dialog.Content>
+        </DialogContent>
       </Dialog.Portal>
     </Dialog.Root>
   );

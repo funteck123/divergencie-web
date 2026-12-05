@@ -1,5 +1,6 @@
 "use client";
 
+import { DialogContent } from "@/ui2/components/DialogContent";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button, LinkButton } from "@/ui2/components/Button";
@@ -112,9 +113,9 @@ export function PdfViewer({ open, onOpenChange, url, title }: PdfViewerProps) {
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Content className="u2-portal u2-pdfv" aria-describedby={undefined}>
+        <DialogContent className="u2-portal u2-pdfv" aria-describedby={undefined}>
           {open && <Inner url={url} title={title} onClose={() => onOpenChange(false)} />}
-        </Dialog.Content>
+        </DialogContent>
       </Dialog.Portal>
     </Dialog.Root>
   );

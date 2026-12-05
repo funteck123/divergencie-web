@@ -5,11 +5,9 @@ import { apiFetch, apiList } from "./client";
 import { keys } from "./keys";
 import type { EnrollmentRecord, ServiceRecord } from "./types";
 
+export const enrollmentsQuery = { queryKey: keys.enrollments, queryFn: async () => await apiList<EnrollmentRecord>("/api/enrollments", "enrollments") };
 export function useEnrollments() {
-  return useQuery({
-    queryKey: keys.enrollments,
-    queryFn: async () => await apiList<EnrollmentRecord>("/api/enrollments", "enrollments"),
-  });
+  return useQuery(enrollmentsQuery);
 }
 
 export interface EnrollRow {

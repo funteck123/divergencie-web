@@ -10,6 +10,12 @@ AXE_SRC = os.path.join(os.path.dirname(__file__), "../../../node_modules/axe-cor
 MGMT = {"UserID": "MGT-0001", "UserType": "Management", "Name": "Test Admin", "UiPreference": "next"}
 
 
+def dmy(iso):
+    """"2026-12-14" -> "14/12/2026": the date boxes (DateInput) are typed as dd/mm/yyyy."""
+    y, m, d = iso.split("-")
+    return f"{d}/{m}/{y}"
+
+
 class Session:
     def __init__(self, user=None, width=1280, height=800, state=None, anon=False, touch=False):
         self.anon = anon

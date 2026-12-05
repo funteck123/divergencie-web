@@ -1,5 +1,6 @@
 "use client";
 
+import { DialogContent } from "@/ui2/components/DialogContent";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useMemo, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -197,7 +198,7 @@ export function ScheduleCalendar({ navInto, scheduleItems, attendanceItems, onLo
       <Dialog.Root open={!!panelItem} onOpenChange={(o) => !o && setPanelId(null)}>
         <Dialog.Portal>
           <Dialog.Overlay className="u2-portal u2-dialog__overlay" />
-          <Dialog.Content className="u2-portal u2-dialog" aria-describedby={undefined} style={{ maxHeight: "80vh", overflowY: "auto" }}>
+          <DialogContent className="u2-portal u2-dialog" aria-describedby={undefined} style={{ maxHeight: "80vh", overflowY: "auto" }}>
             {panelItem && (
               <>
                 <Dialog.Title className="u2-dialog__title">{panelItem.ServiceName} · {panelItem.Date} · {panelItem.Time}</Dialog.Title>
@@ -212,14 +213,14 @@ export function ScheduleCalendar({ navInto, scheduleItems, attendanceItems, onLo
                 </div>
               </>
             )}
-          </Dialog.Content>
+          </DialogContent>
         </Dialog.Portal>
       </Dialog.Root>
 
       <Dialog.Root open={!!dayOpen} onOpenChange={(o) => !o && setDayOpen(null)}>
         <Dialog.Portal>
           <Dialog.Overlay className="u2-portal u2-dialog__overlay" />
-          <Dialog.Content className="u2-portal u2-dialog" aria-describedby={undefined} style={{ maxHeight: "80vh", overflowY: "auto" }}>
+          <DialogContent className="u2-portal u2-dialog" aria-describedby={undefined} style={{ maxHeight: "80vh", overflowY: "auto" }}>
             <Dialog.Title className="u2-dialog__title">{dayOpen}</Dialog.Title>
             <div className="u2-rows">{(dayOpen ? byDate.get(dayOpen) ?? [] : []).map((s) => chip(s, false))}</div>
             <div className="u2-dialog__actions">
@@ -228,7 +229,7 @@ export function ScheduleCalendar({ navInto, scheduleItems, attendanceItems, onLo
                 <Button variant="ghost">Close</Button>
               </Dialog.Close>
             </div>
-          </Dialog.Content>
+          </DialogContent>
         </Dialog.Portal>
       </Dialog.Root>
     </div>

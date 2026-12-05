@@ -1,5 +1,6 @@
 "use client";
 
+import { usePortalContainer } from "@/ui2/components/DialogContent";
 import * as Popover from "@radix-ui/react-popover";
 import { Command } from "cmdk";
 import { useId, useMemo, useState } from "react";
@@ -48,6 +49,7 @@ const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "bas
  * (ungrouped first, then each group A to Z), the empty choice stays on top. Arrow keys, Enter and Escape work.
  */
 export function Combobox({ value, onChange, options, placeholder, id, disabled, searchPlaceholder = "Type to search…", allowCustom, ...aria }: ComboboxProps) {
+  const portalContainer = usePortalContainer();
   const field = useFieldControl();
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
@@ -77,7 +79,7 @@ export function Combobox({ value, onChange, options, placeholder, id, disabled, 
         <span className={selected || value ? "" : "u2-combo__placeholder"} title={selected || value ? shown : undefined}>{shown || "Select…"}</span>
         <span aria-hidden="true">▾</span>
       </Popover.Trigger>
-      <Popover.Portal>
+      <Popover.Portal container={portalContainer}>
         <Popover.Content className="u2-portal u2-combo__panel" align="start" sideOffset={4} onOpenAutoFocus={(e) => e.stopPropagation()}>
           <Command label={aria["aria-label"] ?? "Options"} filter={(itemValue, search) => (itemValue.toLowerCase().includes(search.trim().toLowerCase()) ? 1 : 0)}>
             <Command.Input className="u2-combo__search" placeholder={searchPlaceholder} autoFocus value={search} onValueChange={setSearch} />

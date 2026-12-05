@@ -1,5 +1,6 @@
 "use client";
 
+import { DateInput } from "@/ui2/components/DateInput";
 import { useMemo } from "react";
 import { BILLING_TYPES } from "@/lib/billing";
 import { CURRENCIES_FULL, DEPARTMENTS } from "@/lib/accountTypes";
@@ -221,10 +222,10 @@ export function ServiceFormFields({ form, setForm, users }: { form: ServiceForm;
 
       <div className="u2-grid2">
         <Field label="Service start date">
-          <TextInput type="date" value={form.startDate} onChange={(e) => set("startDate", e.target.value)} />
+          <DateInput value={form.startDate} onChange={(v) => set("startDate", v)} />
         </Field>
         <Field label="Service end date">
-          <TextInput type="date" value={form.endDate} onChange={(e) => set("endDate", e.target.value)} />
+          <DateInput value={form.endDate} onChange={(v) => set("endDate", v)} />
         </Field>
       </div>
 
@@ -264,10 +265,10 @@ export function ServiceFormFields({ form, setForm, users }: { form: ServiceForm;
                         {isAdmissions ? <Combobox value={b.batchName} onChange={(v) => setBatch({ ...b, batchName: v })} options={sessions.map((s) => ({ value: s, label: s }))} allowCustom placeholder="Academic session (e.g. Fall 2026)" /> : <TextInput placeholder="e.g. B14" value={b.batchName} onChange={(e) => setBatch({ ...b, batchName: e.target.value })} />}
                       </Field>
                       <Field label="Batch start date">
-                        <TextInput type="date" value={b.startDate} onChange={(e) => setBatch({ ...b, startDate: e.target.value })} />
+                        <DateInput value={b.startDate} onChange={(v) => setBatch({ ...b, startDate: v })} />
                       </Field>
                       <Field label="Batch end date">
-                        <TextInput type="date" value={b.endDate} onChange={(e) => setBatch({ ...b, endDate: e.target.value })} />
+                        <DateInput value={b.endDate} onChange={(v) => setBatch({ ...b, endDate: v })} />
                       </Field>
                     </div>
                     {c.batches.length > 1 && (

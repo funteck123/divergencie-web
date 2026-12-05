@@ -1,5 +1,6 @@
 "use client";
 
+import { DialogContent } from "@/ui2/components/DialogContent";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
 import { drawStroke, lineWidthFor, toPicturePoint, type Stroke, type Tool } from "@/ui2/lib/annotate";
@@ -81,7 +82,7 @@ export function AnnotateImage({ src, onSave, onClose }: { src: string; onSave: (
     <Dialog.Root open onOpenChange={(o) => !o && onClose()}>
       <Dialog.Portal>
         <Dialog.Overlay className="u2-portal u2-dialog__overlay" />
-        <Dialog.Content className="u2-portal u2-dialog u2-annotate" aria-describedby={undefined}>
+        <DialogContent className="u2-portal u2-dialog u2-annotate" aria-describedby={undefined}>
           <Dialog.Title className="u2-dialog__title">Draw on the picture</Dialog.Title>
           <div className="u2-annotate__tools">
             <div className="u2-seg" role="group" aria-label="Tool">
@@ -108,7 +109,7 @@ export function AnnotateImage({ src, onSave, onClose }: { src: string; onSave: (
             <Button variant="ghost" onClick={onClose}>Cancel</Button>
             <Button variant="primary" disabled={!ready} onClick={() => { paint(strokes); if (canvas) onSave(strokes.length ? canvas.toDataURL("image/jpeg", 0.9) : src); onClose(); }}>Save drawing</Button>
           </div>
-        </Dialog.Content>
+        </DialogContent>
       </Dialog.Portal>
     </Dialog.Root>
   );

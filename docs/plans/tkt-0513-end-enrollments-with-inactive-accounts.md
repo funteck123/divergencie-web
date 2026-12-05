@@ -31,3 +31,8 @@ Status: plan only, nothing built. Written 5 Dec 2026, for the owner to approve o
 
 ## Proof before it counts as done
 Unit tests for the chain rules, a browser journey on fake data for each prompt, a before and after count of open enrollments of non-Active accounts on the live site, and the schedule checked for the paused services.
+
+## Owner answers, 5 Dec 2026 (21:48)
+- End date for the 14: from last activity, always the 1st of a month. Proposed (not applied): the 1st of the month after the last Present attendance in that service. Manya (2 services): 01/11/2026. Amakie: Physics, Maths, Biology, English 01/10/2026; Chemistry 01/11/2026. Riddhi (5 services): 01/11/2026. Two enrollments (a student with no start date and no attendance, and another the same) have no activity to go by: owner to say.
+- Trial and interview accounts: the owner asked what the question meant. They hold no enrollments, so the rule changes nothing for them; recommended: leave them out.
+- Pausing a service: a new status on the service, not an end date.

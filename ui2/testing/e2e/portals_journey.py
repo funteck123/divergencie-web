@@ -64,7 +64,7 @@ def student(s):
     o["attendance_panel"] = s.page.get_by_text("Leo Child").count()
     s.page.keyboard.press("Escape")
     s.page.get_by_role("button", name="Suggest reschedule").click()
-    s.page.get_by_label("New date").fill("2026-12-01"); s.page.get_by_label("New time").fill("18:30")
+    s.page.get_by_label("New date").fill("01/12/2026"); s.page.get_by_label("New time").fill("18:30")
     s.page.get_by_role("button", name="Send", exact=True).click(); s.page.get_by_text("Request sent.").wait_for()
     return o
 def teacher(s):

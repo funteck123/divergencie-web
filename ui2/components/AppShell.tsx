@@ -12,7 +12,12 @@ import { apiFetch } from "@/ui2/queries/client";
 import { Button } from "./Button";
 import { useInstallApp } from "./InstallApp";
 import { MyTicketsSheet } from "./MyTickets";
+import dynamic from "next/dynamic";
 import { ReportIssueDialog } from "./ReportIssue";
+import { Sheet } from "./Sheet";
+
+// TKT-0520: the Management ticket list opens in a side panel from the top bar; loaded only when first opened.
+const TicketsView = dynamic(() => import("@/ui2/features/tickets/TicketsView").then((m) => m.TicketsView), { ssr: false });
 import { RowMenu, type RowMenuItem } from "./RowMenu";
 import { ScreenshotFab } from "./ScreenshotFab";
 import type { SessionUser } from "./RequireUser";
@@ -63,6 +68,7 @@ export function AppShell({ user, tabs, children }: { user: SessionUser; tabs?: r
   const [reportShot, setReportShot] = useState<string | null>(null);
   const [reportMeta, setReportMeta] = useState<Record<string, unknown> | undefined>(undefined);
   const [myTickets, setMyTickets] = useState(false);
+  const [ticketPanel, setTicketPanel] = useState(false);
   /** Open the report dialog, empty (from a button) or ready with a screenshot and the details taken when the screenshot button was pressed. */
   function openReport(shot: string | null = null, meta?: Record<string, unknown>) {
     setReportShot(shot);
@@ -135,9 +141,14 @@ export function AppShell({ user, tabs, children }: { user: SessionUser; tabs?: r
           {phone && admin ? (
             <>
               {/* Management on a phone: two buttons of one height in a row, no menu. */}
-              <Button variant="ghost" size="sm" onClick={() => openReport()}>
-                Report issue
-              </Button>
+              <span className={styles.split} role="group" aria-label="Tickets">
+                <Button variant="ghost" size="sm" data-tour="report" title="Report an Issue (new ticket)" aria-label="Report an Issue" onClick={() => openReport()}>
+                  +
+                </Button>
+                <Button variant="ghost" size="sm" title="Open the tickets panel" onClick={() => setTicketPanel(true)}>
+                  Tickets
+                </Button>
+              </span>
               <Button variant="ghost" size="sm" onClick={signOut}>
                 Sign out
               </Button>
@@ -152,9 +163,20 @@ export function AppShell({ user, tabs, children }: { user: SessionUser; tabs?: r
             </>
           ) : (
             <>
-              <Button variant="ghost" size="sm" data-tour="report" onClick={() => openReport()}>
-                Report an Issue
-              </Button>
+              {admin ? (
+                <span className={styles.split} role="group" aria-label="Tickets">
+                <Button variant="ghost" size="sm" data-tour="report" title="Report an Issue (new ticket)" aria-label="Report an Issue" onClick={() => openReport()}>
+                  +
+                </Button>
+                <Button variant="ghost" size="sm" title="Open the tickets panel" onClick={() => setTicketPanel(true)}>
+                  Tickets
+                </Button>
+              </span>
+              ) : (
+                <Button variant="ghost" size="sm" data-tour="report" onClick={() => openReport()}>
+                  Report an Issue
+                </Button>
+              )}
               {!admin && (
                 <Button variant="ghost" size="sm" onClick={() => setMyTickets(true)}>
                   My tickets
@@ -194,6 +216,11 @@ export function AppShell({ user, tabs, children }: { user: SessionUser; tabs?: r
         {children}
       </main>
       <ReportIssueDialog key={reportKey} open={reporting} onOpenChange={setReporting} shot={reportShot} meta={reportMeta} />
+      {admin && (
+        <Sheet wide open={ticketPanel} onOpenChange={setTicketPanel} title="Tickets">
+          {ticketPanel && <TicketsView />}
+        </Sheet>
+      )}
       {!admin && <MyTicketsSheet open={myTickets} onOpenChange={setMyTickets} />}
       <ScreenshotFab onCapture={(shot, meta) => openReport(shot, meta)} />
       {install.help}

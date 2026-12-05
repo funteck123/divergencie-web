@@ -3,7 +3,7 @@
   .u2-table__wrap {
     /* Its own scroll box: the header stays pinned inside it, and a table wider than the box scrolls sideways here, never the page. */
     position: relative; /* contains absolutely placed cell content (screen-reader text) so it cannot widen the page */
-    overflow: auto; max-height: calc(100vh - var(--u2-sticky-top, var(--u2-bar-height)) - 150px);
+    overflow: auto; scrollbar-gutter: stable; /* TKT-0521: room for the scrollbar always, so columns do not shift when rows grow past the box */ max-height: calc(100vh - var(--u2-sticky-top, var(--u2-bar-height)) - 150px);
     background: var(--u2-color-surface);
     border: 1px solid var(--u2-color-border); border-radius: var(--u2-radius);
   }
@@ -87,8 +87,9 @@
 :not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#) {
   .u2-table--nest { --u2-nest-indent: 6px; --u2-nest-slot: 18px; }
   .u2-table--nest.u2-table--grouped { --u2-nest-indent: 30px; }
-  .u2-table--nest .u2-table__nest > td:first-child { padding-left: var(--u2-nest-indent); }
-  .u2-table--nest tr[data-row-id] > td:first-child { padding-left: calc(var(--u2-nest-indent) + var(--u2-nest-slot)); }
+  /* With row checkboxes the first cell is the checkbox (28 px wide): the indent belongs to the first cell after it, or the box is clipped. */
+  .u2-table--nest .u2-table__nest > td:first-child:not(.u2-table__check), .u2-table--nest .u2-table__nest > td.u2-table__check + td { padding-left: var(--u2-nest-indent); }
+  .u2-table--nest tr[data-row-id] > td:first-child:not(.u2-table__check), .u2-table--nest tr[data-row-id] > td.u2-table__check + td { padding-left: calc(var(--u2-nest-indent) + var(--u2-nest-slot)); }
   .u2-table--nest .u2-nest__toggle { gap: 0; }
   .u2-table--nest .u2-nest__toggle > .u2-topic__arrow { width: var(--u2-nest-slot); flex: none; transform-origin: 4px 50%; } /* turns around the arrow itself, not the middle of its room */
 }

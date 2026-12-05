@@ -1,5 +1,6 @@
 "use client";
 
+import { usePortalContainer } from "@/ui2/components/DialogContent";
 import * as Menu from "@radix-ui/react-dropdown-menu";
 import type { ReactNode } from "react";
 import { clsx } from "clsx";
@@ -19,12 +20,13 @@ export interface RowMenuItem {
 
 /** The "more" menu of a row: keyboard operable, closes on Escape, focus returns to the trigger. */
 export function RowMenu({ label, items, trigger = "⋯" }: { label: string; items: readonly RowMenuItem[]; trigger?: ReactNode }) {
+  const portalContainer = usePortalContainer();
   return (
     <Menu.Root>
       <Menu.Trigger className={typeof trigger === "string" && trigger.length > 2 ? "u2-iconbtn u2-iconbtn--text" : "u2-iconbtn"} aria-label={label} title={label}>
         {trigger}
       </Menu.Trigger>
-      <Menu.Portal>
+      <Menu.Portal container={portalContainer}>
         <Menu.Content className="u2-portal u2-menu" align="end" sideOffset={4}>
           {items.map((it) => {
             const cls = clsx("u2-menu__item", it.danger && "u2-menu__item--danger");

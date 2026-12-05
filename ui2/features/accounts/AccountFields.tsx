@@ -75,6 +75,11 @@ export function AccountFields({ mode, userType, user, values: v, set, users }: A
         </FieldGroup>
       )}
 
+      {edit && (
+        <Field label="Enrollment">
+          <label className="u2-check"><input type="checkbox" checked={v.enrollAnyService} onChange={(e) => set("enrollAnyService", e.target.checked)} /> Can be enrolled in any service</label>
+        </Field>
+      )}
       {roleEligible && (
         <>
           <Field label="Role">

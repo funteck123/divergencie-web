@@ -3,6 +3,8 @@
 import { Skeleton } from "./Skeleton";
 import { useEffect, useMemo, useSyncExternalStore, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
+import { prefetchFor } from "@/ui2/queries/prefetch";
 import { roleHomePath } from "@/lib/client";
 import { newUiAvailableFor } from "@/lib/uiPreference";
 
@@ -41,6 +43,7 @@ export function RequireUser({ allow, children }: { allow?: readonly string[]; ch
   const router = useRouter();
   const raw = useSyncExternalStore(subscribe, readStored, readOnServer);
   const user = useMemo(() => parseUser(raw), [raw]);
+  const qc = useQueryClient();
   const allowed = !!user && newUiAvailableFor(user.UserType) && (!allow || allow.includes(user.UserType));
 
   useEffect(() => {
@@ -48,6 +51,9 @@ export function RequireUser({ allow, children }: { allow?: readonly string[]; ch
     if (!user) router.replace("/login");
     else if (!allowed) router.replace(roleHomePath(user.UserType));
   }, [user, allowed, router]);
+
+  // TKT-0502: the Question Solver library (students) and the Management tables load behind the first page, so the next screen opens with no spinner.
+  useEffect(() => { if (user && allowed) prefetchFor(qc, user); }, [user, allowed, qc]);
 
   if (!user || !allowed) return <Skeleton height="var(--u2-bar-height)" />;
   return <>{children(user)}</>;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { enrolledServices, inRange, myAttendance, occurrencesText, sessionGroups, showUserFeature, stripeLink, visibleBills, weekly } from "./portalLogic";
+import { enrolledServices, splitByState, inRange, myAttendance, occurrencesText, sessionGroups, showUserFeature, stripeLink, visibleBills, weekly } from "./portalLogic";
 import type { BillRecord, ServiceRecord } from "@/ui2/queries/types";
 
 const svc: ServiceRecord = {
@@ -113,4 +113,20 @@ describe("session groups (TKT-0359)", () => {
     expect(g).toEqual([{ facilitator: "", sessions: [{ when: "Monday 17:30", hours: "1h" }, { when: "Wednesday 09:00", hours: "1h" }] }]);
   });
   it("no sessions: no groups, and the text form still says not scheduled", () => expect(sessionGroups({ _myOccurrences: [] })).toEqual([]));
+});
+
+describe("My Enrollments by state (TKT-0525)", () => {
+  const today = "2026-12-05";
+  const mk = (id: string, d: { EndDate?: string; PausedAt?: string }) => ({ id, _dates: d });
+  it("keeps active, paused and ended apart and counts them", () => {
+    const { by, counts } = splitByState([mk("a", {}), mk("b", { EndDate: "2026-12-05" }), mk("p", { PausedAt: "2026-12-01" }), mk("e", { EndDate: "2026-12-04" }), mk("e2", { PausedAt: "2026-11-01", EndDate: "2026-11-30" })], today);
+    expect(counts).toEqual({ active: 1, paused: 1, ended: 3 });
+    expect(by.active.map((x) => x.id)).toEqual(["a"]);
+    expect(by.ended.map((x) => x.id)).toEqual(["b", "e", "e2"]); // an end date of today counts as ended
+  });
+  it("carries the dates of the enrollment onto its service", () => {
+    const svc = { ServiceID: "S1", Name: "X", Type: "Course", OptionalComponents: [{ ComponentID: "C", Batches: [{ BatchID: "B1", BatchName: "B1", Rates: [], OccuranceList: [] }] }] } as unknown as ServiceRecord;
+    const [s] = enrolledServices([{ EnrolmentID: "E", UserID: "U", ServiceID: "S1", BatchID: "B1", EndDate: "2026-01-01", PausedAt: "2025-12-01" }], [svc]);
+    expect(s!._dates).toEqual({ EndDate: "2026-01-01", PausedAt: "2025-12-01" });
+  });
 });

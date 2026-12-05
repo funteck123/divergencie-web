@@ -32,6 +32,6 @@ if __name__ == "__main__":
     bad = []
     for w in (1222, 1000, 768, 390):
         o = run(w); print(w, o)
-        ok = (o["tabs"] == 13 and o["stickyMatches"] and o["chips"] >= 4 and o["chipOneLine"] and o["hscroll"] == 0 and o["errors"] == [] and o["oneLine"] and o["currentInView"])
+        ok = (o["tabs"] == 12 and o["stickyMatches"] and o["chips"] >= 4 and o["chipOneLine"] and o["hscroll"] == 0 and o["errors"] == [] and o["oneLine"] and o["currentInView"])
         if not ok: bad.append(w)
     print("PASS" if not bad else f"FAIL {bad}"); sys.exit(1 if bad else 0)

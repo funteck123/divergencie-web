@@ -197,7 +197,7 @@ export function DataTable<T>({ rows, columns, rowKey, caption, initialSort, load
   const levels = useMemo(() => groupLevels(groupBy).filter((l) => getters[l]), [groupBy, getters]);
   const grouping = levels.join(",");
   useEffect(() => { onGrouping?.(grouping); }, [grouping, onGrouping]);
-  const groups = useMemo(() => (levels.length ? groupTree(sorted, levels.map((l) => getters[l] as (r: T) => Cell)) : null), [sorted, levels, getters]);
+  const groups = useMemo(() => (levels.length ? groupTree(sorted, levels.map((l) => getters[l] as (r: T) => Cell), 0, "", levels.map((l) => (sort && sort.id === l ? sort.dir : "asc"))) : null), [sorted, levels, getters, sort]);
   const groupOpen = (key: string) => flipped.has(key); // TKT-0431: every group starts closed; `flipped` holds the ones the person opened
   const flipGroup = (key: string) => setFlipped((f) => { const n = new Set(f); if (n.has(key)) n.delete(key); else n.add(key); return n; });
   const nesting = nest && !levels.includes(nest.column) ? nest : null;

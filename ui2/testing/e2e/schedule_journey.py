@@ -1,6 +1,6 @@
 import re, sys, os, datetime
 sys.path.insert(0, os.path.dirname(__file__))
-from harness import Session
+from harness import Session, dmy
 import accounts_journey as A, services_journey as SV
 
 TODAY = datetime.date.today()
@@ -59,11 +59,11 @@ def main():
         s.page.get_by_role("table").nth(0).wait_for()
         row = s.page.locator("tbody tr").filter(has_text="Cambridge IGCSE 0625 Physics").nth(1)
         row.get_by_role("button", name="Reschedule").click()
-        s.page.get_by_label("New date").fill(d(9)); s.page.get_by_label("New time").fill("19:00")
+        s.page.get_by_label("New date").fill(dmy(d(9))); s.page.get_by_label("New time").fill("19:00")
         row.get_by_role("button", name="Save").click(); s.page.get_by_text("Session moved.").wait_for()
         # offer a slot
         s.page.get_by_label("Service", exact=True).click(); s.page.get_by_role("option", name=re.compile("Cambridge")).first.click()
-        s.page.get_by_label("Date", exact=True).fill(d(12)); s.page.get_by_label("Time", exact=True).fill("11:00")
+        s.page.get_by_label("Date", exact=True).fill(dmy(d(12))); s.page.get_by_label("Time", exact=True).fill("11:00")
         s.page.get_by_role("button", name="Offer slot").click(); s.page.get_by_text("Slot offered.").wait_for()
         # calendar view + image view
         s.page.get_by_role("button", name="Calendar").last.click(); out["calendar_title"] = s.page.locator(".u2-cal__title").count()

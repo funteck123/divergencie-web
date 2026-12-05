@@ -1,0 +1,3826 @@
+[
+{
+"level": "A Level",
+"subject": "Biology",
+"code": "9700",
+"component": "AS Level",
+"chapter": "1",
+"title": "Cell structure"
+},
+{
+"level": "A Level",
+"subject": "Biology",
+"code": "9700",
+"component": "AS Level",
+"chapter": "2",
+"title": "Biological molecules"
+},
+{
+"level": "A Level",
+"subject": "Biology",
+"code": "9700",
+"component": "AS Level",
+"chapter": "3",
+"title": "Enzymes"
+},
+{
+"level": "A Level",
+"subject": "Biology",
+"code": "9700",
+"component": "AS Level",
+"chapter": "4",
+"title": "Cell membranes and transport"
+},
+{
+"level": "A Level",
+"subject": "Biology",
+"code": "9700",
+"component": "AS Level",
+"chapter": "5",
+"title": "The mitotic cell cycle"
+},
+{
+"level": "A Level",
+"subject": "Biology",
+"code": "9700",
+"component": "AS Level",
+"chapter": "6",
+"title": "Nucleic acids and protein synthesis"
+},
+{
+"level": "A Level",
+"subject": "Biology",
+"code": "9700",
+"component": "AS Level",
+"chapter": "7",
+"title": "Transport in plants"
+},
+{
+"level": "A Level",
+"subject": "Biology",
+"code": "9700",
+"component": "AS Level",
+"chapter": "8",
+"title": "Transport in mammals"
+},
+{
+"level": "A Level",
+"subject": "Biology",
+"code": "9700",
+"component": "AS Level",
+"chapter": "9",
+"title": "Gas exchange"
+},
+{
+"level": "A Level",
+"subject": "Biology",
+"code": "9700",
+"component": "AS Level",
+"chapter": "10",
+"title": "Infectious diseases"
+},
+{
+"level": "A Level",
+"subject": "Biology",
+"code": "9700",
+"component": "AS Level",
+"chapter": "11",
+"title": "Immunity"
+},
+{
+"level": "A Level",
+"subject": "Biology",
+"code": "9700",
+"component": "A Level (A2)",
+"chapter": "12",
+"title": "Energy and respiration"
+},
+{
+"level": "A Level",
+"subject": "Biology",
+"code": "9700",
+"component": "A Level (A2)",
+"chapter": "13",
+"title": "Photosynthesis"
+},
+{
+"level": "A Level",
+"subject": "Biology",
+"code": "9700",
+"component": "A Level (A2)",
+"chapter": "14",
+"title": "Homeostasis"
+},
+{
+"level": "A Level",
+"subject": "Biology",
+"code": "9700",
+"component": "A Level (A2)",
+"chapter": "15",
+"title": "Control and coordination"
+},
+{
+"level": "A Level",
+"subject": "Biology",
+"code": "9700",
+"component": "A Level (A2)",
+"chapter": "16",
+"title": "Inheritance"
+},
+{
+"level": "A Level",
+"subject": "Biology",
+"code": "9700",
+"component": "A Level (A2)",
+"chapter": "17",
+"title": "Selection and evolution"
+},
+{
+"level": "A Level",
+"subject": "Biology",
+"code": "9700",
+"component": "A Level (A2)",
+"chapter": "18",
+"title": "Classification, biodiversity and conservation"
+},
+{
+"level": "A Level",
+"subject": "Biology",
+"code": "9700",
+"component": "A Level (A2)",
+"chapter": "19",
+"title": "Genetic technology"
+},
+{
+"level": "A Level",
+"subject": "Business",
+"code": "9609",
+"component": "AS Level",
+"chapter": "1",
+"title": "Business and its environment (AS Level)"
+},
+{
+"level": "A Level",
+"subject": "Business",
+"code": "9609",
+"component": "AS Level",
+"chapter": "2",
+"title": "Human resource management (AS Level)"
+},
+{
+"level": "A Level",
+"subject": "Business",
+"code": "9609",
+"component": "AS Level",
+"chapter": "3",
+"title": "Marketing (AS Level)"
+},
+{
+"level": "A Level",
+"subject": "Business",
+"code": "9609",
+"component": "AS Level",
+"chapter": "4",
+"title": "Operations management (AS Level)"
+},
+{
+"level": "A Level",
+"subject": "Business",
+"code": "9609",
+"component": "AS Level",
+"chapter": "5",
+"title": "Finance and accounting (AS Level)"
+},
+{
+"level": "A Level",
+"subject": "Business",
+"code": "9609",
+"component": "AS Level",
+"chapter": "6",
+"title": "Business and its environment (A Level)"
+},
+{
+"level": "A Level",
+"subject": "Business",
+"code": "9609",
+"component": "AS Level",
+"chapter": "7",
+"title": "Human resource management (A Level)"
+},
+{
+"level": "A Level",
+"subject": "Business",
+"code": "9609",
+"component": "AS Level",
+"chapter": "8",
+"title": "Marketing (A Level)"
+},
+{
+"level": "A Level",
+"subject": "Business",
+"code": "9609",
+"component": "AS Level",
+"chapter": "9",
+"title": "Operations management (A Level)"
+},
+{
+"level": "A Level",
+"subject": "Business",
+"code": "9609",
+"component": "AS Level",
+"chapter": "10",
+"title": "Finance and accounting (A Level)"
+},
+{
+"level": "A Level",
+"subject": "Chemistry",
+"code": "9701",
+"component": "AS Level",
+"chapter": "1",
+"title": "Atomic structure"
+},
+{
+"level": "A Level",
+"subject": "Chemistry",
+"code": "9701",
+"component": "AS Level",
+"chapter": "2",
+"title": "Atoms, molecules and stoichiometry"
+},
+{
+"level": "A Level",
+"subject": "Chemistry",
+"code": "9701",
+"component": "AS Level",
+"chapter": "3",
+"title": "Chemical bonding"
+},
+{
+"level": "A Level",
+"subject": "Chemistry",
+"code": "9701",
+"component": "AS Level",
+"chapter": "4",
+"title": "States of matter"
+},
+{
+"level": "A Level",
+"subject": "Chemistry",
+"code": "9701",
+"component": "AS Level",
+"chapter": "5",
+"title": "Chemical energetics"
+},
+{
+"level": "A Level",
+"subject": "Chemistry",
+"code": "9701",
+"component": "AS Level",
+"chapter": "6",
+"title": "Electrochemistry"
+},
+{
+"level": "A Level",
+"subject": "Chemistry",
+"code": "9701",
+"component": "AS Level",
+"chapter": "7",
+"title": "Equilibria"
+},
+{
+"level": "A Level",
+"subject": "Chemistry",
+"code": "9701",
+"component": "AS Level",
+"chapter": "8",
+"title": "Reaction kinetics"
+},
+{
+"level": "A Level",
+"subject": "Chemistry",
+"code": "9701",
+"component": "AS Level",
+"chapter": "9",
+"title": "The Periodic Table: chemical periodicity"
+},
+{
+"level": "A Level",
+"subject": "Chemistry",
+"code": "9701",
+"component": "AS Level",
+"chapter": "10",
+"title": "Group 2"
+},
+{
+"level": "A Level",
+"subject": "Chemistry",
+"code": "9701",
+"component": "AS Level",
+"chapter": "11",
+"title": "Group 17"
+},
+{
+"level": "A Level",
+"subject": "Chemistry",
+"code": "9701",
+"component": "AS Level",
+"chapter": "12",
+"title": "Nitrogen and sulfur"
+},
+{
+"level": "A Level",
+"subject": "Chemistry",
+"code": "9701",
+"component": "AS Level",
+"chapter": "13",
+"title": "An introduction to AS Level organic chemistry"
+},
+{
+"level": "A Level",
+"subject": "Chemistry",
+"code": "9701",
+"component": "AS Level",
+"chapter": "14",
+"title": "Hydrocarbons"
+},
+{
+"level": "A Level",
+"subject": "Chemistry",
+"code": "9701",
+"component": "AS Level",
+"chapter": "15",
+"title": "Halogen compounds"
+},
+{
+"level": "A Level",
+"subject": "Chemistry",
+"code": "9701",
+"component": "AS Level",
+"chapter": "16",
+"title": "Hydroxy compounds"
+},
+{
+"level": "A Level",
+"subject": "Chemistry",
+"code": "9701",
+"component": "AS Level",
+"chapter": "17",
+"title": "Carbonyl compounds"
+},
+{
+"level": "A Level",
+"subject": "Chemistry",
+"code": "9701",
+"component": "AS Level",
+"chapter": "18",
+"title": "Carboxylic acids and derivatives"
+},
+{
+"level": "A Level",
+"subject": "Chemistry",
+"code": "9701",
+"component": "AS Level",
+"chapter": "19",
+"title": "Nitrogen compounds"
+},
+{
+"level": "A Level",
+"subject": "Chemistry",
+"code": "9701",
+"component": "AS Level",
+"chapter": "20",
+"title": "Polymerisation"
+},
+{
+"level": "A Level",
+"subject": "Chemistry",
+"code": "9701",
+"component": "AS Level",
+"chapter": "21",
+"title": "Organic synthesis"
+},
+{
+"level": "A Level",
+"subject": "Chemistry",
+"code": "9701",
+"component": "AS Level",
+"chapter": "22",
+"title": "Analytical techniques"
+},
+{
+"level": "A Level",
+"subject": "Chemistry",
+"code": "9701",
+"component": "A Level (A2)",
+"chapter": "23",
+"title": "Chemical energetics"
+},
+{
+"level": "A Level",
+"subject": "Chemistry",
+"code": "9701",
+"component": "A Level (A2)",
+"chapter": "24",
+"title": "Electrochemistry"
+},
+{
+"level": "A Level",
+"subject": "Chemistry",
+"code": "9701",
+"component": "A Level (A2)",
+"chapter": "25",
+"title": "Equilibria"
+},
+{
+"level": "A Level",
+"subject": "Chemistry",
+"code": "9701",
+"component": "A Level (A2)",
+"chapter": "26",
+"title": "Reaction kinetics"
+},
+{
+"level": "A Level",
+"subject": "Chemistry",
+"code": "9701",
+"component": "A Level (A2)",
+"chapter": "27",
+"title": "Group 2"
+},
+{
+"level": "A Level",
+"subject": "Chemistry",
+"code": "9701",
+"component": "A Level (A2)",
+"chapter": "28",
+"title": "Chemistry of transition elements"
+},
+{
+"level": "A Level",
+"subject": "Chemistry",
+"code": "9701",
+"component": "A Level (A2)",
+"chapter": "29",
+"title": "An introduction to A Level organic chemistry"
+},
+{
+"level": "A Level",
+"subject": "Chemistry",
+"code": "9701",
+"component": "A Level (A2)",
+"chapter": "30",
+"title": "Hydrocarbons"
+},
+{
+"level": "A Level",
+"subject": "Chemistry",
+"code": "9701",
+"component": "A Level (A2)",
+"chapter": "31",
+"title": "Halogen compounds"
+},
+{
+"level": "A Level",
+"subject": "Chemistry",
+"code": "9701",
+"component": "A Level (A2)",
+"chapter": "32",
+"title": "Hydroxy compounds"
+},
+{
+"level": "A Level",
+"subject": "Chemistry",
+"code": "9701",
+"component": "A Level (A2)",
+"chapter": "33",
+"title": "Carboxylic acids and derivatives"
+},
+{
+"level": "A Level",
+"subject": "Chemistry",
+"code": "9701",
+"component": "A Level (A2)",
+"chapter": "34",
+"title": "Nitrogen compounds"
+},
+{
+"level": "A Level",
+"subject": "Chemistry",
+"code": "9701",
+"component": "A Level (A2)",
+"chapter": "35",
+"title": "Polymerisation"
+},
+{
+"level": "A Level",
+"subject": "Chemistry",
+"code": "9701",
+"component": "A Level (A2)",
+"chapter": "36",
+"title": "Organic synthesis"
+},
+{
+"level": "A Level",
+"subject": "Chemistry",
+"code": "9701",
+"component": "A Level (A2)",
+"chapter": "37",
+"title": "Analytical techniques"
+},
+{
+"level": "A Level",
+"subject": "Computer Science",
+"code": "9618",
+"component": "AS Level",
+"chapter": "1",
+"title": "Information representation"
+},
+{
+"level": "A Level",
+"subject": "Computer Science",
+"code": "9618",
+"component": "AS Level",
+"chapter": "2",
+"title": "Communication"
+},
+{
+"level": "A Level",
+"subject": "Computer Science",
+"code": "9618",
+"component": "AS Level",
+"chapter": "3",
+"title": "Hardware"
+},
+{
+"level": "A Level",
+"subject": "Computer Science",
+"code": "9618",
+"component": "AS Level",
+"chapter": "4",
+"title": "Processor Fundamentals"
+},
+{
+"level": "A Level",
+"subject": "Computer Science",
+"code": "9618",
+"component": "AS Level",
+"chapter": "5",
+"title": "System Software"
+},
+{
+"level": "A Level",
+"subject": "Computer Science",
+"code": "9618",
+"component": "AS Level",
+"chapter": "6",
+"title": "Security, privacy and data integrity"
+},
+{
+"level": "A Level",
+"subject": "Computer Science",
+"code": "9618",
+"component": "AS Level",
+"chapter": "7",
+"title": "Ethics and Ownership"
+},
+{
+"level": "A Level",
+"subject": "Computer Science",
+"code": "9618",
+"component": "AS Level",
+"chapter": "8",
+"title": "Databases"
+},
+{
+"level": "A Level",
+"subject": "Computer Science",
+"code": "9618",
+"component": "AS Level",
+"chapter": "9",
+"title": "Algorithm Design and Problem-solving"
+},
+{
+"level": "A Level",
+"subject": "Computer Science",
+"code": "9618",
+"component": "AS Level",
+"chapter": "10",
+"title": "Data Types and Structures"
+},
+{
+"level": "A Level",
+"subject": "Computer Science",
+"code": "9618",
+"component": "AS Level",
+"chapter": "11",
+"title": "Programming"
+},
+{
+"level": "A Level",
+"subject": "Computer Science",
+"code": "9618",
+"component": "AS Level",
+"chapter": "12",
+"title": "Software Development"
+},
+{
+"level": "A Level",
+"subject": "Computer Science",
+"code": "9618",
+"component": "AS Level",
+"chapter": "13",
+"title": "Data Representation"
+},
+{
+"level": "A Level",
+"subject": "Computer Science",
+"code": "9618",
+"component": "AS Level",
+"chapter": "14",
+"title": "Communication and internet technologies"
+},
+{
+"level": "A Level",
+"subject": "Computer Science",
+"code": "9618",
+"component": "AS Level",
+"chapter": "15",
+"title": "Hardware and Virtual Machines"
+},
+{
+"level": "A Level",
+"subject": "Computer Science",
+"code": "9618",
+"component": "AS Level",
+"chapter": "16",
+"title": "System Software"
+},
+{
+"level": "A Level",
+"subject": "Computer Science",
+"code": "9618",
+"component": "AS Level",
+"chapter": "17",
+"title": "Security"
+},
+{
+"level": "A Level",
+"subject": "Computer Science",
+"code": "9618",
+"component": "AS Level",
+"chapter": "18",
+"title": "Artificial Intelligence (AI)"
+},
+{
+"level": "A Level",
+"subject": "Computer Science",
+"code": "9618",
+"component": "AS Level",
+"chapter": "19",
+"title": "Computational thinking and Problem-solving"
+},
+{
+"level": "A Level",
+"subject": "Computer Science",
+"code": "9618",
+"component": "AS Level",
+"chapter": "20",
+"title": "Further Programming"
+},
+{
+"level": "A Level",
+"subject": "Economics",
+"code": "9708",
+"component": "AS Level",
+"chapter": "1",
+"title": "Basic economic ideas and resource allocation (AS Level)"
+},
+{
+"level": "A Level",
+"subject": "Economics",
+"code": "9708",
+"component": "AS Level",
+"chapter": "2",
+"title": "The price system and the microeconomy (AS Level)"
+},
+{
+"level": "A Level",
+"subject": "Economics",
+"code": "9708",
+"component": "AS Level",
+"chapter": "3",
+"title": "Government microeconomy intervention (AS Level)"
+},
+{
+"level": "A Level",
+"subject": "Economics",
+"code": "9708",
+"component": "AS Level",
+"chapter": "4",
+"title": "The Macroeconomy (AS Level)"
+},
+{
+"level": "A Level",
+"subject": "Economics",
+"code": "9708",
+"component": "AS Level",
+"chapter": "5",
+"title": "Government macroeconomic intervention (AS Level)"
+},
+{
+"level": "A Level",
+"subject": "Economics",
+"code": "9708",
+"component": "AS Level",
+"chapter": "6",
+"title": "International economic issues (AS Level)"
+},
+{
+"level": "A Level",
+"subject": "Economics",
+"code": "9708",
+"component": "AS Level",
+"chapter": "7",
+"title": "The price system and the microeconomy (A Level)"
+},
+{
+"level": "A Level",
+"subject": "Economics",
+"code": "9708",
+"component": "AS Level",
+"chapter": "8",
+"title": "Government microeconomic intervention (A Level)"
+},
+{
+"level": "A Level",
+"subject": "Economics",
+"code": "9708",
+"component": "AS Level",
+"chapter": "9",
+"title": "The macroeconomy (A Level)"
+},
+{
+"level": "A Level",
+"subject": "Economics",
+"code": "9708",
+"component": "AS Level",
+"chapter": "10",
+"title": "Government macroeconomic intervention (A Level)"
+},
+{
+"level": "A Level",
+"subject": "Economics",
+"code": "9708",
+"component": "AS Level",
+"chapter": "11",
+"title": "International economic issues (A Level)"
+},
+{
+"level": "A Level",
+"subject": "English General Paper",
+"code": "8021",
+"component": "AS Level",
+"chapter": "1",
+"title": "Economic, historical, moral, political and social issues"
+},
+{
+"level": "A Level",
+"subject": "English General Paper",
+"code": "8021",
+"component": "AS Level",
+"chapter": "2",
+"title": "Science, including its history, philosophy, ethics, general principles and"
+},
+{
+"level": "A Level",
+"subject": "English General Paper",
+"code": "8021",
+"component": "AS Level",
+"chapter": "3",
+"title": "Literature, language, the arts, crafts, and the media"
+},
+{
+"level": "A Level",
+"subject": "Further Mathematics",
+"code": "9231",
+"component": "AS Level",
+"chapter": "9709",
+"title": "Papers 1 and 3"
+},
+{
+"level": "A Level",
+"subject": "Further Mathematics",
+"code": "9231",
+"component": "AS Level",
+"chapter": "1",
+"title": "Further Pure Mathematics 1 (for Paper 1)"
+},
+{
+"level": "A Level",
+"subject": "Further Mathematics",
+"code": "9231",
+"component": "AS Level",
+"chapter": "2",
+"title": "Further Pure Mathematics 2 (for Paper 2)"
+},
+{
+"level": "A Level",
+"subject": "Further Mathematics",
+"code": "9231",
+"component": "AS Level",
+"chapter": "3",
+"title": "Further Mechanics (for Paper 3)"
+},
+{
+"level": "A Level",
+"subject": "Further Mathematics",
+"code": "9231",
+"component": "AS Level",
+"chapter": "4",
+"title": "Further Probability & Statistics (for Paper 4)"
+},
+{
+"level": "A Level",
+"subject": "Information Technology",
+"code": "9626",
+"component": "AS Level",
+"chapter": "1",
+"title": "Data processing and information"
+},
+{
+"level": "A Level",
+"subject": "Information Technology",
+"code": "9626",
+"component": "AS Level",
+"chapter": "2",
+"title": "Hardware and software"
+},
+{
+"level": "A Level",
+"subject": "Information Technology",
+"code": "9626",
+"component": "AS Level",
+"chapter": "3",
+"title": "Monitoring and control"
+},
+{
+"level": "A Level",
+"subject": "Information Technology",
+"code": "9626",
+"component": "AS Level",
+"chapter": "4",
+"title": "Algorithms and flowcharts"
+},
+{
+"level": "A Level",
+"subject": "Information Technology",
+"code": "9626",
+"component": "AS Level",
+"chapter": "5",
+"title": "eSecurity"
+},
+{
+"level": "A Level",
+"subject": "Information Technology",
+"code": "9626",
+"component": "AS Level",
+"chapter": "6",
+"title": "The digital divide"
+},
+{
+"level": "A Level",
+"subject": "Information Technology",
+"code": "9626",
+"component": "AS Level",
+"chapter": "7",
+"title": "Expert systems"
+},
+{
+"level": "A Level",
+"subject": "Information Technology",
+"code": "9626",
+"component": "AS Level",
+"chapter": "8",
+"title": "Spreadsheets"
+},
+{
+"level": "A Level",
+"subject": "Information Technology",
+"code": "9626",
+"component": "AS Level",
+"chapter": "9",
+"title": "Modelling"
+},
+{
+"level": "A Level",
+"subject": "Information Technology",
+"code": "9626",
+"component": "AS Level",
+"chapter": "10",
+"title": "Database and file concepts"
+},
+{
+"level": "A Level",
+"subject": "Information Technology",
+"code": "9626",
+"component": "AS Level",
+"chapter": "11",
+"title": "Video and audio editing"
+},
+{
+"level": "A Level",
+"subject": "Information Technology",
+"code": "9626",
+"component": "AS Level",
+"chapter": "12",
+"title": "IT in society"
+},
+{
+"level": "A Level",
+"subject": "Information Technology",
+"code": "9626",
+"component": "AS Level",
+"chapter": "13",
+"title": "New and emerging technologies"
+},
+{
+"level": "A Level",
+"subject": "Information Technology",
+"code": "9626",
+"component": "AS Level",
+"chapter": "14",
+"title": "Communications technology"
+},
+{
+"level": "A Level",
+"subject": "Information Technology",
+"code": "9626",
+"component": "AS Level",
+"chapter": "15",
+"title": "Project management"
+},
+{
+"level": "A Level",
+"subject": "Information Technology",
+"code": "9626",
+"component": "AS Level",
+"chapter": "16",
+"title": "System life cycle"
+},
+{
+"level": "A Level",
+"subject": "Information Technology",
+"code": "9626",
+"component": "AS Level",
+"chapter": "17",
+"title": "Data Analysis and Visualisation"
+},
+{
+"level": "A Level",
+"subject": "Information Technology",
+"code": "9626",
+"component": "AS Level",
+"chapter": "18",
+"title": "Mail merge"
+},
+{
+"level": "A Level",
+"subject": "Information Technology",
+"code": "9626",
+"component": "AS Level",
+"chapter": "19",
+"title": "Graphics creation"
+},
+{
+"level": "A Level",
+"subject": "Information Technology",
+"code": "9626",
+"component": "AS Level",
+"chapter": "20",
+"title": "Animation"
+},
+{
+"level": "A Level",
+"subject": "Information Technology",
+"code": "9626",
+"component": "AS Level",
+"chapter": "21",
+"title": "Programming for the web"
+},
+{
+"level": "A Level",
+"subject": "LAW",
+"code": "9084",
+"component": "AS Level",
+"chapter": "1",
+"title": "English legal system"
+},
+{
+"level": "A Level",
+"subject": "LAW",
+"code": "9084",
+"component": "AS Level",
+"chapter": "2",
+"title": "Criminal law"
+},
+{
+"level": "A Level",
+"subject": "LAW",
+"code": "9084",
+"component": "AS Level",
+"chapter": "3",
+"title": "Law of contract"
+},
+{
+"level": "A Level",
+"subject": "LAW",
+"code": "9084",
+"component": "AS Level",
+"chapter": "4",
+"title": "Law of tort"
+},
+{
+"level": "A Level",
+"subject": "Mathematics",
+"code": "9709",
+"component": "AS Level",
+"chapter": "1",
+"title": "Pure Mathematics 1 (for Paper 1)"
+},
+{
+"level": "A Level",
+"subject": "Mathematics",
+"code": "9709",
+"component": "AS Level",
+"chapter": "2",
+"title": "Pure Mathematics 2 (for Paper 2)"
+},
+{
+"level": "A Level",
+"subject": "Mathematics",
+"code": "9709",
+"component": "AS Level",
+"chapter": "3",
+"title": "Pure Mathematics 3 (for Paper 3)"
+},
+{
+"level": "A Level",
+"subject": "Mathematics",
+"code": "9709",
+"component": "AS Level",
+"chapter": "4",
+"title": "Mechanics (for Paper 4)"
+},
+{
+"level": "A Level",
+"subject": "Mathematics",
+"code": "9709",
+"component": "AS Level",
+"chapter": "5",
+"title": "Probability & Statistics 1 (for Paper 5)"
+},
+{
+"level": "A Level",
+"subject": "Mathematics",
+"code": "9709",
+"component": "AS Level",
+"chapter": "6",
+"title": "Probability & Statistics 2 (for Paper 6)"
+},
+{
+"level": "A Level",
+"subject": "Physics",
+"code": "9702",
+"component": "AS Level",
+"chapter": "1",
+"title": "Physical quantities and units"
+},
+{
+"level": "A Level",
+"subject": "Physics",
+"code": "9702",
+"component": "AS Level",
+"chapter": "2",
+"title": "Kinematics"
+},
+{
+"level": "A Level",
+"subject": "Physics",
+"code": "9702",
+"component": "AS Level",
+"chapter": "3",
+"title": "Dynamics"
+},
+{
+"level": "A Level",
+"subject": "Physics",
+"code": "9702",
+"component": "AS Level",
+"chapter": "4",
+"title": "Forces, density and pressure"
+},
+{
+"level": "A Level",
+"subject": "Physics",
+"code": "9702",
+"component": "AS Level",
+"chapter": "5",
+"title": "Work, energy and power"
+},
+{
+"level": "A Level",
+"subject": "Physics",
+"code": "9702",
+"component": "AS Level",
+"chapter": "6",
+"title": "Deformation of solids"
+},
+{
+"level": "A Level",
+"subject": "Physics",
+"code": "9702",
+"component": "AS Level",
+"chapter": "7",
+"title": "Waves"
+},
+{
+"level": "A Level",
+"subject": "Physics",
+"code": "9702",
+"component": "AS Level",
+"chapter": "8",
+"title": "Superposition"
+},
+{
+"level": "A Level",
+"subject": "Physics",
+"code": "9702",
+"component": "AS Level",
+"chapter": "9",
+"title": "Electricity"
+},
+{
+"level": "A Level",
+"subject": "Physics",
+"code": "9702",
+"component": "AS Level",
+"chapter": "10",
+"title": "D.C. circuits"
+},
+{
+"level": "A Level",
+"subject": "Physics",
+"code": "9702",
+"component": "AS Level",
+"chapter": "11",
+"title": "Particle physics"
+},
+{
+"level": "A Level",
+"subject": "Physics",
+"code": "9702",
+"component": "A Level (A2)",
+"chapter": "12",
+"title": "Motion in a circle"
+},
+{
+"level": "A Level",
+"subject": "Physics",
+"code": "9702",
+"component": "A Level (A2)",
+"chapter": "13",
+"title": "Gravitational fields"
+},
+{
+"level": "A Level",
+"subject": "Physics",
+"code": "9702",
+"component": "A Level (A2)",
+"chapter": "14",
+"title": "Temperature"
+},
+{
+"level": "A Level",
+"subject": "Physics",
+"code": "9702",
+"component": "A Level (A2)",
+"chapter": "15",
+"title": "Ideal gases"
+},
+{
+"level": "A Level",
+"subject": "Physics",
+"code": "9702",
+"component": "A Level (A2)",
+"chapter": "16",
+"title": "Thermodynamics"
+},
+{
+"level": "A Level",
+"subject": "Physics",
+"code": "9702",
+"component": "A Level (A2)",
+"chapter": "17",
+"title": "Oscillations"
+},
+{
+"level": "A Level",
+"subject": "Physics",
+"code": "9702",
+"component": "A Level (A2)",
+"chapter": "18",
+"title": "Electric fields"
+},
+{
+"level": "A Level",
+"subject": "Physics",
+"code": "9702",
+"component": "A Level (A2)",
+"chapter": "19",
+"title": "Capacitance"
+},
+{
+"level": "A Level",
+"subject": "Physics",
+"code": "9702",
+"component": "A Level (A2)",
+"chapter": "20",
+"title": "Magnetic fields"
+},
+{
+"level": "A Level",
+"subject": "Physics",
+"code": "9702",
+"component": "A Level (A2)",
+"chapter": "21",
+"title": "Alternating currents"
+},
+{
+"level": "A Level",
+"subject": "Physics",
+"code": "9702",
+"component": "A Level (A2)",
+"chapter": "22",
+"title": "Quantum physics"
+},
+{
+"level": "A Level",
+"subject": "Physics",
+"code": "9702",
+"component": "A Level (A2)",
+"chapter": "23",
+"title": "Nuclear physics"
+},
+{
+"level": "A Level",
+"subject": "Physics",
+"code": "9702",
+"component": "A Level (A2)",
+"chapter": "24",
+"title": "Medical physics"
+},
+{
+"level": "A Level",
+"subject": "Physics",
+"code": "9702",
+"component": "A Level (A2)",
+"chapter": "25",
+"title": "Astronomy and cosmology"
+},
+{
+"level": "IGCSE",
+"subject": "Accounting",
+"code": "0452",
+"component": "IGCSE",
+"chapter": "1",
+"title": "The fundamentals of accounting"
+},
+{
+"level": "IGCSE",
+"subject": "Accounting",
+"code": "0452",
+"component": "IGCSE",
+"chapter": "2",
+"title": "Sources and recording of data"
+},
+{
+"level": "IGCSE",
+"subject": "Accounting",
+"code": "0452",
+"component": "IGCSE",
+"chapter": "3",
+"title": "Verification of accounting records"
+},
+{
+"level": "IGCSE",
+"subject": "Accounting",
+"code": "0452",
+"component": "IGCSE",
+"chapter": "4",
+"title": "Accounting procedures"
+},
+{
+"level": "IGCSE",
+"subject": "Accounting",
+"code": "0452",
+"component": "IGCSE",
+"chapter": "5",
+"title": "Preparation of financial statements"
+},
+{
+"level": "IGCSE",
+"subject": "Accounting",
+"code": "0452",
+"component": "IGCSE",
+"chapter": "6",
+"title": "Analysis and interpretation"
+},
+{
+"level": "IGCSE",
+"subject": "Accounting",
+"code": "0452",
+"component": "IGCSE",
+"chapter": "7",
+"title": "Accounting concepts and modern practice"
+},
+{
+"level": "IGCSE",
+"subject": "Biology",
+"code": "0610",
+"component": "IGCSE",
+"chapter": "1",
+"title": "Characteristics and classification of living organisms"
+},
+{
+"level": "IGCSE",
+"subject": "Biology",
+"code": "0610",
+"component": "IGCSE",
+"chapter": "2",
+"title": "Organisation of the organism"
+},
+{
+"level": "IGCSE",
+"subject": "Biology",
+"code": "0610",
+"component": "IGCSE",
+"chapter": "3",
+"title": "Movement into and out of cells"
+},
+{
+"level": "IGCSE",
+"subject": "Biology",
+"code": "0610",
+"component": "IGCSE",
+"chapter": "4",
+"title": "Biological molecules"
+},
+{
+"level": "IGCSE",
+"subject": "Biology",
+"code": "0610",
+"component": "IGCSE",
+"chapter": "5",
+"title": "Enzymes"
+},
+{
+"level": "IGCSE",
+"subject": "Biology",
+"code": "0610",
+"component": "IGCSE",
+"chapter": "6",
+"title": "Plant nutrition"
+},
+{
+"level": "IGCSE",
+"subject": "Biology",
+"code": "0610",
+"component": "IGCSE",
+"chapter": "7",
+"title": "Human nutrition"
+},
+{
+"level": "IGCSE",
+"subject": "Biology",
+"code": "0610",
+"component": "IGCSE",
+"chapter": "8",
+"title": "Transport in plants"
+},
+{
+"level": "IGCSE",
+"subject": "Biology",
+"code": "0610",
+"component": "IGCSE",
+"chapter": "9",
+"title": "Transport in animals"
+},
+{
+"level": "IGCSE",
+"subject": "Biology",
+"code": "0610",
+"component": "IGCSE",
+"chapter": "10",
+"title": "Diseases and immunity"
+},
+{
+"level": "IGCSE",
+"subject": "Biology",
+"code": "0610",
+"component": "IGCSE",
+"chapter": "11",
+"title": "Gas exchange in humans"
+},
+{
+"level": "IGCSE",
+"subject": "Biology",
+"code": "0610",
+"component": "IGCSE",
+"chapter": "12",
+"title": "Respiration"
+},
+{
+"level": "IGCSE",
+"subject": "Biology",
+"code": "0610",
+"component": "IGCSE",
+"chapter": "13",
+"title": "Excretion in humans"
+},
+{
+"level": "IGCSE",
+"subject": "Biology",
+"code": "0610",
+"component": "IGCSE",
+"chapter": "14",
+"title": "Coordination and response"
+},
+{
+"level": "IGCSE",
+"subject": "Biology",
+"code": "0610",
+"component": "IGCSE",
+"chapter": "15",
+"title": "Drugs"
+},
+{
+"level": "IGCSE",
+"subject": "Biology",
+"code": "0610",
+"component": "IGCSE",
+"chapter": "16",
+"title": "Reproduction"
+},
+{
+"level": "IGCSE",
+"subject": "Biology",
+"code": "0610",
+"component": "IGCSE",
+"chapter": "17",
+"title": "Inheritance"
+},
+{
+"level": "IGCSE",
+"subject": "Biology",
+"code": "0610",
+"component": "IGCSE",
+"chapter": "18",
+"title": "Variation and selection"
+},
+{
+"level": "IGCSE",
+"subject": "Biology",
+"code": "0610",
+"component": "IGCSE",
+"chapter": "19",
+"title": "Organisms and their environment"
+},
+{
+"level": "IGCSE",
+"subject": "Biology",
+"code": "0610",
+"component": "IGCSE",
+"chapter": "20",
+"title": "Human influences on ecosystems"
+},
+{
+"level": "IGCSE",
+"subject": "Biology",
+"code": "0610",
+"component": "IGCSE",
+"chapter": "21",
+"title": "Biotechnology and genetic modification"
+},
+{
+"level": "IGCSE",
+"subject": "Business Studies",
+"code": "0450",
+"component": "IGCSE",
+"chapter": "1",
+"title": "Understanding business activity"
+},
+{
+"level": "IGCSE",
+"subject": "Business Studies",
+"code": "0450",
+"component": "IGCSE",
+"chapter": "2",
+"title": "People in business"
+},
+{
+"level": "IGCSE",
+"subject": "Business Studies",
+"code": "0450",
+"component": "IGCSE",
+"chapter": "3",
+"title": "Marketing"
+},
+{
+"level": "IGCSE",
+"subject": "Business Studies",
+"code": "0450",
+"component": "IGCSE",
+"chapter": "4",
+"title": "Operations management"
+},
+{
+"level": "IGCSE",
+"subject": "Business Studies",
+"code": "0450",
+"component": "IGCSE",
+"chapter": "5",
+"title": "Financial information and decisions"
+},
+{
+"level": "IGCSE",
+"subject": "Business Studies",
+"code": "0450",
+"component": "IGCSE",
+"chapter": "6",
+"title": "External influences on business activity"
+},
+{
+"level": "IGCSE",
+"subject": "Chemistry",
+"code": "0620",
+"component": "IGCSE",
+"chapter": "1",
+"title": "States of matter"
+},
+{
+"level": "IGCSE",
+"subject": "Chemistry",
+"code": "0620",
+"component": "IGCSE",
+"chapter": "2",
+"title": "Atoms, elements and compounds"
+},
+{
+"level": "IGCSE",
+"subject": "Chemistry",
+"code": "0620",
+"component": "IGCSE",
+"chapter": "3",
+"title": "Stoichiometry"
+},
+{
+"level": "IGCSE",
+"subject": "Chemistry",
+"code": "0620",
+"component": "IGCSE",
+"chapter": "4",
+"title": "Electrochemistry"
+},
+{
+"level": "IGCSE",
+"subject": "Chemistry",
+"code": "0620",
+"component": "IGCSE",
+"chapter": "5",
+"title": "Chemical energetics"
+},
+{
+"level": "IGCSE",
+"subject": "Chemistry",
+"code": "0620",
+"component": "IGCSE",
+"chapter": "6",
+"title": "Chemical reactions"
+},
+{
+"level": "IGCSE",
+"subject": "Chemistry",
+"code": "0620",
+"component": "IGCSE",
+"chapter": "7",
+"title": "Acids, bases and salts"
+},
+{
+"level": "IGCSE",
+"subject": "Chemistry",
+"code": "0620",
+"component": "IGCSE",
+"chapter": "8",
+"title": "The Periodic Table"
+},
+{
+"level": "IGCSE",
+"subject": "Chemistry",
+"code": "0620",
+"component": "IGCSE",
+"chapter": "9",
+"title": "Metals"
+},
+{
+"level": "IGCSE",
+"subject": "Chemistry",
+"code": "0620",
+"component": "IGCSE",
+"chapter": "10",
+"title": "Chemistry of the environment"
+},
+{
+"level": "IGCSE",
+"subject": "Chemistry",
+"code": "0620",
+"component": "IGCSE",
+"chapter": "11",
+"title": "Organic chemistry"
+},
+{
+"level": "IGCSE",
+"subject": "Chemistry",
+"code": "0620",
+"component": "IGCSE",
+"chapter": "12",
+"title": "Experimental techniques and chemical analysis"
+},
+{
+"level": "IGCSE",
+"subject": "CO Ordinated Sciences",
+"code": "0654",
+"component": "IGCSE",
+"chapter": "B1",
+"title": "Characteristics of living organisms"
+},
+{
+"level": "IGCSE",
+"subject": "CO Ordinated Sciences",
+"code": "0654",
+"component": "IGCSE",
+"chapter": "B2",
+"title": "Cells"
+},
+{
+"level": "IGCSE",
+"subject": "CO Ordinated Sciences",
+"code": "0654",
+"component": "IGCSE",
+"chapter": "B3",
+"title": "Movement into and out of cells"
+},
+{
+"level": "IGCSE",
+"subject": "CO Ordinated Sciences",
+"code": "0654",
+"component": "IGCSE",
+"chapter": "B4",
+"title": "Biological molecules"
+},
+{
+"level": "IGCSE",
+"subject": "CO Ordinated Sciences",
+"code": "0654",
+"component": "IGCSE",
+"chapter": "B5",
+"title": "Enzymes"
+},
+{
+"level": "IGCSE",
+"subject": "CO Ordinated Sciences",
+"code": "0654",
+"component": "IGCSE",
+"chapter": "B6",
+"title": "Plant nutrition"
+},
+{
+"level": "IGCSE",
+"subject": "CO Ordinated Sciences",
+"code": "0654",
+"component": "IGCSE",
+"chapter": "B7",
+"title": "Human nutrition"
+},
+{
+"level": "IGCSE",
+"subject": "CO Ordinated Sciences",
+"code": "0654",
+"component": "IGCSE",
+"chapter": "B8",
+"title": "Transport in plants"
+},
+{
+"level": "IGCSE",
+"subject": "CO Ordinated Sciences",
+"code": "0654",
+"component": "IGCSE",
+"chapter": "B9",
+"title": "Transport in animals"
+},
+{
+"level": "IGCSE",
+"subject": "CO Ordinated Sciences",
+"code": "0654",
+"component": "IGCSE",
+"chapter": "B10",
+"title": "Diseases and immunity"
+},
+{
+"level": "IGCSE",
+"subject": "CO Ordinated Sciences",
+"code": "0654",
+"component": "IGCSE",
+"chapter": "B11",
+"title": "Gas exchange in humans"
+},
+{
+"level": "IGCSE",
+"subject": "CO Ordinated Sciences",
+"code": "0654",
+"component": "IGCSE",
+"chapter": "B12",
+"title": "Respiration"
+},
+{
+"level": "IGCSE",
+"subject": "CO Ordinated Sciences",
+"code": "0654",
+"component": "IGCSE",
+"chapter": "B13",
+"title": "Coordination and response"
+},
+{
+"level": "IGCSE",
+"subject": "CO Ordinated Sciences",
+"code": "0654",
+"component": "IGCSE",
+"chapter": "B14",
+"title": "Drugs"
+},
+{
+"level": "IGCSE",
+"subject": "CO Ordinated Sciences",
+"code": "0654",
+"component": "IGCSE",
+"chapter": "B15",
+"title": "Reproduction"
+},
+{
+"level": "IGCSE",
+"subject": "CO Ordinated Sciences",
+"code": "0654",
+"component": "IGCSE",
+"chapter": "B16",
+"title": "Inheritance"
+},
+{
+"level": "IGCSE",
+"subject": "CO Ordinated Sciences",
+"code": "0654",
+"component": "IGCSE",
+"chapter": "B17",
+"title": "Variation and selection"
+},
+{
+"level": "IGCSE",
+"subject": "CO Ordinated Sciences",
+"code": "0654",
+"component": "IGCSE",
+"chapter": "B18",
+"title": "Organisms and their environment"
+},
+{
+"level": "IGCSE",
+"subject": "CO Ordinated Sciences",
+"code": "0654",
+"component": "IGCSE",
+"chapter": "B19",
+"title": "Human influences on ecosystems"
+},
+{
+"level": "IGCSE",
+"subject": "CO Ordinated Sciences",
+"code": "0654",
+"component": "IGCSE",
+"chapter": "C1",
+"title": "States of matter"
+},
+{
+"level": "IGCSE",
+"subject": "CO Ordinated Sciences",
+"code": "0654",
+"component": "IGCSE",
+"chapter": "C2",
+"title": "Atoms, elements and compounds"
+},
+{
+"level": "IGCSE",
+"subject": "CO Ordinated Sciences",
+"code": "0654",
+"component": "IGCSE",
+"chapter": "C3",
+"title": "Stoichiometry"
+},
+{
+"level": "IGCSE",
+"subject": "CO Ordinated Sciences",
+"code": "0654",
+"component": "IGCSE",
+"chapter": "C4",
+"title": "Electrochemistry"
+},
+{
+"level": "IGCSE",
+"subject": "CO Ordinated Sciences",
+"code": "0654",
+"component": "IGCSE",
+"chapter": "C5",
+"title": "Chemical energetics"
+},
+{
+"level": "IGCSE",
+"subject": "CO Ordinated Sciences",
+"code": "0654",
+"component": "IGCSE",
+"chapter": "C6",
+"title": "Chemical reactions"
+},
+{
+"level": "IGCSE",
+"subject": "CO Ordinated Sciences",
+"code": "0654",
+"component": "IGCSE",
+"chapter": "C7",
+"title": "Acids, bases and salts"
+},
+{
+"level": "IGCSE",
+"subject": "CO Ordinated Sciences",
+"code": "0654",
+"component": "IGCSE",
+"chapter": "C8",
+"title": "The Periodic Table"
+},
+{
+"level": "IGCSE",
+"subject": "CO Ordinated Sciences",
+"code": "0654",
+"component": "IGCSE",
+"chapter": "C9",
+"title": "Metals"
+},
+{
+"level": "IGCSE",
+"subject": "CO Ordinated Sciences",
+"code": "0654",
+"component": "IGCSE",
+"chapter": "C10",
+"title": "Chemistry of the environment"
+},
+{
+"level": "IGCSE",
+"subject": "CO Ordinated Sciences",
+"code": "0654",
+"component": "IGCSE",
+"chapter": "C11",
+"title": "Organic chemistry"
+},
+{
+"level": "IGCSE",
+"subject": "CO Ordinated Sciences",
+"code": "0654",
+"component": "IGCSE",
+"chapter": "C12",
+"title": "Experimental techniques and chemical analysis"
+},
+{
+"level": "IGCSE",
+"subject": "CO Ordinated Sciences",
+"code": "0654",
+"component": "IGCSE",
+"chapter": "P1",
+"title": "Motion, forces and energy"
+},
+{
+"level": "IGCSE",
+"subject": "CO Ordinated Sciences",
+"code": "0654",
+"component": "IGCSE",
+"chapter": "P2",
+"title": "Thermal physics"
+},
+{
+"level": "IGCSE",
+"subject": "CO Ordinated Sciences",
+"code": "0654",
+"component": "IGCSE",
+"chapter": "P3",
+"title": "Waves"
+},
+{
+"level": "IGCSE",
+"subject": "CO Ordinated Sciences",
+"code": "0654",
+"component": "IGCSE",
+"chapter": "P4",
+"title": "Electricity and magnetism"
+},
+{
+"level": "IGCSE",
+"subject": "CO Ordinated Sciences",
+"code": "0654",
+"component": "IGCSE",
+"chapter": "P5",
+"title": "Nuclear physics"
+},
+{
+"level": "IGCSE",
+"subject": "CO Ordinated Sciences",
+"code": "0654",
+"component": "IGCSE",
+"chapter": "P6",
+"title": "Space physics"
+},
+{
+"level": "IGCSE",
+"subject": "Combined Science",
+"code": "0653",
+"component": "IGCSE",
+"chapter": "B1",
+"title": "Characteristics of living organisms"
+},
+{
+"level": "IGCSE",
+"subject": "Combined Science",
+"code": "0653",
+"component": "IGCSE",
+"chapter": "B2",
+"title": "Cells"
+},
+{
+"level": "IGCSE",
+"subject": "Combined Science",
+"code": "0653",
+"component": "IGCSE",
+"chapter": "B3",
+"title": "Movement into and out of cells"
+},
+{
+"level": "IGCSE",
+"subject": "Combined Science",
+"code": "0653",
+"component": "IGCSE",
+"chapter": "B4",
+"title": "Biological molecules"
+},
+{
+"level": "IGCSE",
+"subject": "Combined Science",
+"code": "0653",
+"component": "IGCSE",
+"chapter": "B5",
+"title": "Enzymes"
+},
+{
+"level": "IGCSE",
+"subject": "Combined Science",
+"code": "0653",
+"component": "IGCSE",
+"chapter": "B6",
+"title": "Plant nutrition"
+},
+{
+"level": "IGCSE",
+"subject": "Combined Science",
+"code": "0653",
+"component": "IGCSE",
+"chapter": "B7",
+"title": "Human nutrition"
+},
+{
+"level": "IGCSE",
+"subject": "Combined Science",
+"code": "0653",
+"component": "IGCSE",
+"chapter": "B8",
+"title": "Transport in plants"
+},
+{
+"level": "IGCSE",
+"subject": "Combined Science",
+"code": "0653",
+"component": "IGCSE",
+"chapter": "B9",
+"title": "Transport in animals"
+},
+{
+"level": "IGCSE",
+"subject": "Combined Science",
+"code": "0653",
+"component": "IGCSE",
+"chapter": "B10",
+"title": "Diseases and immunity"
+},
+{
+"level": "IGCSE",
+"subject": "Combined Science",
+"code": "0653",
+"component": "IGCSE",
+"chapter": "B11",
+"title": "Gas exchange in humans"
+},
+{
+"level": "IGCSE",
+"subject": "Combined Science",
+"code": "0653",
+"component": "IGCSE",
+"chapter": "B12",
+"title": "Respiration"
+},
+{
+"level": "IGCSE",
+"subject": "Combined Science",
+"code": "0653",
+"component": "IGCSE",
+"chapter": "B13",
+"title": "Drugs"
+},
+{
+"level": "IGCSE",
+"subject": "Combined Science",
+"code": "0653",
+"component": "IGCSE",
+"chapter": "B14",
+"title": "Reproduction"
+},
+{
+"level": "IGCSE",
+"subject": "Combined Science",
+"code": "0653",
+"component": "IGCSE",
+"chapter": "B15",
+"title": "Organisms and their environment"
+},
+{
+"level": "IGCSE",
+"subject": "Combined Science",
+"code": "0653",
+"component": "IGCSE",
+"chapter": "B16",
+"title": "Human influences on ecosystems"
+},
+{
+"level": "IGCSE",
+"subject": "Combined Science",
+"code": "0653",
+"component": "IGCSE",
+"chapter": "C1",
+"title": "States of matter"
+},
+{
+"level": "IGCSE",
+"subject": "Combined Science",
+"code": "0653",
+"component": "IGCSE",
+"chapter": "C2",
+"title": "Atoms, elements and compounds"
+},
+{
+"level": "IGCSE",
+"subject": "Combined Science",
+"code": "0653",
+"component": "IGCSE",
+"chapter": "C3",
+"title": "Stoichiometry"
+},
+{
+"level": "IGCSE",
+"subject": "Combined Science",
+"code": "0653",
+"component": "IGCSE",
+"chapter": "C4",
+"title": "Electrochemistry"
+},
+{
+"level": "IGCSE",
+"subject": "Combined Science",
+"code": "0653",
+"component": "IGCSE",
+"chapter": "C5",
+"title": "Chemical energetics"
+},
+{
+"level": "IGCSE",
+"subject": "Combined Science",
+"code": "0653",
+"component": "IGCSE",
+"chapter": "C6",
+"title": "Chemical reactions"
+},
+{
+"level": "IGCSE",
+"subject": "Combined Science",
+"code": "0653",
+"component": "IGCSE",
+"chapter": "C7",
+"title": "Acids, bases and salts"
+},
+{
+"level": "IGCSE",
+"subject": "Combined Science",
+"code": "0653",
+"component": "IGCSE",
+"chapter": "C8",
+"title": "The Periodic Table"
+},
+{
+"level": "IGCSE",
+"subject": "Combined Science",
+"code": "0653",
+"component": "IGCSE",
+"chapter": "C9",
+"title": "Metals"
+},
+{
+"level": "IGCSE",
+"subject": "Combined Science",
+"code": "0653",
+"component": "IGCSE",
+"chapter": "C10",
+"title": "Chemistry of the environment"
+},
+{
+"level": "IGCSE",
+"subject": "Combined Science",
+"code": "0653",
+"component": "IGCSE",
+"chapter": "C11",
+"title": "Organic chemistry"
+},
+{
+"level": "IGCSE",
+"subject": "Combined Science",
+"code": "0653",
+"component": "IGCSE",
+"chapter": "C12",
+"title": "Experimental techniques and chemical analysis"
+},
+{
+"level": "IGCSE",
+"subject": "Combined Science",
+"code": "0653",
+"component": "IGCSE",
+"chapter": "P1",
+"title": "Motion, forces and energy"
+},
+{
+"level": "IGCSE",
+"subject": "Combined Science",
+"code": "0653",
+"component": "IGCSE",
+"chapter": "P2",
+"title": "Thermal physics"
+},
+{
+"level": "IGCSE",
+"subject": "Combined Science",
+"code": "0653",
+"component": "IGCSE",
+"chapter": "P3",
+"title": "Waves"
+},
+{
+"level": "IGCSE",
+"subject": "Combined Science",
+"code": "0653",
+"component": "IGCSE",
+"chapter": "P4",
+"title": "Electricity"
+},
+{
+"level": "IGCSE",
+"subject": "Combined Science",
+"code": "0653",
+"component": "IGCSE",
+"chapter": "P5",
+"title": "Space physics"
+},
+{
+"level": "IGCSE",
+"subject": "Computer Science",
+"code": "0478",
+"component": "IGCSE",
+"chapter": "1",
+"title": "Data representation"
+},
+{
+"level": "IGCSE",
+"subject": "Computer Science",
+"code": "0478",
+"component": "IGCSE",
+"chapter": "2",
+"title": "Data transmission"
+},
+{
+"level": "IGCSE",
+"subject": "Computer Science",
+"code": "0478",
+"component": "IGCSE",
+"chapter": "3",
+"title": "Hardware"
+},
+{
+"level": "IGCSE",
+"subject": "Computer Science",
+"code": "0478",
+"component": "IGCSE",
+"chapter": "4",
+"title": "Software"
+},
+{
+"level": "IGCSE",
+"subject": "Computer Science",
+"code": "0478",
+"component": "IGCSE",
+"chapter": "5",
+"title": "The internet and its uses"
+},
+{
+"level": "IGCSE",
+"subject": "Computer Science",
+"code": "0478",
+"component": "IGCSE",
+"chapter": "6",
+"title": "Automated and emerging technologies"
+},
+{
+"level": "IGCSE",
+"subject": "Computer Science",
+"code": "0478",
+"component": "IGCSE",
+"chapter": "7",
+"title": "Algorithm design and problem-solving"
+},
+{
+"level": "IGCSE",
+"subject": "Computer Science",
+"code": "0478",
+"component": "IGCSE",
+"chapter": "8",
+"title": "Programming"
+},
+{
+"level": "IGCSE",
+"subject": "Computer Science",
+"code": "0478",
+"component": "IGCSE",
+"chapter": "9",
+"title": "Databases"
+},
+{
+"level": "IGCSE",
+"subject": "Computer Science",
+"code": "0478",
+"component": "IGCSE",
+"chapter": "10",
+"title": "Boolean logic"
+},
+{
+"level": "IGCSE",
+"subject": "Computer Science",
+"code": "0478",
+"component": "IGCSE",
+"chapter": "0",
+"title": "0"
+},
+{
+"level": "IGCSE",
+"subject": "Computer Science",
+"code": "0478",
+"component": "IGCSE",
+"chapter": "1",
+"title": "1"
+},
+{
+"level": "IGCSE",
+"subject": "Computer Science",
+"code": "0478",
+"component": "IGCSE",
+"chapter": "0",
+"title": "1"
+},
+{
+"level": "IGCSE",
+"subject": "Computer Science",
+"code": "0478",
+"component": "IGCSE",
+"chapter": "1",
+"title": "1"
+},
+{
+"level": "IGCSE",
+"subject": "Computer Science",
+"code": "0478",
+"component": "IGCSE",
+"chapter": "0",
+"title": "1"
+},
+{
+"level": "IGCSE",
+"subject": "Computer Science",
+"code": "0478",
+"component": "IGCSE",
+"chapter": "1",
+"title": "1"
+},
+{
+"level": "IGCSE",
+"subject": "Economics",
+"code": "0455",
+"component": "IGCSE",
+"chapter": "1",
+"title": "The basic economic problem"
+},
+{
+"level": "IGCSE",
+"subject": "Economics",
+"code": "0455",
+"component": "IGCSE",
+"chapter": "2",
+"title": "The allocation of resources"
+},
+{
+"level": "IGCSE",
+"subject": "Economics",
+"code": "0455",
+"component": "IGCSE",
+"chapter": "3",
+"title": "Microeconomic decision-makers"
+},
+{
+"level": "IGCSE",
+"subject": "Economics",
+"code": "0455",
+"component": "IGCSE",
+"chapter": "4",
+"title": "Government and the macroeconomy"
+},
+{
+"level": "IGCSE",
+"subject": "Economics",
+"code": "0455",
+"component": "IGCSE",
+"chapter": "5",
+"title": "Economic development"
+},
+{
+"level": "IGCSE",
+"subject": "Economics",
+"code": "0455",
+"component": "IGCSE",
+"chapter": "6",
+"title": "International trade and globalisation"
+},
+{
+"level": "IGCSE",
+"subject": "Environmental Management",
+"code": "0680",
+"component": "IGCSE",
+"chapter": "1",
+"title": "Natural resources"
+},
+{
+"level": "IGCSE",
+"subject": "Environmental Management",
+"code": "0680",
+"component": "IGCSE",
+"chapter": "2",
+"title": "Land"
+},
+{
+"level": "IGCSE",
+"subject": "Environmental Management",
+"code": "0680",
+"component": "IGCSE",
+"chapter": "3",
+"title": "Water"
+},
+{
+"level": "IGCSE",
+"subject": "Environmental Management",
+"code": "0680",
+"component": "IGCSE",
+"chapter": "4",
+"title": "The atmosphere and human activities"
+},
+{
+"level": "IGCSE",
+"subject": "Environmental Management",
+"code": "0680",
+"component": "IGCSE",
+"chapter": "5",
+"title": "Ecosystems, biodiversity and fieldwork"
+},
+{
+"level": "IGCSE",
+"subject": "Environmental Management",
+"code": "0680",
+"component": "IGCSE",
+"chapter": "6",
+"title": "Natural hazards"
+},
+{
+"level": "IGCSE",
+"subject": "Environmental Management",
+"code": "0680",
+"component": "IGCSE",
+"chapter": "7",
+"title": "Human population"
+},
+{
+"level": "IGCSE",
+"subject": "ESL",
+"code": "0510",
+"component": "IGCSE",
+"chapter": "R",
+"title": "Reading"
+},
+{
+"level": "IGCSE",
+"subject": "ESL",
+"code": "0510",
+"component": "IGCSE",
+"chapter": "W",
+"title": "Writing"
+},
+{
+"level": "IGCSE",
+"subject": "ESL",
+"code": "0510",
+"component": "IGCSE",
+"chapter": "L",
+"title": "Listening"
+},
+{
+"level": "IGCSE",
+"subject": "ESL",
+"code": "0510",
+"component": "IGCSE",
+"chapter": "S",
+"title": "Speaking"
+},
+{
+"level": "IGCSE",
+"subject": "First Language Arabic",
+"code": "0508",
+"component": "IGCSE",
+"chapter": "1",
+"title": "Reading"
+},
+{
+"level": "IGCSE",
+"subject": "First Language Arabic",
+"code": "0508",
+"component": "IGCSE",
+"chapter": "2",
+"title": "Writing"
+},
+{
+"level": "IGCSE",
+"subject": "First Language English",
+"code": "0500",
+"component": "IGCSE",
+"chapter": "R",
+"title": "Reading"
+},
+{
+"level": "IGCSE",
+"subject": "First Language English",
+"code": "0500",
+"component": "IGCSE",
+"chapter": "W",
+"title": "Writing"
+},
+{
+"level": "IGCSE",
+"subject": "First Language English",
+"code": "0500",
+"component": "IGCSE",
+"chapter": "SL",
+"title": "Speaking and Listening"
+},
+{
+"level": "IGCSE",
+"subject": "Geography",
+"code": "0460",
+"component": "IGCSE",
+"chapter": "1",
+"title": "Changing river environments"
+},
+{
+"level": "IGCSE",
+"subject": "Geography",
+"code": "0460",
+"component": "IGCSE",
+"chapter": "2",
+"title": "Changing coastal environments"
+},
+{
+"level": "IGCSE",
+"subject": "Geography",
+"code": "0460",
+"component": "IGCSE",
+"chapter": "3",
+"title": "Changing ecosystems"
+},
+{
+"level": "IGCSE",
+"subject": "Geography",
+"code": "0460",
+"component": "IGCSE",
+"chapter": "4",
+"title": "Tectonic hazards"
+},
+{
+"level": "IGCSE",
+"subject": "Geography",
+"code": "0460",
+"component": "IGCSE",
+"chapter": "5",
+"title": "Climate change"
+},
+{
+"level": "IGCSE",
+"subject": "Geography",
+"code": "0460",
+"component": "IGCSE",
+"chapter": "6",
+"title": "Changing populations"
+},
+{
+"level": "IGCSE",
+"subject": "Geography",
+"code": "0460",
+"component": "IGCSE",
+"chapter": "7",
+"title": "Changing towns and cities"
+},
+{
+"level": "IGCSE",
+"subject": "Geography",
+"code": "0460",
+"component": "IGCSE",
+"chapter": "8",
+"title": "Development"
+},
+{
+"level": "IGCSE",
+"subject": "Geography",
+"code": "0460",
+"component": "IGCSE",
+"chapter": "9",
+"title": "Changing economies"
+},
+{
+"level": "IGCSE",
+"subject": "Geography",
+"code": "0460",
+"component": "IGCSE",
+"chapter": "10",
+"title": "Resource provision"
+},
+{
+"level": "IGCSE",
+"subject": "Global Perspectives",
+"code": "0457",
+"component": "IGCSE",
+"chapter": "3",
+"title": "Approaches to teaching and learning"
+},
+{
+"level": "IGCSE",
+"subject": "Hindi Second Language",
+"code": "0549",
+"component": "IGCSE",
+"chapter": "1",
+"title": "Identify and understand factual information, ideas and arguments in a range of texts"
+},
+{
+"level": "IGCSE",
+"subject": "Hindi Second Language",
+"code": "0549",
+"component": "IGCSE",
+"chapter": "2",
+"title": "Identify and understand ideas, opinions and attitudes, in a range of texts and the connections"
+},
+{
+"level": "IGCSE",
+"subject": "Hindi Second Language",
+"code": "0549",
+"component": "IGCSE",
+"chapter": "3",
+"title": "Understand what is implied but not directly stated"
+},
+{
+"level": "IGCSE",
+"subject": "Hindi Second Language",
+"code": "0549",
+"component": "IGCSE",
+"chapter": "4",
+"title": "Select relevant details when reading for a specific purpose"
+},
+{
+"level": "IGCSE",
+"subject": "Hindi Second Language",
+"code": "0549",
+"component": "IGCSE",
+"chapter": "1",
+"title": "Communicate factual information, ideas and arguments clearly with expansion"
+},
+{
+"level": "IGCSE",
+"subject": "Hindi Second Language",
+"code": "0549",
+"component": "IGCSE",
+"chapter": "2",
+"title": "Produce written texts that show control of language"
+},
+{
+"level": "IGCSE",
+"subject": "Hindi Second Language",
+"code": "0549",
+"component": "IGCSE",
+"chapter": "3",
+"title": "Select and organise relevant information and ideas into coherent text using appropriate linking"
+},
+{
+"level": "IGCSE",
+"subject": "Hindi Second Language",
+"code": "0549",
+"component": "IGCSE",
+"chapter": "4",
+"title": "Produce written texts with a range of grammatical and lexical structures"
+},
+{
+"level": "IGCSE",
+"subject": "Hindi Second Language",
+"code": "0549",
+"component": "IGCSE",
+"chapter": "5",
+"title": "Respond to a written stimulus and use the appropriate register and style format for the given"
+},
+{
+"level": "IGCSE",
+"subject": "Hindi Second Language",
+"code": "0549",
+"component": "IGCSE",
+"chapter": "1",
+"title": "Communicate factual information, identify and understand factual details and specific information"
+},
+{
+"level": "IGCSE",
+"subject": "Hindi Second Language",
+"code": "0549",
+"component": "IGCSE",
+"chapter": "2",
+"title": "Identify and understand speakers’ ideas, opinions, feelings and attitudes in a range of spoken"
+},
+{
+"level": "IGCSE",
+"subject": "Hindi Second Language",
+"code": "0549",
+"component": "IGCSE",
+"chapter": "3",
+"title": "Show understanding of the connections between ideas, opinions, feelings and attitudes in a range"
+},
+{
+"level": "IGCSE",
+"subject": "Hindi Second Language",
+"code": "0549",
+"component": "IGCSE",
+"chapter": "4",
+"title": "Show understanding of what is implied but not directly stated"
+},
+{
+"level": "IGCSE",
+"subject": "History",
+"code": "0470",
+"component": "IGCSE",
+"chapter": "1",
+"title": "Were the revolutions of 1848 important?"
+},
+{
+"level": "IGCSE",
+"subject": "History",
+"code": "0470",
+"component": "IGCSE",
+"chapter": "2",
+"title": "How was Italy unified?"
+},
+{
+"level": "IGCSE",
+"subject": "History",
+"code": "0470",
+"component": "IGCSE",
+"chapter": "3",
+"title": "How was Germany unified?"
+},
+{
+"level": "IGCSE",
+"subject": "History",
+"code": "0470",
+"component": "IGCSE",
+"chapter": "4",
+"title": "Why was there a civil war in the United States and what were its results?"
+},
+{
+"level": "IGCSE",
+"subject": "History",
+"code": "0470",
+"component": "IGCSE",
+"chapter": "5",
+"title": "Why, and with what effects, did nations gain and expand their overseas empires in the"
+},
+{
+"level": "IGCSE",
+"subject": "History",
+"code": "0470",
+"component": "IGCSE",
+"chapter": "6",
+"title": "What caused the First World War?"
+},
+{
+"level": "IGCSE",
+"subject": "History",
+"code": "0470",
+"component": "IGCSE",
+"chapter": "1",
+"title": "Was the Treaty of Versailles fair?"
+},
+{
+"level": "IGCSE",
+"subject": "History",
+"code": "0470",
+"component": "IGCSE",
+"chapter": "2",
+"title": "To what extent was the League of Nations a success?"
+},
+{
+"level": "IGCSE",
+"subject": "History",
+"code": "0470",
+"component": "IGCSE",
+"chapter": "3",
+"title": "How far was Hitler’s foreign policy to blame for the outbreak of war in Europe in 1939?"
+},
+{
+"level": "IGCSE",
+"subject": "History",
+"code": "0470",
+"component": "IGCSE",
+"chapter": "4",
+"title": "Who was to blame for the Cold War?"
+},
+{
+"level": "IGCSE",
+"subject": "History",
+"code": "0470",
+"component": "IGCSE",
+"chapter": "5",
+"title": "How effectively did the United States contain the spread of communism?"
+},
+{
+"level": "IGCSE",
+"subject": "History",
+"code": "0470",
+"component": "IGCSE",
+"chapter": "6",
+"title": "How secure was the USSR’s control over Eastern Europe, 1948–c.1989?"
+},
+{
+"level": "IGCSE",
+"subject": "History",
+"code": "0470",
+"component": "IGCSE",
+"chapter": "1",
+"title": "Why was there stalemate on the Western Front?"
+},
+{
+"level": "IGCSE",
+"subject": "History",
+"code": "0470",
+"component": "IGCSE",
+"chapter": "2",
+"title": "To what extent was it a world war?"
+},
+{
+"level": "IGCSE",
+"subject": "History",
+"code": "0470",
+"component": "IGCSE",
+"chapter": "3",
+"title": "How important were other fronts?"
+},
+{
+"level": "IGCSE",
+"subject": "History",
+"code": "0470",
+"component": "IGCSE",
+"chapter": "4",
+"title": "Why did Germany ask for an armistice in 1918?"
+},
+{
+"level": "IGCSE",
+"subject": "History",
+"code": "0470",
+"component": "IGCSE",
+"chapter": "1",
+"title": "Was the Weimar Republic doomed from the start?"
+},
+{
+"level": "IGCSE",
+"subject": "History",
+"code": "0470",
+"component": "IGCSE",
+"chapter": "2",
+"title": "Why was Hitler able to dominate Germany by 1934?"
+},
+{
+"level": "IGCSE",
+"subject": "History",
+"code": "0470",
+"component": "IGCSE",
+"chapter": "3",
+"title": "The Nazi regime"
+},
+{
+"level": "IGCSE",
+"subject": "History",
+"code": "0470",
+"component": "IGCSE",
+"chapter": "1",
+"title": "Why did the Tsarist regime collapse in 1917?"
+},
+{
+"level": "IGCSE",
+"subject": "History",
+"code": "0470",
+"component": "IGCSE",
+"chapter": "2",
+"title": "How did the Bolsheviks gain power, and how did they consolidate their rule?"
+},
+{
+"level": "IGCSE",
+"subject": "History",
+"code": "0470",
+"component": "IGCSE",
+"chapter": "3",
+"title": "How did Stalin gain and hold on to power?"
+},
+{
+"level": "IGCSE",
+"subject": "History",
+"code": "0470",
+"component": "IGCSE",
+"chapter": "4",
+"title": "What was the impact of Stalin’s economic policies?"
+},
+{
+"level": "IGCSE",
+"subject": "History",
+"code": "0470",
+"component": "IGCSE",
+"chapter": "1",
+"title": "How far did the US economy boom in the 1920s?"
+},
+{
+"level": "IGCSE",
+"subject": "History",
+"code": "0470",
+"component": "IGCSE",
+"chapter": "2",
+"title": "How far did US society change in the 1920s?"
+},
+{
+"level": "IGCSE",
+"subject": "History",
+"code": "0470",
+"component": "IGCSE",
+"chapter": "3",
+"title": "What were the causes and consequences of the Wall Street Crash?"
+},
+{
+"level": "IGCSE",
+"subject": "History",
+"code": "0470",
+"component": "IGCSE",
+"chapter": "4",
+"title": "How successful was the New Deal?"
+},
+{
+"level": "IGCSE",
+"subject": "History",
+"code": "0470",
+"component": "IGCSE",
+"chapter": "1939",
+"title": "c.1945"
+},
+{
+"level": "IGCSE",
+"subject": "History",
+"code": "0470",
+"component": "IGCSE",
+"chapter": "1",
+"title": "How did the Second World War in Europe develop?"
+},
+{
+"level": "IGCSE",
+"subject": "History",
+"code": "0470",
+"component": "IGCSE",
+"chapter": "2",
+"title": "How did the Second World War in the Asia–Pacific develop?"
+},
+{
+"level": "IGCSE",
+"subject": "History",
+"code": "0470",
+"component": "IGCSE",
+"chapter": "3",
+"title": "What was the impact of war on civilian populations in Europe and the Asia–Pacific?"
+},
+{
+"level": "IGCSE",
+"subject": "History",
+"code": "0470",
+"component": "IGCSE",
+"chapter": "4",
+"title": "How did the Allies achieve victory over the Axis powers?"
+},
+{
+"level": "IGCSE",
+"subject": "ICT",
+"code": "0417",
+"component": "IGCSE",
+"chapter": "1",
+"title": "Types and components of computer systems"
+},
+{
+"level": "IGCSE",
+"subject": "ICT",
+"code": "0417",
+"component": "IGCSE",
+"chapter": "2",
+"title": "Input and output devices"
+},
+{
+"level": "IGCSE",
+"subject": "ICT",
+"code": "0417",
+"component": "IGCSE",
+"chapter": "3",
+"title": "Storage devices and media"
+},
+{
+"level": "IGCSE",
+"subject": "ICT",
+"code": "0417",
+"component": "IGCSE",
+"chapter": "4",
+"title": "Networks and the effects of using them"
+},
+{
+"level": "IGCSE",
+"subject": "ICT",
+"code": "0417",
+"component": "IGCSE",
+"chapter": "5",
+"title": "The effects of using IT"
+},
+{
+"level": "IGCSE",
+"subject": "ICT",
+"code": "0417",
+"component": "IGCSE",
+"chapter": "6",
+"title": "ICT applications"
+},
+{
+"level": "IGCSE",
+"subject": "ICT",
+"code": "0417",
+"component": "IGCSE",
+"chapter": "7",
+"title": "The systems life cycle"
+},
+{
+"level": "IGCSE",
+"subject": "ICT",
+"code": "0417",
+"component": "IGCSE",
+"chapter": "8",
+"title": "Safety and security"
+},
+{
+"level": "IGCSE",
+"subject": "ICT",
+"code": "0417",
+"component": "IGCSE",
+"chapter": "9",
+"title": "Audience"
+},
+{
+"level": "IGCSE",
+"subject": "ICT",
+"code": "0417",
+"component": "IGCSE",
+"chapter": "10",
+"title": "Communication"
+},
+{
+"level": "IGCSE",
+"subject": "ICT",
+"code": "0417",
+"component": "IGCSE",
+"chapter": "11",
+"title": "File management"
+},
+{
+"level": "IGCSE",
+"subject": "ICT",
+"code": "0417",
+"component": "IGCSE",
+"chapter": "12",
+"title": "Images"
+},
+{
+"level": "IGCSE",
+"subject": "ICT",
+"code": "0417",
+"component": "IGCSE",
+"chapter": "13",
+"title": "Layout"
+},
+{
+"level": "IGCSE",
+"subject": "ICT",
+"code": "0417",
+"component": "IGCSE",
+"chapter": "14",
+"title": "Styles"
+},
+{
+"level": "IGCSE",
+"subject": "ICT",
+"code": "0417",
+"component": "IGCSE",
+"chapter": "15",
+"title": "Proofing"
+},
+{
+"level": "IGCSE",
+"subject": "ICT",
+"code": "0417",
+"component": "IGCSE",
+"chapter": "16",
+"title": "Graphs and charts"
+},
+{
+"level": "IGCSE",
+"subject": "ICT",
+"code": "0417",
+"component": "IGCSE",
+"chapter": "17",
+"title": "Document production"
+},
+{
+"level": "IGCSE",
+"subject": "ICT",
+"code": "0417",
+"component": "IGCSE",
+"chapter": "18",
+"title": "Databases"
+},
+{
+"level": "IGCSE",
+"subject": "ICT",
+"code": "0417",
+"component": "IGCSE",
+"chapter": "19",
+"title": "Presentations"
+},
+{
+"level": "IGCSE",
+"subject": "ICT",
+"code": "0417",
+"component": "IGCSE",
+"chapter": "20",
+"title": "Spreadsheets"
+},
+{
+"level": "IGCSE",
+"subject": "ICT",
+"code": "0417",
+"component": "IGCSE",
+"chapter": "21",
+"title": "Website authoring"
+},
+{
+"level": "IGCSE",
+"subject": "Islamiyat",
+"code": "0493",
+"component": "IGCSE",
+"chapter": "5",
+"title": "Syllabus content"
+},
+{
+"level": "IGCSE",
+"subject": "Islamiyat",
+"code": "0493",
+"component": "IGCSE",
+"chapter": "1",
+"title": "Major themes of the Qur’an"
+},
+{
+"level": "IGCSE",
+"subject": "Islamiyat",
+"code": "0493",
+"component": "IGCSE",
+"chapter": "2",
+"title": "The history and importance of the Qur’an"
+},
+{
+"level": "IGCSE",
+"subject": "Islamiyat",
+"code": "0493",
+"component": "IGCSE",
+"chapter": "3",
+"title": "The life and importance of the Prophet Muhammad (pbuh)"
+},
+{
+"level": "IGCSE",
+"subject": "Islamiyat",
+"code": "0493",
+"component": "IGCSE",
+"chapter": "4",
+"title": "The first Islamic community"
+},
+{
+"level": "IGCSE",
+"subject": "Islamiyat",
+"code": "0493",
+"component": "IGCSE",
+"chapter": "1",
+"title": "Major teachings in the Hadiths of the Prophet"
+},
+{
+"level": "IGCSE",
+"subject": "Islamiyat",
+"code": "0493",
+"component": "IGCSE",
+"chapter": "2",
+"title": "The history and importance of the Hadiths"
+},
+{
+"level": "IGCSE",
+"subject": "Islamiyat",
+"code": "0493",
+"component": "IGCSE",
+"chapter": "3",
+"title": "The period of rule of the Rightly Guided Caliphs and their importance as"
+},
+{
+"level": "IGCSE",
+"subject": "Islamiyat",
+"code": "0493",
+"component": "IGCSE",
+"chapter": "4",
+"title": "The Articles of Faith and the Pillars of Islam"
+},
+{
+"level": "IGCSE",
+"subject": "Mathematics",
+"code": "0580",
+"component": "IGCSE",
+"chapter": "1",
+"title": "Number"
+},
+{
+"level": "IGCSE",
+"subject": "Mathematics",
+"code": "0580",
+"component": "IGCSE",
+"chapter": "2",
+"title": "Algebra and graphs"
+},
+{
+"level": "IGCSE",
+"subject": "Mathematics",
+"code": "0580",
+"component": "IGCSE",
+"chapter": "3",
+"title": "Coordinate geometry"
+},
+{
+"level": "IGCSE",
+"subject": "Mathematics",
+"code": "0580",
+"component": "IGCSE",
+"chapter": "4",
+"title": "Geometry"
+},
+{
+"level": "IGCSE",
+"subject": "Mathematics",
+"code": "0580",
+"component": "IGCSE",
+"chapter": "5",
+"title": "Mensuration"
+},
+{
+"level": "IGCSE",
+"subject": "Mathematics",
+"code": "0580",
+"component": "IGCSE",
+"chapter": "6",
+"title": "Trigonometry"
+},
+{
+"level": "IGCSE",
+"subject": "Mathematics",
+"code": "0580",
+"component": "IGCSE",
+"chapter": "7",
+"title": "Transformations and vectors"
+},
+{
+"level": "IGCSE",
+"subject": "Mathematics",
+"code": "0580",
+"component": "IGCSE",
+"chapter": "8",
+"title": "Probability"
+},
+{
+"level": "IGCSE",
+"subject": "Mathematics",
+"code": "0580",
+"component": "IGCSE",
+"chapter": "9",
+"title": "Statistics"
+},
+{
+"level": "IGCSE",
+"subject": "Mathematics",
+"code": "0580",
+"component": "IGCSE",
+"chapter": "1",
+"title": "Number"
+},
+{
+"level": "IGCSE",
+"subject": "Mathematics",
+"code": "0580",
+"component": "IGCSE",
+"chapter": "2",
+"title": "Algebra and graphs"
+},
+{
+"level": "IGCSE",
+"subject": "Mathematics",
+"code": "0580",
+"component": "IGCSE",
+"chapter": "3",
+"title": "Coordinate geometry"
+},
+{
+"level": "IGCSE",
+"subject": "Mathematics",
+"code": "0580",
+"component": "IGCSE",
+"chapter": "4",
+"title": "Geometry"
+},
+{
+"level": "IGCSE",
+"subject": "Mathematics",
+"code": "0580",
+"component": "IGCSE",
+"chapter": "5",
+"title": "Mensuration"
+},
+{
+"level": "IGCSE",
+"subject": "Mathematics",
+"code": "0580",
+"component": "IGCSE",
+"chapter": "6",
+"title": "Trigonometry"
+},
+{
+"level": "IGCSE",
+"subject": "Mathematics",
+"code": "0580",
+"component": "IGCSE",
+"chapter": "7",
+"title": "Transformations and vectors"
+},
+{
+"level": "IGCSE",
+"subject": "Mathematics",
+"code": "0580",
+"component": "IGCSE",
+"chapter": "8",
+"title": "Probability"
+},
+{
+"level": "IGCSE",
+"subject": "Mathematics",
+"code": "0580",
+"component": "IGCSE",
+"chapter": "9",
+"title": "Statistics"
+},
+{
+"level": "IGCSE",
+"subject": "Pakistan Studies",
+"code": "0448",
+"component": "IGCSE",
+"chapter": "6",
+"title": "Syllabus content"
+},
+{
+"level": "IGCSE",
+"subject": "Pakistan Studies",
+"code": "0448",
+"component": "IGCSE",
+"chapter": "1",
+"title": "Cultural and historical background to the Pakistan Movement"
+},
+{
+"level": "IGCSE",
+"subject": "Pakistan Studies",
+"code": "0448",
+"component": "IGCSE",
+"chapter": "2",
+"title": "The emergence of Pakistan 1906–47"
+},
+{
+"level": "IGCSE",
+"subject": "Pakistan Studies",
+"code": "0448",
+"component": "IGCSE",
+"chapter": "3",
+"title": "Nationhood 1947–99"
+},
+{
+"level": "IGCSE",
+"subject": "Pakistan Studies",
+"code": "0448",
+"component": "IGCSE",
+"chapter": "1",
+"title": "The land of Pakistan"
+},
+{
+"level": "IGCSE",
+"subject": "Pakistan Studies",
+"code": "0448",
+"component": "IGCSE",
+"chapter": "2",
+"title": "Natural resources – an issue of sustainability"
+},
+{
+"level": "IGCSE",
+"subject": "Pakistan Studies",
+"code": "0448",
+"component": "IGCSE",
+"chapter": "3",
+"title": "Power"
+},
+{
+"level": "IGCSE",
+"subject": "Pakistan Studies",
+"code": "0448",
+"component": "IGCSE",
+"chapter": "4",
+"title": "Agricultural development"
+},
+{
+"level": "IGCSE",
+"subject": "Pakistan Studies",
+"code": "0448",
+"component": "IGCSE",
+"chapter": "5",
+"title": "Industrial development"
+},
+{
+"level": "IGCSE",
+"subject": "Pakistan Studies",
+"code": "0448",
+"component": "IGCSE",
+"chapter": "6",
+"title": "Trade"
+},
+{
+"level": "IGCSE",
+"subject": "Pakistan Studies",
+"code": "0448",
+"component": "IGCSE",
+"chapter": "7",
+"title": "Transport and telecommunications"
+},
+{
+"level": "IGCSE",
+"subject": "Pakistan Studies",
+"code": "0448",
+"component": "IGCSE",
+"chapter": "8",
+"title": "Population and employment"
+},
+{
+"level": "IGCSE",
+"subject": "Physics",
+"code": "0625",
+"component": "IGCSE",
+"chapter": "1",
+"title": "Motion, forces and energy"
+},
+{
+"level": "IGCSE",
+"subject": "Physics",
+"code": "0625",
+"component": "IGCSE",
+"chapter": "2",
+"title": "Thermal physics"
+},
+{
+"level": "IGCSE",
+"subject": "Physics",
+"code": "0625",
+"component": "IGCSE",
+"chapter": "3",
+"title": "Waves"
+},
+{
+"level": "IGCSE",
+"subject": "Physics",
+"code": "0625",
+"component": "IGCSE",
+"chapter": "4",
+"title": "Electricity and magnetism"
+},
+{
+"level": "IGCSE",
+"subject": "Physics",
+"code": "0625",
+"component": "IGCSE",
+"chapter": "5",
+"title": "Nuclear physics"
+},
+{
+"level": "IGCSE",
+"subject": "Physics",
+"code": "0625",
+"component": "IGCSE",
+"chapter": "6",
+"title": "Space physics"
+},
+{
+"level": "IGCSE",
+"subject": "Psychology",
+"code": "0266",
+"component": "IGCSE",
+"chapter": "1",
+"title": "Memory and forgetting"
+},
+{
+"level": "IGCSE",
+"subject": "Psychology",
+"code": "0266",
+"component": "IGCSE",
+"chapter": "2",
+"title": "Sleep and dreams"
+},
+{
+"level": "IGCSE",
+"subject": "Psychology",
+"code": "0266",
+"component": "IGCSE",
+"chapter": "3",
+"title": "Prosocial behaviour"
+},
+{
+"level": "IGCSE",
+"subject": "Psychology",
+"code": "0266",
+"component": "IGCSE",
+"chapter": "4",
+"title": "Visual perception"
+},
+{
+"level": "IGCSE",
+"subject": "Psychology",
+"code": "0266",
+"component": "IGCSE",
+"chapter": "5",
+"title": "Motivation and needs"
+},
+{
+"level": "IGCSE",
+"subject": "Psychology",
+"code": "0266",
+"component": "IGCSE",
+"chapter": "6",
+"title": "Language development"
+},
+{
+"level": "IGCSE",
+"subject": "Psychology",
+"code": "0266",
+"component": "IGCSE",
+"chapter": "7",
+"title": "Research methods"
+},
+{
+"level": "IGCSE",
+"subject": "Psychology",
+"code": "0266",
+"component": "IGCSE",
+"chapter": "1",
+"title": "Memory and forgetting:"
+},
+{
+"level": "IGCSE",
+"subject": "Psychology",
+"code": "0266",
+"component": "IGCSE",
+"chapter": "2",
+"title": "Sleep and dreams:"
+},
+{
+"level": "IGCSE",
+"subject": "Psychology",
+"code": "0266",
+"component": "IGCSE",
+"chapter": "3",
+"title": "Prosocial behaviour:"
+},
+{
+"level": "IGCSE",
+"subject": "Psychology",
+"code": "0266",
+"component": "IGCSE",
+"chapter": "4",
+"title": "Visual perception:"
+},
+{
+"level": "IGCSE",
+"subject": "Psychology",
+"code": "0266",
+"component": "IGCSE",
+"chapter": "5",
+"title": "Motivation and needs:"
+},
+{
+"level": "IGCSE",
+"subject": "Psychology",
+"code": "0266",
+"component": "IGCSE",
+"chapter": "6",
+"title": "Language development:"
+},
+{
+"level": "IGCSE",
+"subject": "Religious Studies",
+"code": "0490",
+"component": "IGCSE",
+"chapter": "C1",
+"title": "Worship"
+},
+{
+"level": "IGCSE",
+"subject": "Religious Studies",
+"code": "0490",
+"component": "IGCSE",
+"chapter": "C2",
+"title": "Beliefs and scriptures"
+},
+{
+"level": "IGCSE",
+"subject": "Religious Studies",
+"code": "0490",
+"component": "IGCSE",
+"chapter": "C3",
+"title": "Sacred places – places of pilgrimage and of religious importance"
+},
+{
+"level": "IGCSE",
+"subject": "Religious Studies",
+"code": "0490",
+"component": "IGCSE",
+"chapter": "C4",
+"title": "Festivals and fasts"
+},
+{
+"level": "IGCSE",
+"subject": "Religious Studies",
+"code": "0490",
+"component": "IGCSE",
+"chapter": "C5",
+"title": "Rites of passage; religion and the family"
+},
+{
+"level": "IGCSE",
+"subject": "Religious Studies",
+"code": "0490",
+"component": "IGCSE",
+"chapter": "C6",
+"title": "Religion and social action"
+},
+{
+"level": "IGCSE",
+"subject": "Religious Studies",
+"code": "0490",
+"component": "IGCSE",
+"chapter": "I1",
+"title": "Worship"
+},
+{
+"level": "IGCSE",
+"subject": "Religious Studies",
+"code": "0490",
+"component": "IGCSE",
+"chapter": "I2",
+"title": "Beliefs and scriptures"
+},
+{
+"level": "IGCSE",
+"subject": "Religious Studies",
+"code": "0490",
+"component": "IGCSE",
+"chapter": "I3",
+"title": "Sacred places – places of pilgrimage and of religious importance"
+},
+{
+"level": "IGCSE",
+"subject": "Religious Studies",
+"code": "0490",
+"component": "IGCSE",
+"chapter": "I4",
+"title": "Festivals and fasts"
+},
+{
+"level": "IGCSE",
+"subject": "Religious Studies",
+"code": "0490",
+"component": "IGCSE",
+"chapter": "I5",
+"title": "Rites of passage; religion and the family"
+},
+{
+"level": "IGCSE",
+"subject": "Religious Studies",
+"code": "0490",
+"component": "IGCSE",
+"chapter": "I6",
+"title": "Religion and social action"
+},
+{
+"level": "IGCSE",
+"subject": "Religious Studies",
+"code": "0490",
+"component": "IGCSE",
+"chapter": "J1",
+"title": "Worship"
+},
+{
+"level": "IGCSE",
+"subject": "Religious Studies",
+"code": "0490",
+"component": "IGCSE",
+"chapter": "J2",
+"title": "Beliefs and scriptures"
+},
+{
+"level": "IGCSE",
+"subject": "Religious Studies",
+"code": "0490",
+"component": "IGCSE",
+"chapter": "J3",
+"title": "Sacred places – places of pilgrimage and of religious importance"
+},
+{
+"level": "IGCSE",
+"subject": "Religious Studies",
+"code": "0490",
+"component": "IGCSE",
+"chapter": "J4",
+"title": "Festivals and fasts"
+},
+{
+"level": "IGCSE",
+"subject": "Religious Studies",
+"code": "0490",
+"component": "IGCSE",
+"chapter": "J5",
+"title": "Rites of passage; religion and the family"
+},
+{
+"level": "IGCSE",
+"subject": "Religious Studies",
+"code": "0490",
+"component": "IGCSE",
+"chapter": "J6",
+"title": "Religion and social action"
+},
+{
+"level": "IGCSE",
+"subject": "Sociology",
+"code": "0495",
+"component": "IGCSE",
+"chapter": "1",
+"title": "Research Methods"
+},
+{
+"level": "IGCSE",
+"subject": "Sociology",
+"code": "0495",
+"component": "IGCSE",
+"chapter": "2",
+"title": "Identity: self and society"
+},
+{
+"level": "IGCSE",
+"subject": "Sociology",
+"code": "0495",
+"component": "IGCSE",
+"chapter": "3",
+"title": "Social stratification and inequality"
+},
+{
+"level": "IGCSE",
+"subject": "Sociology",
+"code": "0495",
+"component": "IGCSE",
+"chapter": "4",
+"title": "Family"
+},
+{
+"level": "IGCSE",
+"subject": "Sociology",
+"code": "0495",
+"component": "IGCSE",
+"chapter": "5",
+"title": "Education"
+},
+{
+"level": "IGCSE",
+"subject": "Sociology",
+"code": "0495",
+"component": "IGCSE",
+"chapter": "6",
+"title": "Crime, deviance and social control"
+},
+{
+"level": "IGCSE",
+"subject": "Urdu Second Language",
+"code": "0539",
+"component": "IGCSE",
+"chapter": "1",
+"title": "Reading"
+},
+{
+"level": "IGCSE",
+"subject": "Urdu Second Language",
+"code": "0539",
+"component": "IGCSE",
+"chapter": "2",
+"title": "Writing"
+},
+{
+"level": "IGCSE",
+"subject": "Urdu Second Language",
+"code": "0539",
+"component": "IGCSE",
+"chapter": "3",
+"title": "Listening"
+},
+{
+"level": "IGCSE",
+"subject": "Urdu Second Language",
+"code": "0539",
+"component": "IGCSE",
+"chapter": "4",
+"title": "Speaking (optional)"
+}
+]

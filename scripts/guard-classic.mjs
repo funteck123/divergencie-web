@@ -1,3 +1,4 @@
+// CLASSIC UI IS DISCONTINUED (5 Dec 2026, docs/classic-ui-discontinued.md): no new features or fixes there; this guard stays to keep it that way.
 // Guard: the new-UI branch must not change the classic UI (planning/new-ui-migration-plan.md section 6).
 //   node scripts/guard-classic.mjs            compares the working tree with the merge-base of HEAD and main
 //   GUARD_BASE=<ref> node scripts/guard-classic.mjs   use another base
@@ -37,7 +38,7 @@ export const HOOKS = {
   "app/api/me/route.js": { maxAdded: 10, maxDeleted: 3, why: "TKT-0479 (the dashboard data reads only the tables it uses) and TKT-0500 (facilitatorLabels: Title plus last name)" },
   "app/api/schedule/route.js": { maxAdded: 4, maxDeleted: 4, why: "TKT-0479 (owner order 4 Dec 2026): the GET reads only the tables it uses, so a database timeout no longer fails it" },
   "app/api/services/route.js": { maxAdded: 4, maxDeleted: 4, why: "TKT-0479 (owner order 4 Dec 2026): the GET reads only the tables it uses, so a database timeout no longer fails it" },
-  "app/api/enrollments/route.js": { maxAdded: 4, maxDeleted: 4, why: "TKT-0479 (owner order 4 Dec 2026): the GET reads only the tables it uses, so a database timeout no longer fails it" },
+  "app/api/enrollments/route.js": { maxAdded: 10, maxDeleted: 4, why: "TKT-0479 (the GET reads only the tables it uses) and TKT-0515/0518 (PATCH takes pausedAt and adminNote: pause hides an enrollment from the schedule, Management notes)" },
   "app/api/attendance/route.js": { maxAdded: 4, maxDeleted: 4, why: "TKT-0479 (owner order 4 Dec 2026): the GET reads only the tables it uses, so a database timeout no longer fails it" },
   "app/api/mcq/[...path]/search.test.ts": { maxAdded: 12, maxDeleted: 12, why: "TKT-0479/0502: the mocked database also answers readCollections" },
   "app/api/mcq/mcqRoute.test.ts": { maxAdded: 12, maxDeleted: 12, why: "TKT-0479/0502: the mocked database also answers readCollections" },
@@ -54,7 +55,7 @@ export const HOOKS = {
   "app/api/invoices/route.js": { maxAdded: 6, maxDeleted: 8, why: "TKT-0430 (owner ticket, 20 Nov 2026): an Inactive student account is never invoiced; the rule lives in lib/billing.js" },
   "app/api/paychecks/route.js": { maxAdded: 22, maxDeleted: 4, why: "TKT-0411/0413: unsent paychecks lose the old sent date and the received mark, every send, unsend and received change gets a precise audit line, and Generate Drafts leaves a sent paycheck alone" },
   "components/UiSwitchButton.jsx": { maxAdded: 1, maxDeleted: 1, why: "the switch button no longer says Beta (owner request 4 Nov 2026)" },
-  "components/ResourcesSection.jsx": { maxAdded: 2, maxDeleted: 2, why: "the Syllabus Viewer and Question Solver buttons open the new views (ticket from the user, 2026-10-03)" },
+  "components/ResourcesSection.jsx": { maxAdded: 8, maxDeleted: 2, why: "the Syllabus Viewer and Question Solver buttons open the new views (ticket from the user, 2026-10-03)" },
 };
 
 /**

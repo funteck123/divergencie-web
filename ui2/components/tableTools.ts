@@ -40,8 +40,8 @@ export function toggleFilter(filters: Filters, columnId: string, value: string):
 export const activeFilterCount = (filters: Filters) => Object.values(filters).reduce((n, s) => n + (s.size > 0 ? 1 : 0), 0);
 
 export interface Group<T> { key: string; rows: T[] }
-/** Splits rows into groups by a column. Rows keep their current (sorted) order inside a group. Groups are in natural order, blank last. */
-export function groupRows<T>(rows: readonly T[], get: (r: T) => Cell): Group<T>[] {
+/** Splits rows into groups by a column. `dir` "desc" reverses the group order (TKT-0523, the table is sorted by this column, descending); blank stays last. Rows keep their current (sorted) order inside a group. Groups are in natural order, blank last. */
+export function groupRows<T>(rows: readonly T[], get: (r: T) => Cell, dir: "asc" | "desc" = "asc"): Group<T>[] {
   const m = new Map<string, T[]>();
   for (const r of rows) {
     const k = valueKey(get(r));
@@ -49,7 +49,7 @@ export function groupRows<T>(rows: readonly T[], get: (r: T) => Cell): Group<T>[
     if (list) list.push(r);
     else m.set(k, [r]);
   }
-  return [...m].map(([key, list]) => ({ key, rows: list })).sort((a, b) => byLabel(a.key, b.key));
+  return [...m].map(([key, list]) => ({ key, rows: list })).sort((a, b) => (a.key === BLANK || b.key === BLANK || dir === "asc" ? byLabel(a.key, b.key) : byLabel(b.key, a.key)));
 }
 
 /** TKT-0458: rows that share a key become one cluster, in the order the first of them appears, so the table's sorting is kept. */
@@ -93,9 +93,9 @@ export const groupLevels = (value: string): string[] => [...new Set(value.split(
 export interface GroupNode<T> { key: string; path: string; level: number; rows: T[]; children: GroupNode<T>[] | null }
 
 /** Rows split by the first column, each group split again by the next, and so on. `path` names a group among all of them (for opening and closing). */
-export function groupTree<T>(rows: readonly T[], gets: readonly ((r: T) => Cell)[], level = 0, parent = ""): GroupNode<T>[] {
-  return groupRows(rows, gets[level]!).map((g) => {
+export function groupTree<T>(rows: readonly T[], gets: readonly ((r: T) => Cell)[], level = 0, parent = "", dirs: readonly ("asc" | "desc")[] = []): GroupNode<T>[] {
+  return groupRows(rows, gets[level]!, dirs[level]).map((g) => {
     const path = parent ? `${parent}\u001f${g.key}` : g.key;
-    return { key: g.key, path, level, rows: g.rows, children: level + 1 < gets.length ? groupTree(g.rows, gets, level + 1, path) : null };
+    return { key: g.key, path, level, rows: g.rows, children: level + 1 < gets.length ? groupTree(g.rows, gets, level + 1, path, dirs) : null };
   });
 }

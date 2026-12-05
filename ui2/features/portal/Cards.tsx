@@ -11,7 +11,7 @@ import { useQuery } from "@tanstack/react-query";
 import { apiFetch } from "@/ui2/queries/client";
 import type { GuideRecord, UserRecord } from "@/ui2/queries/types";
 import { Sessions } from "./Sessions";
-import { occurrencesText, showUserFeature, weekly, type EnrolledService } from "./portalLogic";
+import { occurrencesText, showUserFeature, splitByState, weekly, type EnrolledService, type EnrollmentView } from "./portalLogic";
 import "@/ui2/features/accounts/accounts.css";
 import "./portal.css";
 
@@ -93,7 +93,12 @@ export function MyInfoCard({ user, linkedChildren }: { user: UserRecord; linkedC
 export function EnrollmentsCard({ services, labels }: { services: readonly EnrolledService[]; labels?: Record<string, string> }) {
   const [q, setQ] = useState("");
   const [toolsSlot, setToolsSlot] = useState<HTMLElement | null>(null);
-  const rows = useMemo(() => services.filter((s) => !q.trim() || (s.Name || "").toLowerCase().includes(q.trim().toLowerCase())), [services, q]);
+  // TKT-0525: only the active enrollments by default; paused and ended ones show when picked, never mixed with the active ones
+  const [view, setView] = useState<EnrollmentView>("active");
+  const split = useMemo(() => splitByState(services), [services]);
+  const mixed = split.counts.paused + split.counts.ended > 0;
+  const shown = split.by[mixed ? view : "active"];
+  const rows = useMemo(() => shown.filter((s) => !q.trim() || (s.Name || "").toLowerCase().includes(q.trim().toLowerCase())), [shown, q]);
   const cols: Column<EnrolledService>[] = [
     { id: "name", header: "Service", width: 320, sortValue: (s) => s.Name, tip: (s) => s.Name, cell: (s) => s.Name },
     // Only when it applies: a service with no named batch (a role, a booklet) has nothing to show.
@@ -104,11 +109,20 @@ export function EnrollmentsCard({ services, labels }: { services: readonly Enrol
   ];
   return (
     <Card title="My Enrollments">
+      {mixed && (
+        <div className="u2-seg" role="group" aria-label="Enrollment state">
+          {(["active", "paused", "ended"] as const).filter((k) => k === "active" || split.counts[k] > 0).map((k) => (
+            <button key={k} type="button" className="u2-seg__btn" aria-pressed={view === k} data-on={view === k} onClick={() => setView(k)}>
+              {k[0]!.toUpperCase() + k.slice(1)} <span className="u2-seg__count">{split.counts[k]}</span>
+            </button>
+          ))}
+        </div>
+      )}
       <div className="u2-toolbar">
         <div ref={setToolsSlot} />
         <input type="search" className="u2-search u2-search--end" placeholder="Search service…" aria-label="Search enrollments" value={q} onChange={(e) => setQ(e.target.value)} />
       </div>
-      <DataTable toolsInto={toolsSlot} caption="My enrollments" rows={rows} columns={cols} rowKey={(s) => s._key} initialSort={{ id: "name", dir: "asc" }} emptyText={services.length === 0 ? "No enrollments yet. Ask Management to enroll you in a Service." : "No matches."} />
+      <DataTable toolsInto={toolsSlot} caption="My enrollments" rows={rows} columns={cols} rowKey={(s) => s._key} initialSort={{ id: "name", dir: "asc" }} emptyText={services.length === 0 ? "No enrollments yet. Ask Management to enroll you in a Service." : mixed && shown.length === 0 ? `No ${view} enrollments.` : "No matches."} />
     </Card>
   );
 }

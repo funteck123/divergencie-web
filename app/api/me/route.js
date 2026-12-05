@@ -4,6 +4,7 @@ import { ensureScheduleGenerated, isSlotBooked, groupMatches, sortByDateTime } f
 import { requireSelfOrManagement } from "@/lib/authz";
 import { convertINRAmount } from "@/lib/fxRates";
 import { normalizeTimezone, convertScheduleDateTime } from "@/lib/timezones";
+import { isPaused } from "@/lib/enrollmentDates";
 
 export async function GET(req) {
   const { searchParams } = new URL(req.url);
@@ -25,7 +26,7 @@ export async function GET(req) {
   // below) stays unfiltered — the Enrollments table is a historical record
   // and should keep showing ended ones.
   const todayStr = new Date().toISOString().slice(0, 10);
-  const activeEnrollments = enrollments.filter((e) => !e.EndDate || e.EndDate >= todayStr);
+  const activeEnrollments = enrollments.filter((e) => (!e.EndDate || e.EndDate >= todayStr) && !isPaused(e, todayStr)); // a paused enrollment is hidden from the schedule (TKT-0515)
   // Keyed by ServiceID+BatchID, not ServiceID alone — a Service can have
   // several Batches now, and an enrollment only grants visibility into the
   // one Batch it's actually in. ScheduleItems without a BatchID (open-pool
@@ -112,7 +113,7 @@ export async function GET(req) {
       user.StudentIDs.map(async (sid) => {
         const child = db.users.find((u) => u.UserID === sid);
         const childEnroll = db.enrollments.filter((e) => e.UserID === sid);
-        const childActiveEnroll = childEnroll.filter((e) => !e.EndDate || e.EndDate >= todayStr);
+        const childActiveEnroll = childEnroll.filter((e) => (!e.EndDate || e.EndDate >= todayStr) && !isPaused(e, todayStr));
         const childServiceIds = new Set(childActiveEnroll.map((e) => e.ServiceID));
         const childBatchKeys = new Set(childActiveEnroll.map((e) => `${e.ServiceID}::${e.BatchID || ""}`));
         const childInvoices = db.invoices.filter((i) => i.StudentID === sid && i.Status !== "Draft");

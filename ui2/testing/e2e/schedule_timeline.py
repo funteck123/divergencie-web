@@ -1,6 +1,6 @@
 import os, re, sys, datetime
 sys.path.insert(0, os.path.dirname(__file__))
-from harness import Session
+from harness import Session, dmy
 import accounts_journey as A, services_journey as SV
 import schedule_journey as SJ
 
@@ -20,7 +20,7 @@ def main():
         s.on(r"^/api/(schedule|attendance)", SJ.handler)
         s.goto("/v2/management/schedule?view=timeline")
         s.page.get_by_role("button", name="Instructor timeline").wait_for(timeout=60000)
-        s.page.get_by_label("Day").fill(DAY)
+        s.page.get_by_label("Day").fill(dmy(DAY))
         s.page.get_by_role("table", name=re.compile("Instructor timeline")).wait_for()
         out["rows"] = s.page.locator(".u2-tl__row:not(.u2-tl__row--head)").count()
         out["conflict_bars"] = s.page.locator(".u2-tl__bar[data-conflict=true]").count()
@@ -29,7 +29,7 @@ def main():
         out["resolve_buttons"] = s.page.get_by_role("button", name="Resolve").count()
         s.page.get_by_role("button", name="Resolve").first.click()
         out["reschedule_form"] = s.page.get_by_label("New date").count()
-        s.page.get_by_label("New date").first.fill(DAY); s.page.screenshot(path="snapshots/v2-timeline.png", full_page=True)
+        s.page.get_by_label("New date").first.fill(dmy(DAY)); s.page.screenshot(path="snapshots/v2-timeline.png", full_page=True)
         s.page.get_by_role("button", name="Next day →").click()
         out["next_day"] = s.page.get_by_text("No sessions on this day.").count()
         # weekly image of one account

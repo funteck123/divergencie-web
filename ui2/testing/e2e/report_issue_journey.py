@@ -81,7 +81,7 @@ def align(group):
             pg.get_by_role("button", name=re.compile("Batch: B8")).click()
         pg.get_by_role("button", name=re.compile("Rita Many")).click()
         pg.wait_for_timeout(400)
-        xs = pg.evaluate("""() => [...document.querySelectorAll('.u2-table tbody td:first-child strong')].map(e => Math.round(e.getBoundingClientRect().left))""")
+        xs = pg.evaluate("""() => [...document.querySelectorAll('.u2-table tbody td:first-child strong, .u2-table tbody td.u2-table__check + td strong')].map(e => Math.round(e.getBoundingClientRect().left))""")
         arrow = pg.evaluate("() => Math.round(document.querySelector('.u2-table__nest .u2-topic__arrow').getBoundingClientRect().left)")
         head = pg.evaluate("() => { const a = document.querySelector('.u2-table__group .u2-topic__arrow'); return a ? Math.round(a.getBoundingClientRect().left) : null }")
         if SHOTS: pg.screenshot(path=f"{SHOTS}/align_{'batch' if group else 'none'}.png")

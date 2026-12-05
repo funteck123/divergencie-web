@@ -1,5 +1,6 @@
 "use client";
 
+import { usePortalContainer } from "@/ui2/components/DialogContent";
 import * as Popover from "@radix-ui/react-popover";
 import { useId, useMemo, useState, type ReactNode } from "react";
 import { Button } from "./Button";
@@ -31,6 +32,7 @@ export function TableTools<T>({ caption, columns, rows, filters, onFilters, grou
   /** An action that belongs on this line, such as Enroll a Student (TKT-0429). */
   end?: ReactNode;
 }) {
+  const portalContainer = usePortalContainer();
   const [open, setOpen] = useState(false);
   const [groupOpen, setGroupOpen] = useState(false);
   const groupId = useId();
@@ -45,7 +47,7 @@ export function TableTools<T>({ caption, columns, rows, filters, onFilters, grou
         <Popover.Trigger asChild>
           <Button size="sm" variant="ghost" aria-haspopup="dialog">{n ? `Filter (${n})` : "Filter"}</Button>
         </Popover.Trigger>
-        <Popover.Portal>
+        <Popover.Portal container={portalContainer}>
           <Popover.Content className="u2-portal u2-tt__panel" align="start" sideOffset={4} collisionPadding={8} aria-label={`Filter ${caption}`}>
             {open && <FilterSections columns={columns} rows={rows} filters={filters} onFilters={onFilters} />}
             <div className="u2-tt__foot">
@@ -61,7 +63,7 @@ export function TableTools<T>({ caption, columns, rows, filters, onFilters, grou
         <Popover.Trigger asChild>
           <Button size="sm" variant="ghost" aria-haspopup="dialog">{levels.length ? `Group by (${levels.length})` : "Group by"}</Button>
         </Popover.Trigger>
-        <Popover.Portal>
+        <Popover.Portal container={portalContainer}>
           <Popover.Content className="u2-portal u2-tt__panel u2-tt__panel--group" align="start" sideOffset={4} collisionPadding={8} aria-label={`Group ${caption}`}>
             <div className="u2-tt__sections u2-tt__levels">
               {/* TKT-0480: one list, then "Then by" for a second and third level once the level before it is chosen. */}

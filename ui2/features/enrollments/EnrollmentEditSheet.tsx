@@ -1,11 +1,12 @@
 "use client";
 
+import { DateInput } from "@/ui2/components/DateInput";
 import { useState } from "react";
 import { toast } from "sonner";
 import { batchScheduleLabel } from "@/lib/billing";
 import { Button } from "@/ui2/components/Button";
 import { Combobox } from "@/ui2/components/Combobox";
-import { Field, TextInput } from "@/ui2/components/Field";
+import { Field, TextArea } from "@/ui2/components/Field";
 import { Sheet } from "@/ui2/components/Sheet";
 import { useUpdateEnrollment } from "@/ui2/queries/enrollments";
 import type { EnrollmentRecord, ServiceRecord, UserRecord } from "@/ui2/queries/types";
@@ -27,6 +28,7 @@ function Form({ enrollment, users, services, onClose }: { enrollment: Enrollment
   const [rateId, setRateId] = useState(enrollment.RateID || "");
   const [startDate, setStartDate] = useState(enrollment.StartDate || "");
   const [endDate, setEndDate] = useState(enrollment.EndDate || "");
+  const [adminNote, setAdminNote] = useState(typeof enrollment.AdminNote === "string" ? enrollment.AdminNote : "");
   const [error, setError] = useState("");
   const update = useUpdateEnrollment();
 
@@ -37,8 +39,9 @@ function Form({ enrollment, users, services, onClose }: { enrollment: Enrollment
 
   async function save() {
     setError("");
+    if (!startDate) return setError("Enter a start date."); // TKT-0529: the start date is compulsory
     try {
-      await update.mutateAsync({ enrolmentId: enrollment.EnrolmentID, patch: { userId, serviceId, batchId, rateId, startDate, endDate } });
+      await update.mutateAsync({ enrolmentId: enrollment.EnrolmentID, patch: { userId, serviceId, batchId, rateId, startDate, endDate, adminNote } });
       toast.success("Enrollment saved.");
       onClose();
     } catch (e) {
@@ -77,13 +80,16 @@ function Form({ enrollment, users, services, onClose }: { enrollment: Enrollment
         <Combobox value={rateId} onChange={setRateId} placeholder="Select a rate…" options={rates.map((r) => ({ value: r.RateID, label: rateLabel(r) }))} />
       </Field>
       <div className="u2-grid2">
-        <Field label="Start date">
-          <TextInput type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+        <Field label="Start date" required>
+          <DateInput value={startDate} onChange={(v) => setStartDate(v)} />
         </Field>
         <Field label="End date">
-          <TextInput type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
+          <DateInput value={endDate} onChange={(v) => setEndDate(v)} />
         </Field>
       </div>
+      <Field label="Note (Management only)" hint="Never shown to the person.">
+        <TextArea value={adminNote} maxLength={500} onChange={(e) => setAdminNote(e.target.value)} />
+      </Field>
       {error && (
         <p role="alert" className="u2-form__error">
           {error}

@@ -1,5 +1,6 @@
 "use client";
 
+import { DialogContent } from "@/ui2/components/DialogContent";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useEffect, useState } from "react";
 import { Button } from "./Button";
@@ -47,7 +48,7 @@ export function useInstallApp() {
     <Dialog.Root open={helpOpen} onOpenChange={setHelpOpen}>
       <Dialog.Portal>
         <Dialog.Overlay className="u2-portal u2-dialog__overlay" />
-        <Dialog.Content className="u2-portal u2-dialog" aria-describedby={undefined}>
+        <DialogContent className="u2-portal u2-dialog" aria-describedby={undefined}>
           <Dialog.Title className="u2-dialog__title">Install DivergenCIE</Dialog.Title>
           <ol style={{ margin: 0, paddingLeft: "1.25rem" }}>
             <li>Tap the Share button in Safari (the square with an arrow).</li>
@@ -59,7 +60,7 @@ export function useInstallApp() {
               <Button variant="primary">Got it</Button>
             </Dialog.Close>
           </div>
-        </Dialog.Content>
+        </DialogContent>
       </Dialog.Portal>
     </Dialog.Root>
   );

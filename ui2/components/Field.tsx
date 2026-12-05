@@ -22,14 +22,15 @@ export function useFieldControl(): { id?: string; "aria-describedby"?: string; "
  * The label, hint and error are wired to the first control inside through context, so a screen reader reads them with it,
  * even when the control sits inside a row with a button next to it.
  */
-export function Field({ label, hint, error, children, wide }: { label: string; hint?: string; error?: string; children: ReactNode; wide?: boolean }) {
+/** `required` adds a red asterisk after the label (owner rule: an asterisk marks what is compulsory; no "optional" sentences). */
+export function Field({ label, hint, error, children, wide, required }: { label: string; hint?: string; error?: string; children: ReactNode; wide?: boolean; required?: boolean }) {
   const id = useId();
   const hintId = `${id}-hint`;
   const errId = `${id}-err`;
   const describedBy = [hint ? hintId : "", error ? errId : ""].filter(Boolean).join(" ") || undefined;
   return (
     <FieldContext.Provider value={{ id, describedBy, invalid: !!error }}>
-      <div className={clsx("u2-field", wide && "u2-field--wide")}>
+      <div className={clsx("u2-field", wide && "u2-field--wide", required && "u2-field--req")}>
         <label htmlFor={id} className="u2-field__label">
           {label}
         </label>

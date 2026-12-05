@@ -38,7 +38,7 @@ def run(width, touch):
         pg.wait_for_timeout(500)
         text = inv.inner_text()
         out["period_names"] = "Period: 2026 Nov" in text and "Period: 2026 Dec" in text and "202611" not in text
-        out["nov_before_dec"] = text.find("2026 Nov") < text.find("2026 Dec")
+        out["nov_before_dec"] = text.find("2026 Dec") < text.find("2026 Nov")  # TKT-0523: the table opens sorted by period, newest first, and the groups follow that order
         search.click(); search.type("zzz"); out["search_keeps_focus"] = search.evaluate("e => document.activeElement === e && e.value === 'zzz'"); search.fill("")
         if SHOTS: inv.screenshot(path=f"{SHOTS}/invoices_{width}.png")
         # Ctrl+Z in the drawing box of the report dialog

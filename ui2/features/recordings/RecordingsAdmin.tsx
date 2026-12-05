@@ -11,7 +11,7 @@ import { DataTable, type Column } from "@/ui2/components/DataTable";
 import { Skeleton } from "@/ui2/components/Skeleton";
 import { apiFetch } from "@/ui2/queries/client";
 import { useRecordings } from "@/ui2/queries/recordings";
-import { byChapter, joinRecordings, totalsOf, type AdminRow, type ChapterRow, type DatasetRow, type Totals } from "./adminLogic";
+import { byChapter, joinRecordings, type SyllabusChapter, totalsOf, type AdminRow, type ChapterRow, type DatasetRow, type Totals } from "./adminLogic";
 import "@/ui2/features/accounts/accounts.css";
 import "./recordings.css";
 
@@ -27,13 +27,14 @@ export function RecordingsAdmin() {
   const tools = useToolsSlot();
   const dataset = useQuery({ queryKey: ["recording-dataset"] as const, queryFn: () => apiFetch<{ updated: string | null; rows: DatasetRow[] }>("/api/recordings/dataset") });
   const library = useRecordings();
+  const syllabus = useQuery({ queryKey: ["recording-syllabus-chapters"] as const, staleTime: 3_600_000, queryFn: async () => (await apiFetch<{ chapters: SyllabusChapter[] }>("/api/recordings/syllabus-chapters")).chapters });
   const [view, setView] = useQueryState("view", parseAsStringLiteral(VIEWS).withDefault("chapters"));
   const [q, setQ] = useQueryState("q", parseAsString.withDefault(""));
   const rows = useMemo(() => joinRecordings(dataset.data?.rows ?? [], library.data ?? []), [dataset.data, library.data]);
   const totals = useMemo(() => totalsOf(rows), [rows]);
   const needle = q.trim().toLowerCase();
   const matches = (parts: string[]) => !needle || parts.join(" ").toLowerCase().includes(needle);
-  const chapters = byChapter(rows).filter((c) => matches([c.curriculum, c.course, c.chapter]));
+  const chapters = byChapter(rows, syllabus.data ?? []).filter((c) => matches([c.curriculum, c.course, c.chapter]));
   const list = rows.filter((r) => matches([r.title, r.curriculum, r.subject, r.code, r.chapter, r.batch, r.instructor, r.portal]));
 
   const error = dataset.error ?? library.error;

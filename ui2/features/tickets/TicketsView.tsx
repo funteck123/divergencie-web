@@ -1,5 +1,6 @@
 "use client";
 
+import { usePortalContainer } from "@/ui2/components/DialogContent";
 import { useToolsSlot } from "@/ui2/components/ToolsSlot";
 import * as Popover from "@radix-ui/react-popover";
 import { useMemo, useState } from "react";
@@ -116,6 +117,7 @@ export function TicketsView() {
 
 /** Close with one click and an optional resolution note, from the row. */
 function CloseQuick({ ticket, onClose }: { ticket: TicketRecord; onClose: (message: string) => Promise<void> }) {
+  const portalContainer = usePortalContainer();
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
@@ -125,7 +127,7 @@ function CloseQuick({ ticket, onClose }: { ticket: TicketRecord; onClose: (messa
       <Popover.Trigger asChild>
         <Button size="sm" variant="primary" aria-label={`Close ${ticket.TicketID}`}>Close</Button>
       </Popover.Trigger>
-      <Popover.Portal>
+      <Popover.Portal container={portalContainer}>
         <Popover.Content className="u2-portal u2-approve" align="end" sideOffset={4}>
           <label className="u2-approve__label">
             Resolution note (optional)

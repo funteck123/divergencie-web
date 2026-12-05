@@ -1,6 +1,6 @@
 import re, sys, os, datetime
 sys.path.insert(0, os.path.dirname(__file__))
-from harness import Session
+from harness import Session, dmy
 import accounts_journey as A, services_journey as SV
 
 TODAY = datetime.date.today()
@@ -83,7 +83,7 @@ def main():
         s.page.get_by_label("Open slot").first.click(); s.page.get_by_role("option", name=re.compile("at 10:00")).click()
         s.page.get_by_role("button", name="Approve", exact=True).first.click(); s.page.get_by_text("Approved.").first.wait_for()
         s.page.get_by_role("button", name="+ New slot instead").first.click()
-        s.page.get_by_label("Date").first.fill(d(6)); s.page.get_by_label("Time").first.fill("12:00")
+        s.page.get_by_label("Date").first.fill(dmy(d(6))); s.page.get_by_label("Time").first.fill("12:00")
         s.page.get_by_role("button", name="Create & Approve").click(); s.page.get_by_text("Slot created and approved.").wait_for()
         out["calls"] = [(m, p.split("?")[0], b) for m, p, b in s.calls]
         out["errors"] = s.errors[:3]

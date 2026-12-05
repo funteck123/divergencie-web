@@ -1,5 +1,6 @@
 "use client";
 
+import { DialogContent } from "@/ui2/components/DialogContent";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -20,9 +21,9 @@ export function DeleteAccountDialog({ user, onClose }: { user: UserRecord | null
     <Dialog.Root open={!!user} onOpenChange={(o) => !o && onClose()}>
       <Dialog.Portal>
         <Dialog.Overlay className="u2-portal u2-dialog__overlay" />
-        <Dialog.Content className="u2-portal u2-dialog" aria-describedby={undefined}>
+        <DialogContent className="u2-portal u2-dialog" aria-describedby={undefined}>
           {user && <Body key={user.UserID} user={user} onClose={onClose} />}
-        </Dialog.Content>
+        </DialogContent>
       </Dialog.Portal>
     </Dialog.Root>
   );

@@ -1,5 +1,6 @@
 import { batchesOf, lineItemName, rateById } from "@/lib/billing";
 import { daysAgoStr, todayDateStr } from "@/lib/client";
+import { enrollmentState, todayLocal, type EnrollmentState } from "@/ui2/features/enrollments/enrollLogic";
 import type { AttendanceItem, BillRecord, EnrollmentRecord, ScheduleItem, ServiceRecord } from "@/ui2/queries/types";
 
 export interface MyOccurrence {
@@ -17,6 +18,8 @@ export interface EnrolledService extends ServiceRecord {
   _myBatch: string;
   /** One per enrollment: a person can hold several batches of the same service. */
   _key: string;
+  /** TKT-0525: the dates that say whether this enrollment is active, paused or ended. */
+  _dates: { EndDate?: string; PausedAt?: string };
 }
 
 /** Anything that is not a list (null, an error object) counts as empty: a reply without a list must not crash the page. */
@@ -32,7 +35,7 @@ export function enrolledServices(enrollmentsIn?: readonly EnrollmentRecord[] | n
     const batches = batchesOf(s) as { BatchID: string; BatchName?: string; OccuranceList?: MyOccurrence[] }[];
     const myBatch = e.BatchID ? batches.find((b) => b.BatchID === e.BatchID) : batches[0];
     const mine = batches.length > 0 ? myBatch?.OccuranceList ?? [] : ((s.OccuranceList as unknown as MyOccurrence[] | undefined) ?? []);
-    out.push({ ...s, _myRate: rateById(s, e.BatchID, e.RateID), _myOccurrences: mine, _myBatch: myBatch?.BatchName?.trim() ?? "", _key: e.EnrolmentID || `${e.ServiceID}:${e.BatchID ?? ""}` });
+    out.push({ ...s, _myRate: rateById(s, e.BatchID, e.RateID), _myOccurrences: mine, _myBatch: myBatch?.BatchName?.trim() ?? "", _key: e.EnrolmentID || `${e.ServiceID}:${e.BatchID ?? ""}`, _dates: { EndDate: e.EndDate, PausedAt: e.PausedAt } });
   }
   return out;
 }
@@ -133,4 +136,12 @@ export function showUserFeature(feature: { slug: string; toggleKey: string; link
   if (toggles[feature.toggleKey]) return true;
   const link = user[feature.linkField];
   return feature.slug === "timesheet" && typeof link === "string" && link.trim() !== "";
+}
+
+export type EnrollmentView = EnrollmentState;
+/** TKT-0525: the enrollments of one state, and how many there are of each, so My Enrollments never mixes active with paused or ended ones. */
+export function splitByState<T extends { _dates: { EndDate?: string; PausedAt?: string } }>(list: readonly T[], today = todayLocal()): { by: Record<EnrollmentView, T[]>; counts: Record<EnrollmentView, number> } {
+  const by: Record<EnrollmentView, T[]> = { active: [], paused: [], ended: [] };
+  for (const s of list) by[enrollmentState(s._dates, today)].push(s);
+  return { by, counts: { active: by.active.length, paused: by.paused.length, ended: by.ended.length } };
 }

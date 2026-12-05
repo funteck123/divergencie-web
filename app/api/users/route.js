@@ -357,6 +357,7 @@ export async function PATCH(req) {
     course,
     role,
     title,
+    enrollAnyService,
     passportNumber,
     batch,
     department,
@@ -487,6 +488,8 @@ export async function PATCH(req) {
   if (role !== undefined) applyRole(user, user.UserType, role);
   if (passportNumber !== undefined) applyPassportNumber(user, user.UserType, passportNumber);
   if (title !== undefined) applyTitle(user, user.UserType, title);
+  // TKT-0530: Management marks the few accounts that may be enrolled in any service, whatever it is open to
+  if (enrollAnyService !== undefined) { if (enrollAnyService === true) user.EnrollAnyService = true; else delete user.EnrollAnyService; }
   if (whatsappNumber !== undefined) applyWhatsAppNumber(user, user.UserType, whatsappNumber);
   if (email !== undefined) applyEmail(user, user.UserType, email);
   if (studentIds !== undefined) user.StudentIDs = studentIds;

@@ -10,3 +10,7 @@ Follow `CONTRIBUTING.md` for every commit: Conventional Commits format
 (`feat`/`fix`/`docs`/`chore`/`refactor`/`perf`), update `CHANGELOG.md`'s
 `[Unreleased]` section in the same commit, and never push to `origin`
 without asking first — it auto-deploys straight to production.
+
+# The classic UI is discontinued
+
+Owner decision, 5 Dec 2026. Do not add features, pages, buttons or texts to the classic UI (`app/dashboard/`, `app/login/`, `app/register/`, `components/`, `public/mcq-digitizer/`, `prototypes/syllabus-digitizer/`). Build in the new UI (`ui2/`, `app/v2/`). Fix a classic file only when a bug loses data, money or access, and say why in the commit. Details: `docs/classic-ui-discontinued.md`. `scripts/guard-classic.mjs` enforces it.

@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useState, type ReactNode } from "react";
-import { Button } from "@/ui2/components/Button";
+import { Button, LinkButton } from "@/ui2/components/Button";
 import type { ServiceRecord } from "@/ui2/queries/types";
 import { ExpandList } from "./ExpandList";
 import { TYPE_OPTIONS_BY_GROUP } from "./serviceForm";
@@ -40,7 +40,7 @@ export function ServiceTree({ groupName, services, onEdit, onDelete }: { groupNa
     });
   const isCohort = groupName === "Student" || groupName === "Teacher";
 
-  const leaf = (s: ServiceRecord) => <ServiceLine key={s.ServiceID} s={s} cohort={isCohort} showRole={groupName !== "Student"} onEdit={onEdit} onDelete={onDelete} />;
+  const leaf = (s: ServiceRecord) => <ServiceLine key={s.ServiceID} s={s} group={groupName} cohort={isCohort} showRole={groupName !== "Student"} onEdit={onEdit} onDelete={onDelete} />;
 
   const board = (rows: readonly ServiceRecord[]): ReactNode => {
     if (!isCohort) return rows.map(leaf);
@@ -103,7 +103,7 @@ export function ServiceTree({ groupName, services, onEdit, onDelete }: { groupNa
   );
 }
 
-function ServiceLine({ s, cohort, showRole, onEdit, onDelete }: { s: ServiceRecord; cohort: boolean; showRole: boolean; onEdit: (s: ServiceRecord) => void; onDelete: (s: ServiceRecord) => void }) {
+function ServiceLine({ s, group, cohort, showRole, onEdit, onDelete }: { s: ServiceRecord; group: string; cohort: boolean; showRole: boolean; onEdit: (s: ServiceRecord) => void; onDelete: (s: ServiceRecord) => void }) {
   const [open, setOpen] = useState(false);
   const leaves = leavesOf(s);
   const single = leaves.length === 1 ? leaves[0] : undefined;
@@ -119,15 +119,16 @@ function ServiceLine({ s, cohort, showRole, onEdit, onDelete }: { s: ServiceReco
         <strong className="u2-strong u2-svcline__name" title={s.Name}>
           {s.Name}
         </strong>
-        <span className="u2-muted">{groupLabel(s)}</span>
-        {showRole && <span>{[s.Role, s.Department].filter(Boolean).join(" · ") || "—"}</span>}
-        {cohort && <span>{single ? [single.componentName, single.batchName].filter(Boolean).join(" / ") || "—" : `${leaves.length} batches`}</span>}
-        <span>{single ? <ExpandList items={single.rates.map(rateText)} label="rates" /> : "—"}</span>
-        <span className="u2-muted">{single ? <ExpandList items={single.occurrences.map(occurrenceText)} label="occurrences" /> : "—"}</span>
+        <span className="u2-muted u2-svcline__more" data-label="Group">{groupLabel(s)}</span>
+        {showRole && <span className="u2-svcline__more" data-label="Role">{[s.Role, s.Department].filter(Boolean).join(" · ") || "—"}</span>}
+        {cohort && <span className="u2-svcline__more" data-label="Component / Batch">{single ? [single.componentName, single.batchName].filter(Boolean).join(" / ") || "—" : `${leaves.length} batches`}</span>}
+        <span className="u2-svcline__more" data-label="Rate">{single ? <ExpandList items={single.rates.map(rateText)} label="rates" /> : "—"}</span>
+        <span className="u2-muted u2-svcline__more" data-label="Occurrences">{single ? <ExpandList items={single.occurrences.map(occurrenceText)} label="occurrences" /> : "—"}</span>
         <span className="u2-rowactions">
           <Button size="sm" variant="ghost" onClick={() => onEdit(s)}>
             Edit
           </Button>
+          <LinkButton href={`/v2/management/enrollments?group=${encodeURIComponent(group)}&enroll=${encodeURIComponent(s.ServiceID)}`}>Enroll</LinkButton>
           <Button size="sm" variant="ghost" className="u2-danger-text" onClick={() => onDelete(s)}>
             Delete
           </Button>

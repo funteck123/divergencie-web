@@ -1,5 +1,6 @@
 "use client";
 
+import { DialogContent } from "@/ui2/components/DialogContent";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { placeCard, ringFor, type Box } from "@/ui2/lib/tourLayout";
@@ -60,7 +61,7 @@ export function GuideTour({ steps, onClose }: { steps: readonly TourStep[]; onCl
       <Dialog.Portal>
         <Dialog.Overlay className={ring ? "u2-portal u2-tour__catch" : "u2-portal u2-tour__catch u2-tour__catch--dim"} />
         {ring && <div className="u2-portal u2-tour__ring" aria-hidden="true" style={{ left: ring.x, top: ring.y, width: ring.w, height: ring.h }} />}
-        <Dialog.Content
+        <DialogContent
           ref={setCard}
           className="u2-portal u2-tour__card"
           style={pos ? { top: pos.top, left: pos.left } : { top: 0, left: 0, opacity: 0 }}
@@ -79,7 +80,7 @@ export function GuideTour({ steps, onClose }: { steps: readonly TourStep[]; onCl
             <Button size="sm" variant="ghost" disabled={i === 0} onClick={() => setI(i - 1)}>Back</Button>
             <Button size="sm" variant="primary" onClick={() => (last ? onClose() : setI(i + 1))}>{last ? "Done" : "Next"}</Button>
           </div>
-        </Dialog.Content>
+        </DialogContent>
       </Dialog.Portal>
     </Dialog.Root>
   );

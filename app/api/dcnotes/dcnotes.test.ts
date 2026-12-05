@@ -63,4 +63,15 @@ describe("DC Notes route", () => {
     expect((await r.json()).changed).toBe(1);
     expect((state.index[0] as { scope: string }).scope).toBe("a levels physics");
   });
+  it("also returns the syllabus chapters of the subjects the viewer may see (TKT-0449)", async () => {
+    const subjects = async () => [...new Set(((await (await GET(req("/api/dcnotes"))).json()).chapters ?? []).map((c: { subject: string }) => c.subject))];
+    expect(await subjects()).toEqual(["IGCSE Chemistry 0620"]); // STU-1 is enrolled in Chemistry only
+    const bio = ((await (await GET(req("/api/dcnotes"))).json()).chapters as { subject: string; chapter: string; title: string }[]).filter((c) => c.subject.includes("Chemistry"));
+    expect(bio.length).toBeGreaterThan(5);
+    expect(bio[0]).toMatchObject({ chapter: "1", scope: "igcse chemistry" });
+    state.session = { userId: "MGT-1", userType: "Management" };
+    const all = (await (await GET(req("/api/dcnotes"))).json()).chapters as { subject: string }[];
+    expect(new Set(all.map((c) => c.subject)).size).toBeGreaterThan(30);
+    expect((await (await GET(req("/api/dcnotes?id=nope"))).json()).chapters).toBeUndefined(); // one note: no chapter list
+  });
 });

@@ -1,5 +1,7 @@
 "use client";
 
+import { usePortalContainer } from "@/ui2/components/DialogContent";
+import { DateInput } from "@/ui2/components/DateInput";
 import * as Popover from "@radix-ui/react-popover";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -13,6 +15,7 @@ import "@/ui2/features/billing/billing.css";
 
 /** A person asks for a session to move. Shows the move when it happened, the request while it waits, else the form. */
 export function SuggestReschedule({ slot, userId, pending, onSubmitted }: { slot: ScheduleItem; userId: string; pending?: RescheduleRequest; onSubmitted: () => void }) {
+  const portalContainer = usePortalContainer();
   const [open, setOpen] = useState(false);
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
@@ -25,9 +28,9 @@ export function SuggestReschedule({ slot, userId, pending, onSubmitted }: { slot
       <Popover.Trigger asChild>
         <Button size="sm" variant="ghost">Suggest reschedule</Button>
       </Popover.Trigger>
-      <Popover.Portal>
+      <Popover.Portal container={portalContainer}>
         <Popover.Content className="u2-portal u2-approve" align="end" sideOffset={4}>
-          <Field label="New date"><TextInput type="date" value={date} onChange={(e) => setDate(e.target.value)} /></Field>
+          <Field label="New date"><DateInput value={date} onChange={(v) => setDate(v)} /></Field>
           <Field label="New time"><TextInput type="time" value={time} onChange={(e) => setTime(e.target.value)} /></Field>
           <div className="u2-approve__row">
             <Button

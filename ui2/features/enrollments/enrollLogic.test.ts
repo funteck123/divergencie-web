@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { failureMessage, pickService, ratesFor } from "./enrollLogic";
+import { actionPatch, appliesTo, enrollmentState, failureMessage, pickService, ratesFor } from "./enrollLogic";
 import type { ServiceRecord } from "@/ui2/queries/types";
 
 const svc: ServiceRecord = {
@@ -22,4 +22,31 @@ describe("enrollment form rules", () => {
   it("failure message lists each service with its reason", () => {
     expect(failureMessage([{ serviceId: "S1", message: "Already enrolled" }], 2, () => "Physics")).toBe("1 of 2 enrollment(s) failed — Physics: Already enrolled");
   });
+});
+
+describe("enrollment state (TKT-0517)", () => {
+  const today = "2026-12-05";
+  it("active, paused, ended", () => {
+    expect(enrollmentState({}, today)).toBe("active");
+    expect(enrollmentState({ PausedAt: "2026-12-05" }, today)).toBe("paused");
+    expect(enrollmentState({ PausedAt: "2026-12-06" }, today)).toBe("active");
+    expect(enrollmentState({ PausedAt: "", EndDate: "2026-12-04" }, today)).toBe("ended");
+    expect(enrollmentState({ PausedAt: "2026-11-01", EndDate: "2026-12-04" }, today)).toBe("ended");
+    expect(enrollmentState({ EndDate: "2026-12-05" }, today)).toBe("ended"); // ending today reads as ended at once
+    expect(enrollmentState({ EndDate: "2026-12-06" }, today)).toBe("active");
+  });
+  it("actions", () => {
+    expect(actionPatch("pause", today)).toEqual({ pausedAt: today });
+    expect(actionPatch("resume", today)).toEqual({ pausedAt: "" });
+    expect(actionPatch("end", today)).toEqual({ endDate: today });
+    expect(appliesTo("pause", "paused")).toBe(false);
+    expect(appliesTo("resume", "paused")).toBe(true);
+    expect(appliesTo("end", "ended")).toBe(false);
+  });
+});
+
+describe("rates for a flagged account (TKT-0530)", () => {
+  const svc = { ServiceID: "S", OptionalComponents: [{ Batches: [{ BatchID: "B", Rates: [{ RateID: "R1", Currency: "USD", Rate: 7, Group: "Staff" }, { RateID: "R2", Currency: "USD", Rate: 9, Group: "" }] }] }] } as never;
+  it("an unflagged teacher does not see a Staff-only rate", () => expect(ratesFor(svc, "B", "Teacher").map((r) => r.RateID)).toEqual(["R2"]));
+  it("a flagged account sees every rate", () => expect(ratesFor(svc, "B", "Teacher", true).map((r) => r.RateID)).toEqual(["R1", "R2"]));
 });

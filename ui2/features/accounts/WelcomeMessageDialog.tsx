@@ -1,5 +1,6 @@
 "use client";
 
+import { DialogContent } from "@/ui2/components/DialogContent";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useState } from "react";
 import { Button } from "@/ui2/components/Button";
@@ -44,7 +45,7 @@ export function WelcomeMessageDialog({ user, build, onClose }: { user: UserRecor
     <Dialog.Root open={!!user} onOpenChange={(o) => !o && !busy && close()}>
       <Dialog.Portal>
         <Dialog.Overlay className="u2-portal u2-dialog__overlay" />
-        <Dialog.Content className="u2-portal u2-dialog">
+        <DialogContent className="u2-portal u2-dialog">
           <Dialog.Title className="u2-dialog__title">Copy welcome message</Dialog.Title>
           <Dialog.Description asChild>
             <div className="u2-dialog__body">
@@ -89,7 +90,7 @@ export function WelcomeMessageDialog({ user, build, onClose }: { user: UserRecor
               </>
             )}
           </div>
-        </Dialog.Content>
+        </DialogContent>
       </Dialog.Portal>
     </Dialog.Root>
   );

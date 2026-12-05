@@ -1,5 +1,6 @@
 "use client";
 
+import { DialogContent } from "@/ui2/components/DialogContent";
 import * as Dialog from "@radix-ui/react-dialog";
 import type { ReactNode } from "react";
 import { IconButton } from "./Button";
@@ -14,7 +15,7 @@ export function Sheet({ open, onOpenChange, title, subtitle, children, footer, w
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay className="u2-portal u2-sheet__overlay" />
-        <Dialog.Content className={wide ? "u2-portal u2-sheet u2-sheet--wide" : "u2-portal u2-sheet"} aria-describedby={undefined}>
+        <DialogContent className={wide ? "u2-portal u2-sheet u2-sheet--wide" : "u2-portal u2-sheet"} aria-describedby={undefined}>
           <header className="u2-sheet__head">
             <div>
               <Dialog.Title className="u2-sheet__title">{title}</Dialog.Title>
@@ -28,7 +29,7 @@ export function Sheet({ open, onOpenChange, title, subtitle, children, footer, w
           </header>
           <div className="u2-sheet__body">{children}</div>
           {footer && <footer className="u2-sheet__foot">{footer}</footer>}
-        </Dialog.Content>
+        </DialogContent>
       </Dialog.Portal>
     </Dialog.Root>
   );

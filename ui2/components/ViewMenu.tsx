@@ -1,5 +1,6 @@
 "use client";
 
+import { usePortalContainer } from "@/ui2/components/DialogContent";
 import * as Popover from "@radix-ui/react-popover";
 import { useState } from "react";
 import { Button } from "@/ui2/components/Button";
@@ -18,6 +19,7 @@ export function ViewMenu({ label = "View", current, options, onChange, defaultSt
   onChange: (value: string) => void;
   defaultState?: ReturnType<typeof useDefaultView>;
 }) {
+  const portalContainer = usePortalContainer();
   const [open, setOpen] = useState(false);
   const now = options.find((o) => o.value === current) ?? options[0];
   const pinned = !!defaultState && defaultState.saved !== null && defaultState.isDefault;
@@ -26,7 +28,7 @@ export function ViewMenu({ label = "View", current, options, onChange, defaultSt
       <Popover.Trigger asChild>
         <Button size="sm" variant="ghost" aria-haspopup="dialog">{`${label}: ${now.label}`}</Button>
       </Popover.Trigger>
-      <Popover.Portal>
+      <Popover.Portal container={portalContainer}>
         <Popover.Content className="u2-portal u2-tt__panel u2-tt__panel--view" align="start" sideOffset={4} collisionPadding={8} aria-label={label}>
           <div className="u2-tt__sections" role="radiogroup" aria-label={label}>
             {options.map((o) => (

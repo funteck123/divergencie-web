@@ -5,7 +5,7 @@ import { useDeferredValue, useMemo, useState } from "react";
 import { parseAsString, useQueryState } from "nuqs";
 import { useDefaultView } from "@/ui2/lib/defaultView";
 import { toast } from "sonner";
-import { Button } from "@/ui2/components/Button";
+import { Button, LinkButton } from "@/ui2/components/Button";
 import { ConfirmDialog } from "@/ui2/components/ConfirmDialog";
 import { DataTable, type Column } from "@/ui2/components/DataTable";
 import type { ServiceRecord } from "@/ui2/queries/types";
@@ -62,12 +62,13 @@ export function ServicesView() {
       { id: "rates", header: "Rate", width: 170, cell: (s) => { const l = leavesOf(s); return l.length === 1 ? <ExpandList items={l[0]?.rates.map(rateText) ?? []} label="rates" /> : "—"; } },
       { id: "occ", header: "Occurrences", width: 190, cell: (s) => { const l = leavesOf(s); return l.length === 1 ? <ExpandList items={l[0]?.occurrences.map(occurrenceText) ?? []} label="occurrences" /> : "—"; } },
       {
-        id: "actions", header: "", title: "Actions", width: 120,
+        id: "actions", header: "", title: "Actions", width: 200,
         cell: (s) => (
           <span className="u2-rowactions">
             <Button size="sm" variant="ghost" onClick={() => setSheet({ mode: "edit", service: s })}>
               Edit
             </Button>
+            <LinkButton href={`/v2/management/enrollments?group=${encodeURIComponent(g)}&enroll=${encodeURIComponent(s.ServiceID)}`}>Enroll</LinkButton>
             <Button size="sm" variant="ghost" className="u2-danger-text" onClick={() => setDeleting(s)}>
               Delete
             </Button>

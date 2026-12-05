@@ -18,6 +18,7 @@ export interface FormValues {
   timezone: string;
   role: string;
   title: string;
+  enrollAnyService: boolean;
   passportNumber: string;
   whatsappNumber: string;
   parentWhatsappNumber: string;
@@ -58,6 +59,7 @@ export function initialValues(user: UserRecord): FormValues {
     timezone: normalizeTimezone(user.Timezone),
     role: user.Role || "",
     title: user.Title || "",
+    enrollAnyService: user.EnrollAnyService === true,
     passportNumber: user.PassportNumber || "",
     whatsappNumber: formatInternationalNumber(user.WhatsAppNumber) || "",
     parentWhatsappNumber: formatInternationalNumber(user.ParentWhatsAppNumber) || "",
@@ -90,6 +92,7 @@ export function initialValues(user: UserRecord): FormValues {
 export function buildPatchFields(user: UserRecord, v: FormValues): Record<string, unknown> {
   const f: Record<string, unknown> = { name: v.name, username: v.username, currency: v.currency };
   if (user.Status !== "Converted") f.status = v.status;
+  f.enrollAnyService = v.enrollAnyService; // TKT-0530
   if (ROLE_ELIGIBLE.includes(user.UserType)) {
     f.role = v.role;
     f.title = v.title;

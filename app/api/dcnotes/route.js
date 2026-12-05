@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireManagement, requireSession } from "@/lib/authz";
 import { readCollections } from "@/lib/db";
+import { chaptersFor } from "@/lib/dcNotesChapters";
 import { MANAGEMENT_ONLY, enrolledScopeKeys, mayView, scopeKey } from "@/lib/dcNotesScope";
 import { NOTES_USER, getBoard, putAsset, readNotesIndex, saveBoard, writeNotesIndex } from "@/lib/whiteboard/wbStore";
 import { MAX_BODY_BYTES, WB_ID, validBoard } from "@/lib/whiteboard/wbRules";
@@ -22,7 +23,8 @@ export async function GET(req) {
       keys = enrolledScopeKeys(session.userId, db.enrollments, db.services);
     }
     const notes = (await readNotesIndex()).filter((n) => mayView(n, keys));
-    if (!id) return NextResponse.json({ notes });
+    // every syllabus chapter of the subjects this viewer may see, so the page can show the chapters that have no notes yet
+    if (!id) return NextResponse.json({ notes, chapters: chaptersFor(keys) });
     if (!WB_ID.test(id)) return NextResponse.json({ error: "Bad note id." }, { status: 400 });
     if (!notes.some((n) => n.id === id)) return NextResponse.json({ error: "No such note." }, { status: 404 });
     const board = await getBoard(NOTES_USER, id);

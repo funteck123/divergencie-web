@@ -189,6 +189,10 @@ export default function DashboardShell({ allowedType, children }) {
           </button>
         </div>
       </header>
+      {/* The classic view is discontinued (5 Dec 2026, docs/classic-ui-discontinued.md). */}
+      <div className="px-6 py-2 text-sm" style={{ background: "var(--panel-2)", color: "var(--muted)" }} role="note">
+        This classic view is discontinued. It gets no new features. Use the New UI button above.
+      </div>
       <div className="p-6 max-w-6xl mx-auto">{children(user)}</div>
     </main>
   );

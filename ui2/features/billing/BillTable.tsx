@@ -175,6 +175,8 @@ export function BillTable({ kind, users, services, viewsInto }: { kind: BillKind
         </Button>
       ) : nameOfService(String(r.ServiceID), r.BatchID)),
     },
+    // TKT-0524: Batch is a column, so it can be grouped on at any level and filtered like the others.
+    { id: "batch", header: "Batch", width: 70, sortValue: (r) => batchOf(r), tip: (r) => batchOf(r), cell: (r) => batchOf(r) || "—" },
     { id: "period", header: "Period", width: 76, valueLabel: periodKeyLabel, sortValue: (r) => periodKey(r), cell: (r) => `${r.Month}/${r.Year}` },
     {
       id: "amount", header: "Amount", width: 124, numeric: true, sortValue: (r) => Number(r.Amount),
@@ -317,7 +319,7 @@ export function BillTable({ kind, users, services, viewsInto }: { kind: BillKind
           })}
         </div>
       ) : mode === "table" ? (
-        <DataTable caption={`${k.noun}s`} rows={rows} columns={columns} rowKey={idOf} loading={isPending} toolsInto={toolsSlot} makeDefaultGroup={false} onGrouping={setTableGroup} initialSort={{ id: "period", dir: "desc" }} emptyText={all.length === 0 ? "None generated yet." : `No ${k.noun}s match this filter.`} card={card} />
+        <DataTable caption={`${k.noun}s`} rows={rows} columns={columns} rowKey={idOf} loading={isPending} toolsInto={toolsSlot} onGrouping={setTableGroup} initialSort={{ id: "period", dir: "desc" }} emptyText={all.length === 0 ? "None generated yet." : `No ${k.noun}s match this filter.`} card={card} />
       ) : (
         groups.map((g) => {
           const isClosed = mode === "person" ? !closed.has(g.key) : closed.has(g.key);

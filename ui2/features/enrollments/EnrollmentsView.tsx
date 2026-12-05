@@ -10,13 +10,15 @@ import { formatDate } from "@/lib/formatDate";
 import { Button } from "@/ui2/components/Button";
 import { ConfirmDialog } from "@/ui2/components/ConfirmDialog";
 import { DataTable, type Column } from "@/ui2/components/DataTable";
-import { useDeleteEnrollment, useEnrollments } from "@/ui2/queries/enrollments";
+import { useDeleteEnrollment, useEnrollments, useUpdateEnrollment } from "@/ui2/queries/enrollments";
 import { useServices } from "@/ui2/queries/services";
 import type { EnrollmentRecord, ServiceRecord, UserRecord } from "@/ui2/queries/types";
 import { useUsers } from "@/ui2/queries/users";
 import "@/ui2/features/accounts/accounts.css";
 import { ALL_GROUPS } from "@/ui2/features/services/serviceForm";
-import { batchesFor } from "./enrollLogic";
+import { actionPatch, batchesFor, enrollmentState, todayLocal } from "./enrollLogic";
+import { EnrollBulkBar } from "./EnrollBulkBar";
+import "./enrollments.css";
 import { EnrollmentEditSheet } from "./EnrollmentEditSheet";
 import { EnrollSheet } from "./EnrollSheet";
 
@@ -33,10 +35,24 @@ export function EnrollmentsView() {
   const services = useServices();
   const enrollments = useEnrollments();
   const del = useDeleteEnrollment();
+  const update = useUpdateEnrollment();
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
+  const [ending, setEnding] = useState<Row | null>(null);
+  const today = todayLocal();
+  const pauseToggle = async (r: Row, resume: boolean) => {
+    try {
+      await update.mutateAsync({ enrolmentId: r.EnrolmentID, patch: actionPatch(resume ? "resume" : "pause", today) });
+      toast.success(resume ? "Enrollment resumed." : "Enrollment paused. Hidden from the schedule.");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not save.");
+    }
+  };
   const [group, setGroup] = useQueryState("group", parseAsString.withDefault("Student"));
   const [q, setQ] = useQueryState("q", parseAsString.withDefault(""));
   const deferredQ = useDeferredValue(q);
   const [enrolling, setEnrolling] = useState(false);
+  // TKT-0528: the Enroll button of a service on the Services page arrives here with ?enroll=<ServiceID> and opens the sheet with that service chosen
+  const [enrollService, setEnrollService] = useQueryState("enroll", parseAsString.withDefault(""));
   const [editing, setEditing] = useState<EnrollmentRecord | null>(null);
   const [removing, setRemoving] = useState<Row | null>(null);
 
@@ -65,26 +81,51 @@ export function EnrollmentsView() {
   const columns = useMemo<Column<Row>[]>(
     () => [
       { id: "person", header: "Person", width: 170, sortValue: (r) => r._person, tip: (r) => r._person, cell: (r) => <strong className="u2-strong">{r._person}</strong> },
-      { id: "service", header: "Service", sortValue: (r) => r._service, tip: (r) => r._service, cell: (r) => r._service },
+      { id: "service", header: "Service", sortValue: (r) => r._service, tip: (r) => r._service, cell: (r) => {
+        const st = enrollmentState(r, today);
+        const note = typeof r.AdminNote === "string" ? r.AdminNote : "";
+        return (
+          <>
+            <span className={`u2-estate u2-estate--${st}`} title={st[0]!.toUpperCase() + st.slice(1)} aria-hidden="true" />
+            <span className="u2-visually-hidden">{st}: </span>
+            {r._service}
+            {note && <span className="u2-enote" title={note} aria-label={`Note: ${note}`}>Note</span>}
+          </>
+        );
+      } },
       { id: "batch", header: "Batch", width: 90, sortValue: (r) => r._batch, cell: (r) => r._batch },
       { id: "rate", header: "Rate", width: 110, numeric: true, sortValue: (r) => r._rate, cell: (r) => r._rate || "Not set" },
       { id: "start", header: "Start", width: 110, numeric: true, sortValue: (r) => r.StartDate ?? "", cell: (r) => (r.StartDate ? (formatDate(r.StartDate) as string) : "Not set") },
       { id: "end", header: "End", width: 110, numeric: true, sortValue: (r) => r.EndDate ?? "", cell: (r) => (r.EndDate ? (formatDate(r.EndDate) as string) : "Ongoing") },
       {
-        id: "actions", header: "", title: "Actions", width: 156,
-        cell: (r) => (
+        id: "actions", header: "", title: "Actions", width: 300,
+        cell: (r) => {
+          const st = enrollmentState(r, today);
+          return (
           <span className="u2-rowactions">
             <Button size="sm" variant="ghost" onClick={() => setEditing(r)}>
               Edit
             </Button>
+            {st !== "ended" && (
+              <Button size="sm" variant="ghost" onClick={() => void pauseToggle(r, st === "paused")}>
+                {st === "paused" ? "Resume" : "Pause"}
+              </Button>
+            )}
+            {st !== "ended" && (
+              <Button size="sm" variant="ghost" onClick={() => setEnding(r)}>
+                End
+              </Button>
+            )}
             <Button size="sm" variant="ghost" className="u2-danger-text" onClick={() => setRemoving(r)}>
               Delete
             </Button>
           </span>
-        ),
+          );
+        },
       },
     ],
-    [],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [today],
   );
 
   // TKT-0458: one person's enrollments close into one line. A value shows on that line only when all of their rows agree on it.
@@ -119,7 +160,7 @@ export function EnrollmentsView() {
       <h1>Enrollments</h1>
       <div className="u2-seg" role="tablist" aria-label="Enrollment group">
         {ALL_GROUPS.map((name) => (
-          <button key={name} type="button" role="tab" aria-selected={name === g} className="u2-seg__btn" onClick={() => void setGroup(name)}>
+          <button key={name} type="button" role="tab" aria-selected={name === g} className="u2-seg__btn" onClick={() => { setSelected(new Set()); void setGroup(name); }}>
             {name}
             <span className="u2-seg__count">{counts.get(name) ?? 0}</span>
           </button>
@@ -130,16 +171,30 @@ export function EnrollmentsView() {
         {tools.slotEl}
       </div>
 
+      {selected.size > 0 && <EnrollBulkBar selected={rows.filter((r) => selected.has(r.EnrolmentID))} onClear={() => setSelected(new Set())} />}
       {failed ? (
         <div role="alert" className="u2-errorbox">
           Could not load enrollments: {failed.message}
         </div>
       ) : (
-        <DataTable toolsInto={tools.slot} caption={`${g} enrollments`} toolbarEnd={<Button variant="primary" onClick={() => setEnrolling(true)}>Enroll a {g}</Button>} rows={rows} columns={columns} rowKey={(r) => r.EnrolmentID} nest={nest} loading={loading} initialSort={{ id: "person", dir: "asc" }} emptyText={`No ${g.toLowerCase()} enrollments yet.`} />
+        <DataTable toolsInto={tools.slot} caption={`${g} enrollments`} toolbarEnd={<Button variant="primary" onClick={() => setEnrolling(true)}>Enroll a {g}</Button>} rows={rows} columns={columns} rowKey={(r) => r.EnrolmentID} selected={selected} onSelectedChange={setSelected} nest={nest} loading={loading} initialSort={{ id: "person", dir: "asc" }} emptyText={`No ${g.toLowerCase()} enrollments yet.`} />
       )}
 
-      <EnrollSheet open={enrolling} group={g} people={people.filter((u) => roleGroupOf(u) === g)} services={svcList} onClose={() => setEnrolling(false)} />
+      <EnrollSheet open={enrolling || (!!enrollService && !services.isPending && !users.isPending)} group={g} initialServiceId={enrollService || undefined} people={people.filter((u) => roleGroupOf(u) === g)} services={svcList} onClose={() => { setEnrolling(false); void setEnrollService(null); }} />
       <EnrollmentEditSheet enrollment={editing} users={people} services={svcList} onClose={() => setEditing(null)} />
+      <ConfirmDialog
+        open={!!ending}
+        onOpenChange={(o) => !o && setEnding(null)}
+        title="End enrollment?"
+        description={ending ? `End ${ending._person}'s enrollment in ${ending._service} today (${today})? It leaves the schedule from tomorrow.` : ""}
+        confirmLabel="Yes, end"
+        danger
+        onConfirm={async () => {
+          if (!ending) return;
+          await update.mutateAsync({ enrolmentId: ending.EnrolmentID, patch: actionPatch("end", today) });
+          toast.success("Enrollment ended.");
+        }}
+      />
       <ConfirmDialog
         open={!!removing}
         onOpenChange={(o) => !o && setRemoving(null)}

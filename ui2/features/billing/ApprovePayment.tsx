@@ -1,5 +1,6 @@
 "use client";
 
+import { usePortalContainer } from "@/ui2/components/DialogContent";
 import * as Popover from "@radix-ui/react-popover";
 import { useState } from "react";
 import { Button } from "@/ui2/components/Button";
@@ -11,6 +12,7 @@ import "./billing.css";
  * that is still due. Same three steps as the classic control (Mark paid, then Full or Partial, then Confirm).
  */
 export function ApprovePayment({ onApprove, label = "Mark paid" }: { onApprove: (inrDue: number) => Promise<void>; label?: string }) {
+  const portalContainer = usePortalContainer();
   const [open, setOpen] = useState(false);
   const [partial, setPartial] = useState(false);
   const [due, setDue] = useState("0");
@@ -38,7 +40,7 @@ export function ApprovePayment({ onApprove, label = "Mark paid" }: { onApprove: 
           {label}
         </Button>
       </Popover.Trigger>
-      <Popover.Portal>
+      <Popover.Portal container={portalContainer}>
         <Popover.Content className="u2-portal u2-approve" align="end" sideOffset={4}>
           {partial ? (
             <>

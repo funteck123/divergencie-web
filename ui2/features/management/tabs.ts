@@ -17,4 +17,5 @@ export const MANAGEMENT_SECTIONS = [
   { slug: "audit-log", label: "Audit Log", built: true },
 ] as const;
 
-export const MANAGEMENT_TABS: readonly ShellTab[] = MANAGEMENT_SECTIONS.map((s) => ({ href: `/v2/management/${s.slug}`, label: s.label }));
+/** TKT-0520: Tickets is not a tab: it opens from the "+ | Tickets" control in the top bar. The /v2/management/tickets page still works as a direct link. */
+export const MANAGEMENT_TABS: readonly ShellTab[] = MANAGEMENT_SECTIONS.filter((s) => s.slug !== "tickets").map((s) => ({ href: `/v2/management/${s.slug}`, label: s.label }));

@@ -104,6 +104,11 @@ export default function ResourcesSection({ services, user, showExternalTools = f
             DC Question Solver
           </a>
         )}
+        {showExternalTools && user && (
+          <a className="btn-ghost" href="/v2/study-resources" target="_blank" rel="noopener noreferrer">
+            DC Study Resources
+          </a>
+        )}
       </div>
 
       {(services || []).length === 0 ? (

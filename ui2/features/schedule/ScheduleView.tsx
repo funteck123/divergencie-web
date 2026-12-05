@@ -1,5 +1,6 @@
 "use client";
 
+import { DateInput } from "@/ui2/components/DateInput";
 import { HowTo } from "@/ui2/features/docs/HowTo";
 import { useToolsSlot } from "@/ui2/components/ToolsSlot";
 import Image from "next/image";
@@ -159,7 +160,7 @@ function OfferSlot({ items, openIds, services, loading }: { items: readonly Sche
         <Field label="Service">
           <Combobox value={serviceId} onChange={setServiceId} placeholder="Select service…" options={eligible.map((s) => ({ value: s.ServiceID, label: s.Name }))} />
         </Field>
-          <Field label="Date"><TextInput type="date" value={date} onChange={(e) => setDate(e.target.value)} required /></Field>
+          <Field label="Date"><DateInput value={date} onChange={(v) => setDate(v)} required /></Field>
           <Field label="Time" hint="IST (India)"><TextInput type="time" value={time} onChange={(e) => setTime(e.target.value)} required /></Field>
           <Field label="Duration (hrs)"><TextInput type="number" step="0.5" value={duration} onChange={(e) => setDuration(e.target.value)} /></Field>
           <Field label="Instructor"><TextInput value={facilitator} onChange={(e) => setFacilitator(e.target.value)} /></Field>

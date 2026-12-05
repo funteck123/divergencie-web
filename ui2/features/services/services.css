@@ -33,4 +33,17 @@
   .u2-batch__facts dd { margin: 0; }
   .u2-batch__facts ul { margin: 0; padding-left: 1.1em; display: grid; gap: 2px; color: var(--u2-color-text); }
   .u2-expand__list { margin: 4px 0 0; padding-left: var(--u2-space-3); font-size: var(--u2-text-md); color: var(--u2-color-text); }
-  @media (max-width: 1023px) { .u2-svcline { grid-template-columns: 28px 84px 1fr auto; } .u2-svcline > :nth-child(n+4):not(:last-child) { display: none; } }}
+  /* TKT-0527: a narrower screen keeps every value. The columns that do not fit move under the name as small "Label: value" lines; nothing is hidden. */
+  @media (max-width: 1023px) {
+    .u2-svcline { grid-template-columns: 28px 84px minmax(0, 1fr) auto; row-gap: 2px; }
+    .u2-svcline--head { display: none; }
+    .u2-svcline > :last-child { grid-column: 4; grid-row: 1; }
+    .u2-svcline > .u2-svcline__more { grid-column: 3 / -1; font-size: var(--u2-text-xs); display: flex; flex-wrap: wrap; gap: var(--u2-space-1); }
+    .u2-svcline > .u2-svcline__more::before { content: attr(data-label) ":"; color: var(--u2-color-text-muted); font-weight: var(--u2-weight-semibold); flex: none; }
+    .u2-svcline > .u2-svcline__more:empty { display: none; }
+  }
+  /* on a phone the Edit and Delete buttons take their own line under the values, so the name keeps its room */
+  @media (max-width: 767px) {
+    .u2-svcline { grid-template-columns: 28px 76px minmax(0, 1fr); }
+    .u2-svcline > :last-child { grid-column: 3; grid-row: auto; }
+  }}

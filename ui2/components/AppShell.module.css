@@ -40,3 +40,7 @@
 /* On a phone the wordmark and icon are smaller, so they do not run into the two buttons (checked at 360 and 320 px). */
 @media (max-width: 480px) { :global(:not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#)) .brand img { width: 30px; height: auto; } :global(:not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#)) .wordmark { font-size: var(--u2-text-lg); letter-spacing: -0.4px; } :global(:not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#)) .brand { gap: var(--u2-space-1); } }
 @media (max-width: 340px) { :global(:not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#)) .brand img { width: 26px; height: auto; } :global(:not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#)) .wordmark { font-size: var(--u2-text-sm); } :global(:not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#)) .bar { gap: var(--u2-space-2); padding: 0 var(--u2-space-3); } }
+/* TKT-0520: Management's "+ | Tickets" split control: two buttons that read as one. */
+:global(:not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#)) .split { display: inline-flex; align-items: center; }
+:global(:not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#)) .split > button:first-child { border-top-right-radius: 0; border-bottom-right-radius: 0; font-weight: var(--u2-weight-semibold); }
+:global(:not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#)) .split > button + button { border-top-left-radius: 0; border-bottom-left-radius: 0; border-left-width: 0; }

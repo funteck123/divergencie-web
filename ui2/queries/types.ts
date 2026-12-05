@@ -23,6 +23,8 @@ export interface UserRecord {
   PassportNumber?: string;
   /** TKT-0500: Mr, Ms, Mrs or Dr, how students see this teacher or staff member. */
   Title?: string;
+  /** TKT-0530: may be enrolled in any service, whatever it is open to (Management sets it on a few accounts). */
+  EnrollAnyService?: boolean;
   TimesheetURL?: string;
   ProgressTrackerURL?: string;
   WorkFolderURL?: string;
@@ -105,6 +107,10 @@ export interface EnrollmentRecord {
   Currency?: string;
   StartDate?: string;
   EndDate?: string;
+  /** TKT-0515: the date it was paused ("" or missing: not paused). Hidden from the person's schedule while paused. */
+  PausedAt?: string;
+  /** TKT-0518: note by Management, not shown to the person. */
+  AdminNote?: string;
   [key: string]: unknown;
 }
 

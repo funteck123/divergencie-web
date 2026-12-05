@@ -42,10 +42,10 @@ def main():
             else: out[tag]["my_tickets_button"] = s.page.get_by_role("button", name="My tickets").count()
     print(json.dumps(out, indent=1))
     ph = out["mgmt_phone"]; names = [b["t"] for b in ph["buttons"]]
-    assert names == ["Report issue", "Sign out"], names
+    assert names == ["+", "Tickets", "Sign out"], names  # TKT-0520: Report an Issue is the "+" of the split control
     assert len({b["h"] for b in ph["buttons"]}) == 1 and len({b["y"] for b in ph["buttons"]}) == 1, ph["buttons"]
     assert ph["menu_button"] == 0 and ph["my_tickets_anywhere"] == 0 and not ph["hOverflow"]
-    d = out["mgmt_desktop"]; assert [b["t"] for b in d["buttons"]] == ["Report an Issue", "Sign out"] and d["my_tickets_anywhere"] == 0, d["buttons"]
+    d = out["mgmt_desktop"]; assert [b["t"] for b in d["buttons"]] == ["+", "Tickets", "Sign out"] and d["my_tickets_anywhere"] == 0, d["buttons"]
     assert out["grey_billing"]["n"] == 0 and out["grey_accounts"]["n"] == 0, (out["grey_billing"], out["grey_accounts"])
     assert out["student_desktop"].get("my_tickets_button") == 1 and out["student_phone"].get("menu_has_my_tickets") == 1
     assert out["student_desktop"]["grey"] > 0, "the student pages must keep their grey: the white scope is for the admin portal only"

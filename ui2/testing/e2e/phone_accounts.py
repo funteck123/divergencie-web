@@ -12,8 +12,8 @@ def main():
         s.page.get_by_role("list", name=re.compile("accounts", re.I)).first.wait_for(timeout=60000)
         card = s.page.locator(".u2-acctcard").first
         out["card_buttons"] = [b.inner_text() for b in card.get_by_role("button").all()]
-        out["report_in_bar"] = s.page.locator("header").get_by_role("button", name="Report issue").count()
-        s.page.locator("header").get_by_role("button", name="Report issue").click()
+        out["report_in_bar"] = s.page.locator("header").get_by_role("button", name="Report an Issue").count()
+        s.page.locator("header").get_by_role("button", name="Report an Issue").click()
         out["report_dialog"] = s.page.get_by_label("What went wrong?").count()
         s.page.keyboard.press("Escape")
         card.get_by_role("button", name="Delete").click()

@@ -7,8 +7,8 @@ import accounts_journey as A, services_journey as SV, schedule_journey as SJ, bi
 PAGES = ["accounts", "services", "schedule", "enrollments", "billing", "recordings", "tickets", "notifications", "applications", "pipeline"]
 JS = """() => {
   const nav = document.querySelector('nav[aria-label="Sections"]'); const tabs = [...nav.querySelectorAll('a')];
-  const cur = nav.querySelector('[aria-current=page]').getBoundingClientRect(); const nb = nav.getBoundingClientRect();
-  const out = { oneLineTabs: new Set(tabs.map(t => Math.round(t.getBoundingClientRect().top))).size === 1, currentInView: cur.left >= nb.left - 1 && cur.right <= nb.right + 1, hscroll: document.documentElement.scrollWidth - document.documentElement.clientWidth, apart: [] };
+  const curEl = nav.querySelector('[aria-current=page]'); const cur = curEl ? curEl.getBoundingClientRect() : null; /* TKT-0520: Tickets is no tab, its page has no open tab */ const nb = nav.getBoundingClientRect();
+  const out = { oneLineTabs: new Set(tabs.map(t => Math.round(t.getBoundingClientRect().top))).size === 1, currentInView: !cur || (cur.left >= nb.left - 1 && cur.right <= nb.right + 1), hscroll: document.documentElement.scrollWidth - document.documentElement.clientWidth, apart: [] };
   for (const slot of document.querySelectorAll('.u2-tools-slot')) {
     if (!slot.children.length) continue;
     const bar = slot.parentElement; const kids = [...bar.children].filter(k => k.getBoundingClientRect().height > 0 && !(k.matches('.u2-tools-slot') && !k.children.length));

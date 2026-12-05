@@ -7,11 +7,9 @@ import { applyOptimistic } from "./optimistic";
 import type { Credentials, UserRecord } from "./types";
 
 /** All accounts. One cached list feeds every Accounts view; changes patch it in place (no refetch needed). */
+export const usersQuery = { queryKey: keys.users, queryFn: async () => await apiList<UserRecord>("/api/users", "users") };
 export function useUsers() {
-  return useQuery({
-    queryKey: keys.users,
-    queryFn: async () => await apiList<UserRecord>("/api/users", "users"),
-  });
+  return useQuery(usersQuery);
 }
 
 export interface PatchResult {

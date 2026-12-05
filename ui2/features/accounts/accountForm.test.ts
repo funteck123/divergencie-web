@@ -11,7 +11,7 @@ describe("edit body (mirrors the classic EditAccountForm)", () => {
   it("sends every Student field and never the password when it is blank", () => {
     const f = buildPatchFields(student, initialValues(student));
     expect(Object.keys(f).sort()).toEqual(
-      ["name", "username", "currency", "status", "course", "batch", "whatsappNumber", "parentWhatsappNumber", "parentEmail", "email", "school", "location", "notes", "gender", "helpWanted", "subjects", "heardAbout", "scoreAStar", "referrerName", "referrerUserId", "timesheetUrl", "progressTrackerUrl", "groupSent", "gcrSent", "scheduleSent", "timezone"].sort(),
+      ["name", "username", "currency", "status", "enrollAnyService", "course", "batch", "whatsappNumber", "parentWhatsappNumber", "parentEmail", "email", "school", "location", "notes", "gender", "helpWanted", "subjects", "heardAbout", "scoreAStar", "referrerName", "referrerUserId", "timesheetUrl", "progressTrackerUrl", "groupSent", "gcrSent", "scheduleSent", "timezone"].sort(),
     );
     expect(f.groupSent).toBe(true);
     expect(f.whatsappNumber).toBe("+919876543210");

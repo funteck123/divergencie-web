@@ -1,5 +1,7 @@
 # DCP1 — Education Management System
 
+> **The classic UI is discontinued (5 Dec 2026).** It gets no new features. All work goes into the new UI (`ui2/`, `app/v2/`). See `docs/classic-ui-discontinued.md`.
+
 A working local build of the DCP1 UML blueprint (v3). Next.js for both
 frontend and backend, a single JSON file (`data/db.json`) as the datastore.
 

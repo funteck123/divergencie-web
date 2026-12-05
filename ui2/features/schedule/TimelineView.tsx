@@ -1,10 +1,11 @@
 "use client";
 
+import { DateInput } from "@/ui2/components/DateInput";
 import { useMemo, useState } from "react";
 import { todayDateStr } from "@/lib/client";
 import { formatDate } from "@/lib/formatDate";
 import { Button } from "@/ui2/components/Button";
-import { TextInput } from "@/ui2/components/Field";
+import { } from "@/ui2/components/Field";
 import type { RescheduleRequest, ScheduleItem } from "@/ui2/queries/types";
 import { RescheduleCell } from "./RescheduleCell";
 import { dayTimeline } from "./scheduleLogic";
@@ -32,7 +33,7 @@ export function TimelineView({ items, requests }: { items: readonly ScheduleItem
     <div className="u2-rows">
       <div className="u2-inline u2-inline--center u2-inline--wrap">
         <Button size="sm" variant="ghost" onClick={() => setDate(addDays(date, -1))}>← Previous day</Button>
-        <div className="u2-minw"><TextInput type="date" aria-label="Day" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} /></div>
+        <div className="u2-minw"><DateInput aria-label="Day" value={date} onChange={(v) => v && setDate(v)} /></div>
         <Button size="sm" variant="ghost" onClick={() => setDate(addDays(date, 1))}>Next day →</Button>
         <Button size="sm" variant="ghost" onClick={() => setDate(todayDateStr() as string)}>Today</Button>
         <span className="u2-muted">{formatDate(date) as string}, India time (IST)</span>

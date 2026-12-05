@@ -5,11 +5,9 @@ import { apiFetch, apiList } from "./client";
 import { keys } from "./keys";
 import type { ServiceRecord } from "./types";
 
+export const servicesQuery = { queryKey: keys.services, queryFn: async () => await apiList<ServiceRecord>("/api/services", "services") };
 export function useServices() {
-  return useQuery({
-    queryKey: keys.services,
-    queryFn: async () => await apiList<ServiceRecord>("/api/services", "services"),
-  });
+  return useQuery(servicesQuery);
 }
 
 /** Create (no serviceId) or save (serviceId, wholesale PATCH: the body must carry the whole tree). The reply replaces the cached record. */

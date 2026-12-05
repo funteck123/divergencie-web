@@ -54,7 +54,7 @@ def main():
         s.page.get_by_role("option", name="Cambridge IGCSE 0580 Maths").click()
         s.page.get_by_label("Rate", exact=True).nth(1).click()
         s.page.get_by_role("option", name=re.compile("INR 4000")).click()
-        s.page.get_by_label("Start date").fill("2026-10-01")
+        s.page.get_by_label("Start date").fill("01/10/2026")
         s.page.get_by_role("button", name=re.compile("^Enroll into 2 services")).click()
         s.page.get_by_text(re.compile("^Enrolled")).wait_for()
         line = s.page.get_by_role("button", name=re.compile("Zara Malik"))  # TKT-0458: two enrollments of one person close into one line
@@ -64,7 +64,7 @@ def main():
         rows = s.page.locator("tbody tr", has=s.page.get_by_role("button", name="Edit", exact=True))
         # edit
         rows.first.get_by_role("button", name="Edit").click()
-        s.page.get_by_label("End date").fill("2026-12-01")
+        s.page.get_by_label("End date").fill("01/12/2026")
         s.page.get_by_role("button", name="Save", exact=True).click()
         s.page.get_by_text("Enrollment saved.").wait_for()
         # delete

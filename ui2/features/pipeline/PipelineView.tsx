@@ -130,9 +130,9 @@ export function PipelineView() {
     { id: "service", header: "Service", sortValue: (t) => t._service, tip: (t) => t._service, cell: (t) => t._service },
     { id: "progress", header: "Progress", width: 330, sortValue: (t) => t.Status, cell: (t) => <StepIndicator steps={TRIAL_STEPS} currentIndex={trialStepIndex(t)} deadEnd={trialDeadEnd(t)} /> },
     { id: "when", header: "Scheduled", width: 150, sortValue: (t) => t._at, tip: (t) => { const s = slotOf(t.ScheduleItemID); return s ? `${formatDate(s.Date) as string} at ${s.Time}, ${s.Facilitator || "no instructor set"}` : undefined; }, cell: (t) => { const s = slotOf(t.ScheduleItemID); return s ? `${formatDate(s.Date) as string} at ${s.Time}` : "—"; } },
-    { id: "feedback", header: "Feedback", width: 120, tip: (t) => t.Feedback, cell: (t) => t.Feedback || "—" },
+    { id: "feedback", header: "Feedback", width: 110, tip: (t) => t.Feedback, cell: (t) => t.Feedback || "—" },
     { id: "invoice", header: "Invoice", width: 76, cell: (t) => { const inv = invoiceFor(t); return inv ? <Badge kind={inv.Status === "Sent" || inv.Status === "Paid" ? "success" : "neutral"}>{inv.Status}</Badge> : "—"; } },
-    { id: "account", header: "Account", width: 190, cell: (t) => accountCell(t.TrialAccID) },
+    { id: "account", header: "Account", width: 175, cell: (t) => accountCell(t.TrialAccID) },
     {
       id: "actions", header: "", title: "Actions", width: 200,
       cell: (t) => { const slot = slotOf(t.ScheduleItemID); return (

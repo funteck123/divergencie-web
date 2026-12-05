@@ -4,11 +4,12 @@ import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type Rea
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/ui2/components/Button";
 import type { SessionUser } from "@/ui2/components/RequireUser";
-import { digitizeUpload, fetchAndDigitize, getMistakes, getPaper, gradeStructured, loadLibraryBundle, loadMyAttempts, loadStructured, postAttempt, postMistakes, yearlyDigitizeMcq } from "@/ui2/queries/solver";
+import { digitizeUpload, fetchAndDigitize, getMistakes, getPaper, gradeStructured, loadMyAttempts, loadStructured, postAttempt, postMistakes, yearlyDigitizeMcq } from "@/ui2/queries/solver";
 import { LibraryStage, type PickedPaper } from "./LibraryStage";
 import { ProgressStage } from "./ProgressStage";
 import { MiniTracker } from "./MiniTracker";
-import { readBundle, writeBundle } from "./bundleCache";
+import { readBundle } from "./bundleCache";
+import { solverLibraryQuery } from "./bundleQuery";
 import { TeacherCheckStage } from "./TeacherCheckStage";
 import { QuizStage, type GradingStatus } from "./QuizStage";
 import { ExamEndedStage, SelfMarkStage } from "./SelfMarkStage";
@@ -58,11 +59,7 @@ export function SolverView({ user }: { user: SessionUser }) {
   const canCheck = user.UserType === "Teacher" || user.UserType === "Management"; // TKT-0445
   // TKT-0453: show the last copy of the library at once and refresh it in the background (the service takes 4 to 12 seconds to answer).
   const savedBundle = useMemo(() => (typeof window === "undefined" ? null : readBundle(account)), [account]);
-  const bundleQ = useQuery({
-    queryKey: ["solver-library"] as const,
-    queryFn: async () => { const b = await loadLibraryBundle(true); writeBundle(account, b); return b; },
-    ...(savedBundle ? { initialData: savedBundle.bundle, initialDataUpdatedAt: savedBundle.at } : {}),
-  });
+  const bundleQ = useQuery(solverLibraryQuery(account, savedBundle));
   const bundle = bundleQ.data;
   const qc = useQueryClient();
   const mineQ = useQuery({ queryKey: ["solver-mine", account] as const, queryFn: () => loadMyAttempts(account), enabled: !!account });

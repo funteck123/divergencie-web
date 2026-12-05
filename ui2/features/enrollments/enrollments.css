@@ -1,0 +1,8 @@
+/* Specificity lift: see DESIGN_RULES.md ("CSS specificity lift"). */
+:not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#) {
+  /* TKT-0517: a quiet state dot before the service name. */
+  .u2-estate { display: inline-block; width: var(--u2-space-2); height: var(--u2-space-2); margin-right: var(--u2-space-2); border-radius: var(--u2-radius-round); background: var(--u2-color-success); vertical-align: middle; }
+  .u2-estate--paused { background: var(--u2-color-warning); }
+  .u2-estate--ended { background: var(--u2-color-border-strong); }
+  /* TKT-0518: the note mark. */
+  .u2-enote { margin-left: var(--u2-space-2); color: var(--u2-color-text-muted); font-size: var(--u2-text-xs); cursor: help; }}

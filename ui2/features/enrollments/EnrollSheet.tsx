@@ -1,5 +1,6 @@
 "use client";
 
+import { DateInput } from "@/ui2/components/DateInput";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { BILLING_TYPES, batchScheduleLabel } from "@/lib/billing";
@@ -20,28 +21,30 @@ const emptyRow = (): EnrollRow => ({ serviceId: "", batchId: "", rateId: "" });
 const emptyRate = (): NewRate => ({ currency: "INR", rate: "", description: "", billingType: "Monthly" });
 
 /** Enroll one person of a group into one or more services (the classic "Enroll a ... into Service(s)" card, in a side panel). */
-export function EnrollSheet({ open, group, people, services, onClose }: { open: boolean; group: string; people: readonly UserRecord[]; services: readonly ServiceRecord[]; onClose: () => void }) {
+export function EnrollSheet({ open, group, people, services, initialServiceId, onClose }: { open: boolean; group: string; /** TKT-0528: the service chosen in the first row when the sheet opens. */ initialServiceId?: string; people: readonly UserRecord[]; services: readonly ServiceRecord[]; onClose: () => void }) {
   return (
     <Sheet open={open} onOpenChange={(o) => !o && onClose()} title={`Enroll a ${group} into service(s)`}>
-      {open && <EnrollForm key={group} group={group} people={people} services={services} onClose={onClose} />}
+      {open && <EnrollForm key={group} group={group} initialServiceId={initialServiceId} people={people} services={services} onClose={onClose} />}
     </Sheet>
   );
 }
 
-function EnrollForm({ group, people, services, onClose }: { group: string; people: readonly UserRecord[]; services: readonly ServiceRecord[]; onClose: () => void }) {
+function EnrollForm({ group, people, services, initialServiceId, onClose }: { group: string; initialServiceId?: string; people: readonly UserRecord[]; services: readonly ServiceRecord[]; onClose: () => void }) {
   const [userId, setUserId] = useState("");
-  const [rows, setRows] = useState<EnrollRow[]>([emptyRow()]);
+  const [rows, setRows] = useState<EnrollRow[]>(() => [initialServiceId && services.some((s) => s.ServiceID === initialServiceId) ? { ...emptyRow(), ...pickService(services, initialServiceId) } : emptyRow()]);
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [rateRow, setRateRow] = useState<number | null>(null);
   const [rateDraft, setRateDraft] = useState<NewRate>(emptyRate);
   const [rateError, setRateError] = useState("");
   const [error, setError] = useState("");
+  const [startError, setStartError] = useState("");
   const enroll = useEnroll();
   const addRate = useAddRate();
 
-  const eligible = useMemo(() => services.filter((s) => groupMatches(s.Group, group) as boolean), [services, group]);
   const selected = people.find((u) => u.UserID === userId);
+  const anyService = selected?.EnrollAnyService === true; // TKT-0530: a flagged account is offered every service
+  const eligible = useMemo(() => services.filter((s) => anyService || s.ServiceID === initialServiceId || (groupMatches(s.Group, group) as boolean)), [services, group, anyService, initialServiceId]); // the service the person came with stays in the list even when it is not open to this group
   const nameOfService = (id: string) => services.find((s) => s.ServiceID === id)?.Name ?? id;
   const update = (i: number, patch: Partial<EnrollRow>) => setRows((p) => p.map((r, j) => (j === i ? { ...r, ...patch } : r)));
   const chosen = rows.filter((r) => r.serviceId).length;
@@ -64,6 +67,8 @@ function EnrollForm({ group, people, services, onClose }: { group: string; peopl
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
+    setStartError("");
+    if (!startDate) return setStartError("Enter a start date."); // TKT-0529: the start date is compulsory
     const valid = rows.filter((r) => r.serviceId);
     const { created, failures } = await enroll.mutateAsync({ userId, rows: valid, startDate, endDate });
     if (failures.length) setError(failureMessage(failures, valid.length, nameOfService));
@@ -74,14 +79,14 @@ function EnrollForm({ group, people, services, onClose }: { group: string; peopl
 
   return (
     <form onSubmit={submit} className="u2-form">
-      <Field label={group}>
+      <Field label={group} required>
         <Combobox value={userId} onChange={setUserId} placeholder={`Select ${group.toLowerCase()}…`} options={people.map((u) => ({ value: u.UserID, label: u.Name }))} />
       </Field>
 
       {rows.map((row, i) => {
         const svc = eligible.find((s) => s.ServiceID === row.serviceId);
         const batches = batchesFor(svc);
-        const rates = ratesFor(svc, row.batchId, selected?.UserType);
+        const rates = ratesFor(svc, row.batchId, selected?.UserType, anyService);
         return (
           <div key={i} className="u2-box">
             <div className="u2-inline">
@@ -92,7 +97,7 @@ function EnrollForm({ group, people, services, onClose }: { group: string; peopl
                 </Button>
               )}
             </div>
-            <Field label="Service">
+            <Field label="Service" required>
               <Combobox value={row.serviceId} onChange={(id) => update(i, pickService(eligible, id))} placeholder="Select service…" options={eligible.map((s) => ({ value: s.ServiceID, label: s.Name }))} />
             </Field>
             {batches.length > 1 && (
@@ -149,11 +154,11 @@ function EnrollForm({ group, people, services, onClose }: { group: string; peopl
       </Button>
 
       <div className="u2-grid2">
-        <Field label="Start date" hint="Optional. Applies to all services above.">
-          <TextInput type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+        <Field label="Start date" required error={startError}>
+          <DateInput value={startDate} onChange={(v) => setStartDate(v)} />
         </Field>
-        <Field label="End date" hint="Optional. Leave blank if ongoing.">
-          <TextInput type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
+        <Field label="End date">
+          <DateInput value={endDate} onChange={(v) => setEndDate(v)} />
         </Field>
       </div>
 

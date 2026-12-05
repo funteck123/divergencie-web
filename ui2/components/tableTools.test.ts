@@ -73,3 +73,14 @@ describe("nestRows (TKT-0458)", () => {
     expect(nestRows([], () => "x")).toEqual([]);
   });
 });
+
+describe("group order follows the sort direction (TKT-0523)", () => {
+  const rows = [{ p: 202607 }, { p: 202611 }, { p: 202609 }, { p: null }];
+  const get = (r: { p: number | null }) => r.p;
+  it("ascending is oldest first, blank last", () => {
+    expect(groupRows(rows, get, "asc").map((g) => g.key)).toEqual(["202607", "202609", "202611", valueKey(null)]);
+  });
+  it("descending is newest first, blank still last", () => {
+    expect(groupRows(rows, get, "desc").map((g) => g.key)).toEqual(["202611", "202609", "202607", valueKey(null)]);
+  });
+});

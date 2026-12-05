@@ -1,6 +1,7 @@
 /* Specificity lift: see DESIGN_RULES.md ("CSS specificity lift"). */
 :not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#) {
   .u2-field { display: grid; align-content: start; gap: var(--u2-space-1); min-width: 0; } /* start: in a row where a neighbour has a hint line, this field is taller, and its input must keep its own height instead of stretching (TKT-0382) */
+  .u2-field--req > .u2-field__label::after { content: " *"; color: var(--u2-color-error); } /* the asterisk is drawn by CSS, so the label text itself stays unchanged */
   .u2-field__label { font-size: var(--u2-text-sm); font-weight: var(--u2-weight-semibold); color: var(--u2-color-text); }
   .u2-field > * { min-width: 0; max-width: 100%; } /* a long value inside a field is cut by its own ellipsis, it never widens the form */
   .u2-field__hint { margin: 0; font-size: var(--u2-text-xs); color: var(--u2-color-text-muted); }

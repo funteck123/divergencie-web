@@ -1,5 +1,6 @@
 "use client";
 
+import { DialogContent } from "@/ui2/components/DialogContent";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState, type ClipboardEvent } from "react";
@@ -75,7 +76,7 @@ export function ReportIssueDialog({ open, onOpenChange, shot = null, meta }: { o
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay className="u2-portal u2-dialog__overlay" />
-        <Dialog.Content className="u2-portal u2-dialog u2-report" aria-describedby={undefined}>
+        <DialogContent className="u2-portal u2-dialog u2-report" aria-describedby={undefined}>
           <Dialog.Title className="u2-dialog__title">Report an Issue</Dialog.Title>
           {state === "sent" ? (
             <>
@@ -144,7 +145,7 @@ export function ReportIssueDialog({ open, onOpenChange, shot = null, meta }: { o
             </>
           )}
           {annotating && image && <AnnotateImage src={image} onSave={setImage} onClose={() => setAnnotating(false)} />}
-        </Dialog.Content>
+        </DialogContent>
       </Dialog.Portal>
     </Dialog.Root>
   );

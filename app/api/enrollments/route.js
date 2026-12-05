@@ -54,7 +54,8 @@ function resolveRate(service, batchId, rateId) {
 // enroll at it — e.g. a Batch offering a "Teacher" rate alongside a
 // "Student" rate on the same Batch. An unset Rate.Group means any account
 // type the Service itself is open to may use it.
-function rateGroupError(rate, userType) {
+function rateGroupError(rate, userType, bypass = false) {
+  if (bypass) return null; // TKT-0530: an account flagged EnrollAnyService may take any rate of any service
   if (rate.Group && rate.Group !== userType) {
     return `This rate is reserved for ${rate.Group} accounts, not ${userType}.`;
   }
@@ -98,7 +99,7 @@ export async function POST(req) {
 
   const resolved = resolveRate(service, resolvedBatch.BatchID, rateId);
   if (resolved?.error) return NextResponse.json({ error: resolved.error }, { status: 400 });
-  const groupError = rateGroupError(resolved, user.UserType);
+  const groupError = rateGroupError(resolved, user.UserType, !!user.EnrollAnyService);
   if (groupError) return NextResponse.json({ error: groupError }, { status: 400 });
 
   const dateError = validateDateRange(startDate, endDate);
@@ -129,7 +130,7 @@ export async function PATCH(req) {
   const { session, error: authError } = requireManagement(req);
   if (authError) return authError;
 
-  const { enrolmentId, userId, serviceId, batchId, rateId, startDate, endDate } = await req.json();
+  const { enrolmentId, userId, serviceId, batchId, rateId, startDate, endDate, pausedAt, adminNote } = await req.json();
   const db = await readDB();
 
   const enrollment = db.enrollments.find((e) => e.EnrolmentID === enrolmentId);
@@ -159,7 +160,7 @@ export async function PATCH(req) {
 
   const resolved = resolveRate(service, resolvedBatch.BatchID, rateId || enrollment.RateID);
   if (resolved?.error) return NextResponse.json({ error: resolved.error }, { status: 400 });
-  const groupError = rateGroupError(resolved, user.UserType);
+  const groupError = rateGroupError(resolved, user.UserType, !!user.EnrollAnyService);
   if (groupError) return NextResponse.json({ error: groupError }, { status: 400 });
 
   const nextStartDate = startDate !== undefined ? startDate : enrollment.StartDate;
@@ -167,6 +168,11 @@ export async function PATCH(req) {
   const dateError = validateDateRange(nextStartDate, nextEndDate);
   if (dateError) return NextResponse.json({ error: dateError }, { status: 400 });
 
+  // TKT-0515/0518: PausedAt ("YYYY-MM-DD", "" clears it) hides the enrollment from the schedule; AdminNote is a free note only Management sees and edits.
+  if (pausedAt !== undefined && pausedAt && !/^\d{4}-\d{2}-\d{2}$/.test(pausedAt)) return NextResponse.json({ error: "pausedAt must be in YYYY-MM-DD format." }, { status: 400 });
+  if (adminNote !== undefined && typeof adminNote !== "string") return NextResponse.json({ error: "adminNote must be text." }, { status: 400 });
+  if (pausedAt !== undefined) enrollment.PausedAt = pausedAt || "";
+  if (adminNote !== undefined) enrollment.AdminNote = adminNote.trim().slice(0, 500);
   enrollment.UserID = nextUserId;
   enrollment.ServiceID = nextServiceId;
   enrollment.BatchID = resolvedBatch.BatchID;

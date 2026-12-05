@@ -41,7 +41,10 @@ export function totalsOf(rows: readonly AdminRow[]): Totals {
 export interface ChapterRow extends Omit<Totals, "unique" | "mapped" | "hidden"> { key: string; curriculum: string; course: string; chapterNo: string; chapter: string }
 
 /** One line per curriculum, course and chapter (one chapter per name, as the library shows it). Unmapped recordings are gathered under "(not set)". */
-export function byChapter(rows: readonly AdminRow[]): ChapterRow[] {
+/** One syllabus chapter, from lib/syllabusChapters.json through /api/recordings/syllabus-chapters. */
+export interface SyllabusChapter { level: string; subject: string; code: string; component: string; chapter: string; title: string }
+
+export function byChapter(rows: readonly AdminRow[], syllabus: readonly SyllabusChapter[] = []): ChapterRow[] {
   const m = new Map<string, AdminRow[]>();
   const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
   for (const r of rows) {
@@ -49,10 +52,17 @@ export function byChapter(rows: readonly AdminRow[]): ChapterRow[] {
     const key = [r.curriculum || "(not set)", r.code || r.subject || "(not set)", norm(r.chapter)].join("|");
     m.set(key, [...(m.get(key) ?? []), r]);
   }
-  return [...m].map(([key, list]) => {
+  const out = [...m].map(([key, list]) => {
     const first = list.find((r) => r.chapter) ?? list[0]!;
     const t = totalsOf(list);
     return { key, curriculum: first.curriculum || "(not set)", course: [first.subject, first.code].filter(Boolean).join(" ") || "(not set)", chapterNo: list.map((r) => r.chapterNo).find(Boolean) ?? "",
       chapter: first.chapter || "(not set)", recordings: t.recordings, processed: t.processed, onYouTube: t.onYouTube, inPortal: t.inPortal, visible: t.visible };
   });
+  // TKT-0514: every chapter of every subject is listed, also those with no recording yet (a row of zeros), so the gaps are visible.
+  const seen = new Set(out.map((r) => `${r.course.split(" ").pop()}|${Number(r.chapterNo)}`));
+  for (const s of syllabus) {
+    if (seen.has(`${s.code}|${Number(s.chapter)}`)) continue;
+    out.push({ key: `syllabus|${s.code}|${s.chapter}`, curriculum: s.level, course: `${s.subject} ${s.code}`, chapterNo: s.chapter, chapter: s.title, recordings: 0, processed: 0, onYouTube: 0, inPortal: 0, visible: 0 });
+  }
+  return out;
 }
