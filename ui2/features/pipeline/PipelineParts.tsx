@@ -55,7 +55,6 @@ export function SlotAssign({ serviceId, openSlots, onApprove, onCreateAndApprove
           <Button size="sm" variant="primary" loading={saving} disabled={!scheduleId} disabledReason="Select a slot first." onClick={() => void run(() => onApprove(scheduleId))}>Approve</Button>
           <Button size="sm" variant="ghost" onClick={() => setMode("new")}>+ New slot instead</Button>
         </div>
-        {candidates.length === 0 && <span className="u2-muted">No open slots for this service yet.</span>}
       </>
     );
   return (

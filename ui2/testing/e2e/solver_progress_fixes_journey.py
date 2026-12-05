@@ -33,7 +33,7 @@ def main():
         d = pg.evaluate("document.querySelector('svg path.u2-chart__mine').getAttribute('d')")
         nums = [float(n) for n in re.findall(r"-?\d+\.?\d*", d)]; pts = list(zip(nums[0::2], nums[1::2]))
         out["vertical_runs_in_line"] = sum(1 for a, b in zip(pts, pts[1:]) if a[0] == b[0] and a != b and False)
-        out["axis_labels"] = pg.evaluate("[...document.querySelectorAll('svg text.u2-chart__tick')].map(t => t.textContent).filter(t => !t.endsWith('%') && !t.includes('solved'))")
+        out["axis_labels"] = pg.evaluate("[...document.querySelectorAll('svg text.u2-chart__tick:not(.u2-chart__month)')].map(t => t.textContent).filter(t => !t.endsWith('%') && !t.includes('solved'))")  # TKT-0504: the day numbers, odd days only
         pg.screenshot(path="snapshots/score-chart-fixed.png")
         pg.get_by_role("tab", name="Mistakes").click(); pg.wait_for_timeout(800)
         out["mistake_bar_labels"] = pg.evaluate("[...document.querySelectorAll('.u2-mbar__label')].map(t => t.textContent)")
@@ -42,7 +42,9 @@ def main():
         out["errors"] = s.errors[:3]
     for k, v in out.items(): print(k, v)
     assert out["points"] == 7 and out["x_sorted_distinct"] and out["smallest_gap_px"] >= 6, out
-    assert len(out["axis_labels"]) == len(set(out["axis_labels"])), out   # each date is written once
+    days = [int(x) for x in out["axis_labels"]]
+    assert days and all(d % 2 == 1 for d in days), out   # TKT-0504 (owner, 5 Dec 2026): a label on every other day, the odd days 1, 3, 5, 7 ...
+    assert all(b - a == 2 or b < a for a, b in zip(days, days[1:])), out   # steps of two days inside a month (a smaller number is a new month)
     assert not any("Past" in x or "chapter" in x.lower() for x in out["mistake_bar_labels"]) and len(out["past_paper_notes"]) == 0, out
     assert any("Motion" in x for x in out["mistake_bar_labels"]) and not out["errors"], out
     print("JOURNEY OK")
