@@ -8,6 +8,8 @@ All notable changes to this project will be documented in this file. See [commit
 - The classic UI is discontinued (owner decision, 5 Dec 2026): no new features there, every classic dashboard shows a notice, and the rule is written in README.md, AGENTS.md and docs/classic-ui-discontinued.md. Nothing is deleted yet and no end date is set. Last classic addition: the "DC Study Resources" button (TKT-0509).
 
 ### Added
+- DC Whiteboard: share links like Google Drive: General access Restricted, Anyone signed in, or Anyone with the link, each as Viewer or Editor, with Copy link and Stop sharing; a viewer link can never write; a link opens only its own board and files (TKT-0533).
+- DC Whiteboard: Download PDF is its own action (Print is separate): one A4 page, portrait by default (landscape too), drawn at 1200 dpi in bands and saved at once without a dialog (owner request, 6 Dec 2026).
 - DC Whiteboard: a Text box tool (boxed text, in the Text tool group) and a Download item in the right-click menu of a selection (the original file for a single picture, else a PNG of the selection) (TKT-0533, part).
 - Enrollments: a "Start again" button on each ended row opens the Enroll sheet with the same person, service, batch and rate and today as the start date; the old record stays as history (TKT-0515).
 - Enrollments: Pause, Resume and End on each row, a quiet status dot (active, paused, ended), a Management-only note, and ticking rows for bulk Pause, Resume or End. A paused enrollment is hidden from the person's schedule (TKT-0515, 0517, 0518, 0519).
@@ -19,6 +21,7 @@ All notable changes to this project will be documented in this file. See [commit
 - Documentation page (/v2/documentation), Management only for now: the explanations taken off the pages (score trend, mistakes, leaderboard, study resources, pipeline) live there, one section per role. `docsFor(role)` is ready for each role to see only its own section later (owner request, 5 Dec 2026).
 
 ### Changed
+- Whiteboard and notes storage reads now bypass the storage CDN cache: a changed or deleted file (a share link, a notes list) could be read as its old version for minutes.
 - DC Whiteboard: the screenshot taken for a report now shows the whole screen (toolbars, panels and board), not only the board canvas; the board alone is the fallback (TKT-0533).
 - My Enrollments switch always shows Active, Paused and Ended (with 0 when none) once something is paused or ended (TKT-0532).
 - Account update accepts the "enrolled in any service" flag on its own, without another field (TKT-0530).

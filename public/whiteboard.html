@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>DC Whiteboard | DivergenCIE</title><link rel="icon" href="/assets/images/logo.jpg">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>DC Whiteboard | DivergenCIE</title><link rel="icon" href="/assets/images/logo.jpg">
 <style>
 @font-face{font-family:Satoshi;src:url(/fonts/satoshi-400.woff2) format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:Satoshi;src:url(/fonts/satoshi-500.woff2) format('woff2');font-weight:500;font-display:swap}
@@ -90,6 +90,7 @@ body.tb-left #tools hr,body.tb-right #tools hr{width:100%;height:0;margin:3px 0;
 body.tb-left #props{left:68px}body.tb-left #pages{left:68px}body.tb-right #zoom{right:68px}body.tb-right #mm{right:68px}
 @media(max-width:1280px){body:not(.tb-left):not(.tb-right) #pages,body:not(.tb-left):not(.tb-right) #zoom{bottom:66px}body:not(.tb-left):not(.tb-right) #mm{bottom:112px}}
 @media(max-width:700px){#pages{max-width:40vw}#props{left:8px;max-width:calc(100vw - 16px)}}
+body.shr #bBoards,body.shr #bTpl,body.shr #bNew,body.shr #bImp,body.shr #side{display:none!important}body.ro #tools,body.ro #props,body.ro #bUndo,body.ro #bRedo{display:none!important}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-select" viewBox="0 0 24 24"><path d="M5 3l14 7-6 2-2 6z"/></symbol>
@@ -196,7 +197,10 @@ body.tb-left #props{left:68px}body.tb-left #pages{left:68px}body.tb-right #zoom{
 <input type="file" id="fimg" accept="image/*,video/*,audio/*,application/pdf,.pdf" multiple hidden><input type="file" id="fjson" accept=".json,application/json" hidden><input type="file" id="fcsv" accept=".csv,.tsv,text/csv,text/plain" hidden>
 <script>
 const ME=(()=>{try{return JSON.parse(localStorage.getItem("dcp1_user")||"null")}catch(e){return null}})();
-if(!ME||!ME.UserID){location.replace("/login")}
+/* TKT-0533: ?share=<token> opens one shared board; an "anyone" link needs no login, so a signed-out person is not sent away (the share boot decides) */
+const SHARE=/^[A-Za-z0-9_-]{32,64}$/.test(new URLSearchParams(location.search).get("share")||"")?new URLSearchParams(location.search).get("share"):"";
+let SHARE_ROLE="view";
+if(!SHARE&&(!ME||!ME.UserID)){location.replace("/login")}
 const UID=(ME&&ME.UserID)||"anon";
 const QS=new URLSearchParams(location.search),SESSION=/^[A-Za-z0-9_-]{1,40}$/.test(QS.get("session")||"")?QS.get("session"):"",STITLE=(QS.get("title")||"").slice(0,100);
 // Back goes to the page the person came from, or to their own portal home. It never goes to the public home page, which looks signed out.
@@ -204,7 +208,7 @@ document.addEventListener("DOMContentLoaded",function(){var b=document.getElemen
  if(ok){location.href=ref;return}
  var HOME={Management:"/dashboard/management",Student:"/dashboard/student",Teacher:"/dashboard/teacher",Staff:"/dashboard/staff",Parent:"/dashboard/parent",Ambassador:"/dashboard/ambassador"};
  location.href=(ME&&ME.UiPreference==="next")?"/v2":(HOME[ME&&ME.UserType]||"/v2")})});
-const _f=window.fetch;window.fetch=function(){return _f.apply(this,arguments).then(function(r){if(r.status===401){location.replace("/login")}return r})};
+const _f=window.fetch;window.fetch=function(){return _f.apply(this,arguments).then(function(r){if(r.status===401&&!SHARE){location.replace("/login")}return r})};
 const SQ=SESSION?"&session="+encodeURIComponent(SESSION):"";
 "use strict";
 /* ============ util / state ============ */
@@ -314,7 +318,7 @@ function drawPen(c,o){const p=o.p;c.lineCap="round";c.lineJoin="round";c.strokeS
  if(o.pv&&p.length>1){for(let i=1;i<p.length;i++){const pr=((p[i][2]||.5)+(p[i-1][2]||.5))/2;c.lineWidth=Math.max(.6,o.w*(.3+1.4*pr));c.beginPath();c.moveTo(p[i-1][0],p[i-1][1]);c.lineTo(p[i][0],p[i][1]);c.stroke()}return}
  c.lineWidth=o.w;c.beginPath();c.moveTo(p[0][0],p[0][1]);if(p.length===1)c.lineTo(p[0][0]+.01,p[0][1]);else{for(let i=1;i<p.length-1;i++){const mx=(p[i][0]+p[i+1][0])/2,my=(p[i][1]+p[i+1][1])/2;c.quadraticCurveTo(p[i][0],p[i][1],mx,my)}c.lineTo(p[p.length-1][0],p[p.length-1][1])}c.stroke()}
 const imgCache=new Map();
-function assetURL(id){return"/api/wb/asset?id="+encodeURIComponent(id)}
+function assetURL(id){return SHARE?"/api/wb/shared/asset?token="+encodeURIComponent(SHARE)+"&id="+encodeURIComponent(id):"/api/wb/asset?id="+encodeURIComponent(id)}
 function imgURL(o){return o.asset?assetURL(o.asset):(board&&board.imgs&&board.imgs[o.src])||null}
 function getImgURL(u){if(!u)return null;let im=imgCache.get(u);if(!im){im=new Image();im.onload=()=>draw();im.onerror=()=>{im._err=1};im.src=u;imgCache.set(u,im)}return im}
 const ready_=im=>im&&im.complete&&im.naturalWidth;
@@ -452,7 +456,7 @@ function load(b){ready=false;cancelEdit();board={id:b.id,imgs:b.imgs||{}};closeO
  (b.objs||[]).forEach(o=>{migrate(o);(m[o.pg]||pages[0]).objs.push(o)});
  curPg=Math.max(0,pages.findIndex(p=>p.id===b.cur));objs=pages[curPg].objs;const v=pages[curPg].view||b.view||{x:-100,y:-80,z:1};view.x=v.x;view.y=v.y;view.z=v.z||1;
  S.grid=b.grid||"dots";S.sketch=!!b.sketch;$("name").value=b.name||"Untitled board";sel=[];hist=[];fut=[];cropId=null;rebuild();pages.forEach(p=>p.objs.forEach(o=>{if(o.t==="text")fixText(o)}));
- prevSnap=snap();dirty=false;ready=true;try{localStorage.setItem("wb_last_"+UID,b.id)}catch(e){}history.replaceState(null,"","#"+b.id);btns();renderTabs();props();draw()}
+ prevSnap=snap();dirty=false;ready=true;if(!SHARE){try{localStorage.setItem("wb_last_"+UID,b.id)}catch(e){}}history.replaceState(null,"","#"+b.id);btns();renderTabs();props();draw()}
 function newBoard(tpl){const b={id:uid()+uid(),name:SESSION&&!tpl?(STITLE||"Class session"):"Untitled board",objs:[],imgs:{},view:{x:-100,y:-80,z:1},grid:"dots",updated:Date.now()};if(tpl){b.name=tpl.name;b.objs=tpl.build();b.pages=[{id:"p1",name:"Page 1"}]}load(b);if(tpl)fit();return persist(true)}
 function listBoards(){return Promise.all([idbAll().catch(()=>[]),fetch("/api/wb/list").then(r=>r.json()).catch(()=>[])]).then(a=>{const m={};a[0].forEach(b=>{m[b.id]={id:b.id,name:b.name,updated:b.updated,n:(b.objs||[]).length}});(a[1]||[]).forEach(b=>{if(!m[b.id]||m[b.id].updated<b.updated)m[b.id]={id:b.id,name:b.name,updated:b.updated,n:b.n}});return Object.keys(m).map(k=>m[k]).sort((x,y)=>y.updated-x.updated)})}
 function fetchBoard(id){return idbGet(id).catch(()=>null).then(l=>fetch("/api/wb/get?id="+encodeURIComponent(id)).then(r=>r.ok?r.json():null).catch(()=>null).then(s=>l&&(!s||l.updated>=s.updated)?l:s))}
@@ -578,6 +582,19 @@ async function doExport(scope,opt){const bl=await exportImage(scope,opt);if(!bl)
 /* The right-click Download: the original file of a single picture, else a PNG of the selection (TKT-0533). */
 async function downloadSel(){const L=selObjs();if(L.length===1&&L[0].t==="img"){const u=imgURL(L[0]);if(u){try{const bl=await (await fetch(u)).blob(),ext=(bl.type.split("/")[1]||"png").replace("jpeg","jpg").replace(/[^a-z0-9]/g,"");dl(bl,bname()+"-image."+ext);return}catch(e){}}}await doExport("sel",{scale:2})}
 async function copyPNG(){const bl=await exportImage(sel.length?"sel":"all",{scale:2});if(!bl)return;try{await navigator.clipboard.write([new ClipboardItem({"image/png":bl})]);toast("Copied as PNG")}catch(e){toast("Clipboard blocked by the browser; downloaded the PNG instead");dl(bl,bname()+".png")}return bl}
+/* TKT-0534: Download PDF is its own action (Print stays the browser's print dialog). One A4 page, portrait unless asked, drawn at 1200 dpi in horizontal bands so memory stays small, written straight to a PDF file with no dialog. */
+async function doPdf(orient){orient=orient==="landscape"?"landscape":"portrait";const es=exportSet(sel.length?"sel":"all");if(!es){toast("Nothing on the board to save");return}
+ toast("Making the PDF…");try{await preload(es.list);const W=es.rect[2]-es.rect[0],H=es.rect[3]-es.rect[1],PW=orient==="portrait"?595.28:841.89,PH=orient==="portrait"?841.89:595.28,M=28,aw=PW-2*M,ah=PH-2*M,fit=Math.min(aw/W,ah/H,1.5),dw=W*fit,dh=H*fit,ppp=1200/72,pxW=Math.round(dw*ppp),pxH=Math.round(dh*ppp),sc=ppp*fit,BAND=1200,x0=M+(aw-dw)/2,yTop=PH-M-(ah-dh)/2;
+  const enc=new TextEncoder(),parts=[],off=[];let len=0;const push=b=>{if(typeof b==="string")b=enc.encode(b);parts.push(b);len+=b.length},obj=(n,body)=>{off[n]=len;push(n+" 0 obj\n");push(body);push("\nendobj\n")};
+  const bands=[];for(let top=0;top<pxH;top+=BAND){const h=Math.min(BAND,pxH-top),k=document.createElement("canvas");k.width=pxW;k.height=h;const g=k.getContext("2d");
+   const r=[es.rect[0],es.rect[1]+top/sc,es.rect[0]+pxW/sc,es.rect[1]+(top+h)/sc];renderTo(g,es.list,r,sc,false,false);
+   const bl=await new Promise(res=>k.toBlob(res,"image/jpeg",.9));bands.push({top,h,bytes:new Uint8Array(await bl.arrayBuffer())});k.width=k.height=0;await new Promise(r2=>setTimeout(r2,0))}
+  push("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");obj(1,"<< /Type /Catalog /Pages 2 0 R >>");obj(2,"<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
+  const xo=bands.map((b,i)=>"/Im"+i+" "+(5+i)+" 0 R").join(" ");obj(3,"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+PW.toFixed(2)+" "+PH.toFixed(2)+"] /Resources << /XObject << "+xo+" >> >> /Contents 4 0 R >>");
+  const cs=bands.map((b,i)=>"q "+dw.toFixed(3)+" 0 0 "+(b.h/ppp).toFixed(3)+" "+x0.toFixed(3)+" "+(yTop-(b.top+b.h)/ppp).toFixed(3)+" cm /Im"+i+" Do Q").join("\n");obj(4,"<< /Length "+cs.length+" >>\nstream\n"+cs+"\nendstream");
+  bands.forEach((b,i)=>{off[5+i]=len;push((5+i)+" 0 obj\n<< /Type /XObject /Subtype /Image /Width "+pxW+" /Height "+b.h+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+b.bytes.length+" >>\nstream\n");push(b.bytes);push("\nendstream\nendobj\n")});
+  const n=5+bands.length,xr=len;push("xref\n0 "+n+"\n0000000000 65535 f \n");for(let i=1;i<n;i++)push(String(off[i]).padStart(10,"0")+" 00000 n \n");push("trailer\n<< /Size "+n+" /Root 1 0 R >>\nstartxref\n"+xr+"\n%%EOF\n");
+  dl(new Blob(parts,{type:"application/pdf"}),bname()+(sel.length?"-selection":"")+(orient==="landscape"?"-landscape":"")+".pdf");toast("PDF saved")}catch(e){toast("Could not make the PDF: "+(e&&e.message||e))}}
 async function doPrint(){const bl=await exportImage("all",{scale:2});if(!bl)return;const im=$("printImg");im.src=URL.createObjectURL(bl);try{await im.decode()}catch(e){}window.print()}
 window.addEventListener("beforeprint",()=>{if(objs.length&&!$("printImg").src){}});
 async function exportJSON(embed){const b=pack();if(embed){b.assetData={};const ids=new Set();b.objs.forEach(o=>{if(o.asset)ids.add(o.asset)});for(const id of ids){try{const r=await fetch(assetURL(id));if(!r.ok)continue;const bl=await r.blob();if(bl.size>40e6)continue;b.assetData[id]=await blobToDataURL(bl)}catch(e){}}}return new Blob([JSON.stringify(b)],{type:"application/json"})}
@@ -959,7 +976,7 @@ C("ms-select","Select tool","alt+s",()=>setTool("select"),"Tools");C("ms-pen","P
 C("ms-zin","Zoom in",["alt+=","alt+shift+="],()=>zoomAt(1.25,CW()/2,CH()/2),"View");C("ms-zout","Zoom out","alt+-",()=>zoomAt(.8,CW()/2,CH()/2),"View");C("ms-menu","Open the board menu","shift+f10",()=>ctxMenu(innerWidth/2,innerHeight/2),"View");
 C("save","Save to hub now","ctrl+s",()=>{finishEdit();persist(true)},"Board");C("tpl","Templates…",null,()=>openTemplates(),"Board");C("present","Present frames as slides","shift+p",()=>startPresent(),"Board");
 C("export","Export image…",null,()=>openExport(),"Board");C("png","Download PNG (all)",null,()=>doExport("all",{scale:2}),"Board");C("pngsel","Download PNG of selection",null,()=>doExport("sel",{scale:2}),"Board");C("svg","Download SVG",null,()=>doExport("all",{fmt:"svg"}),"Board");
-C("copypng","Copy as PNG",null,copyPNG,"Board");C("print","Print / save as PDF",null,doPrint,"Board");C("json","Download .json (with media)",null,async()=>{dl(await exportJSON(true),bname()+".dcwb.json")},"Board");C("savefile","Save .json file as…",null,saveFileAs,"Board");C("openfile","Open .json file…",null,openFileDlg,"Board");
+C("copypng","Copy as PNG",null,copyPNG,"Board");C("pdf","Download PDF (portrait, 1200 dpi)",null,()=>doPdf("portrait"),"Board");C("pdfl","Download PDF (landscape, 1200 dpi)",null,()=>doPdf("landscape"),"Board");C("print","Print…",null,doPrint,"Board");C("json","Download .json (with media)",null,async()=>{dl(await exportJSON(true),bname()+".dcwb.json")},"Board");C("savefile","Save .json file as…",null,saveFileAs,"Board");C("openfile","Open .json file…",null,openFileDlg,"Board");
 C("csv","Import CSV as table…",null,()=>$("fcsv").click(),"Board");C("newpage","Add page",null,addPage,"Pages");C("nextpage","Next page","alt+arrowright",()=>switchPage(Math.min(pages.length-1,curPg+1)),"Pages");C("prevpage","Previous page","alt+arrowleft",()=>switchPage(Math.max(0,curPg-1)),"Pages");
 C("boards","Boards drawer",null,()=>$("bBoards").click(),"Board");C("newboard","New board",null,()=>persist(false).then(newBoard).then(renderList),"Board");C("link","Add link to selection",null,()=>{if(sel.length)$("props").querySelector('[data-a="link"]').click()},"Edit");
 C("esc","Cancel / deselect","escape",()=>{dropPending();if(drag)cancelDrag();else if(cropId){cropId=null;props();draw()}else if(ovAct)setAct(null);else if(tool!=="select")setTool("select");else{sel=[];props();draw()}},"Edit");
@@ -976,9 +993,38 @@ function openHelp(){const g={};CMDS.forEach(c=>{if(c.keys[0])(g[c.grp]=g[c.grp]|
  h+="<h4>Mouse and touch</h4><div><span>Pan</span><kbd>Space+drag / middle mouse / 1 finger on hand tool</kbd></div><div><span>Zoom</span><kbd>Mouse wheel / Alt+Plus, Alt+Minus / pinch</kbd></div><div><span>Move the board</span><kbd>Drag empty space (Shift+drag selects)</kbd></div><div><span>Duplicate while dragging</span><kbd>Alt+drag</kbd></div><div><span>Keep ratio / 15&deg; steps</span><kbd>Shift</kbd></div><div><span>Edit text</span><kbd>Double-click / Enter</kbd></div><div><span>Cycle objects</span><kbd>Tab / Shift+Tab</kbd></div><div><span>Nudge selection</span><kbd>Arrows (Shift = 10)</kbd></div><div><span>Slides</span><kbd>Arrows, Esc to exit</kbd></div></div>";modal(h)}
 /* ============ share / more menus ============ */
 $("bShare").setAttribute("data-menu","1");$("bMore").setAttribute("data-menu","1");
-$("bShare").onclick=()=>{const r=$("bShare").getBoundingClientRect();showMenu($("menuShare"),[{label:"Export image…",ic:"image",fn:openExport},{label:"Download PNG",ic:"download",fn:()=>doExport("all",{scale:2})},{label:"Download PNG of selection",ic:"download",fn:()=>doExport("sel",{scale:2})},{label:"Download SVG",ic:"download",fn:()=>doExport("all",{fmt:"svg"})},{label:"Copy as PNG",ic:"copy",fn:copyPNG},{label:"Print / save as PDF",ic:"print",fn:doPrint},"-",{label:"Download .json (with media)",ic:"download",fn:async()=>{toast("Preparing…");dl(await exportJSON(true),bname()+".dcwb.json")}},{label:"Save .json file as…",ic:"save",fn:saveFileAs},{label:"Open .json file…",ic:"boards",fn:openFileDlg},{label:"Import CSV as table…",ic:"table",fn:()=>$("fcsv").click()}],Math.min(r.left,innerWidth-250),r.bottom+4)};
+$("bShare").onclick=()=>{const r=$("bShare").getBoundingClientRect();showMenu($("menuShare"),[...(SHARE?[]:[{label:"Share link…",ic:"share",fn:openShare},"-"]),{label:"Export image…",ic:"image",fn:openExport},{label:"Download PNG",ic:"download",fn:()=>doExport("all",{scale:2})},{label:"Download PNG of selection",ic:"download",fn:()=>doExport("sel",{scale:2})},{label:"Download SVG",ic:"download",fn:()=>doExport("all",{fmt:"svg"})},{label:"Copy as PNG",ic:"copy",fn:copyPNG},{label:"Download PDF",ic:"download",fn:()=>doPdf("portrait")},{label:"Download PDF (landscape)",ic:"download",fn:()=>doPdf("landscape")},{label:"Print…",ic:"print",fn:doPrint},"-",{label:"Download .json (with media)",ic:"download",fn:async()=>{toast("Preparing…");dl(await exportJSON(true),bname()+".dcwb.json")}},{label:"Save .json file as…",ic:"save",fn:saveFileAs},{label:"Open .json file…",ic:"boards",fn:openFileDlg},{label:"Import CSV as table…",ic:"table",fn:()=>$("fcsv").click()}],Math.min(r.left,innerWidth-250),r.bottom+4)};
 $("bMore").onclick=()=>{const r=$("bMore").getBoundingClientRect();showMenu($("menuMore"),[{label:"Templates…",ic:"tidy",fn:openTemplates},{label:"Present frames as slides",ic:"present",key:"Shift+P",fn:startPresent},{label:"Find text on board",ic:"search",key:"Ctrl+F",fn:openFind},{label:"Command palette",ic:"command",key:"Ctrl+K",fn:openPalette},"-",
  {label:(S.dark?"Light":"Dark")+" mode",ic:"moon",key:"Shift+D",fn:()=>togg("dark","Dark mode")},{label:"Hand-drawn look",ic:"sketch",key:"Shift+S",on:S.sketch,fn:()=>togg("sketch","Hand-drawn look")},{label:"Snap to grid",ic:"magnet",key:"Alt+S",on:S.gsnap,fn:()=>togg("gsnap","Snap to grid")},{label:"Smart guides",ic:"grid",on:S.guides,fn:()=>togg("guides","Smart guides")},{label:"Stroke smoothing",ic:"pen",on:S.smooth,fn:()=>togg("smooth","Stroke smoothing")},{label:"Draw-to-shape",ic:"ink",on:S.ink,fn:()=>togg("ink","Draw-to-shape")},{label:"Palm rejection",ic:"hand",on:S.palm,fn:()=>togg("palm","Palm rejection")},{label:"Minimap",ic:"map",key:"Shift+M",on:S.map,fn:()=>togg("map","Minimap")},"-",{label:"Settings…",ic:"command",fn:openSettings},{label:"Keyboard shortcuts",ic:"help",key:"?",fn:openHelp}],Math.min(r.left,innerWidth-250),r.bottom+4)};
+/* ============ TKT-0533: share link (owner) and shared board (viewer / editor) ============ */
+function openShare(){if(!board)return;const id=board.id;
+ persist(true).then(()=>fetch("/api/wb/share?boardId="+encodeURIComponent(id)).then(r=>r.json())).then(st=>{
+  modal('<button class="x" data-close aria-label="Close"><svg class="ic"><use href="#i-close"/></svg></button><h3>Share link</h3><div style="display:grid;gap:10px"><label>General access <select id="shA"><option value="restricted">Restricted: only me</option><option value="signed-in">Anyone signed in to DivergenCIE</option><option value="anyone">Anyone with the link (no login)</option></select></label><label>Role <select id="shR"><option value="view">Viewer</option><option value="edit">Editor (can also view)</option></select></label><div id="shI" style="display:none;gap:6px"><input id="shL" type="text" readonly aria-label="Share link" style="flex:1;min-width:0"><button id="shC" class="p">Copy link</button></div><div id="shM" role="status" style="color:var(--mut);font-size:13px"></div></div><div style="margin-top:14px;text-align:right"><button id="shX">Stop sharing</button> <button data-close>Done</button></div>');
+  const A=$("shA"),R=$("shR"),L=$("shL"),M=$("shM");
+  const show=s=>{if(!$("shX"))return;A.value=s.access||"restricted";R.value=s.role||"view";R.disabled=A.value==="restricted";$("shX").disabled=A.value==="restricted";
+   if(s.url){L.value=location.origin+s.url;$("shI").style.display="flex";M.textContent=(s.access==="anyone"?"Anyone on the internet with the link can ":"Anyone signed in with the link can ")+(s.role==="edit"?"view and edit this board.":"view this board.")}
+   else{L.value="";$("shI").style.display="none";M.textContent="Only you can open this board."}};
+  const send=()=>{if(A.value==="restricted")return fetch("/api/wb/share?boardId="+encodeURIComponent(id),{method:"DELETE"}).then(r=>r.json()).then(show);
+   return fetch("/api/wb/share",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({boardId:id,access:A.value,role:R.value})}).then(r=>r.json().then(j=>{if(!r.ok)throw new Error(j.error||"failed");return j})).then(show).catch(e=>{toast("Could not change sharing: "+e.message)})};
+  A.onchange=send;R.onchange=send;$("shX").onclick=()=>{A.value="restricted";send()};
+  $("shC").onclick=()=>{L.select();try{navigator.clipboard.writeText(L.value).then(()=>toast("Link copied"),()=>document.execCommand("copy"))}catch(e){document.execCommand("copy")}};
+  show(st)}).catch(()=>toast("Could not open sharing"))}
+function sharedBar(text){const d=document.createElement("div");d.id="shbar";d.setAttribute("role","status");d.textContent=text;d.style.cssText="position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:60;background:var(--pn);border:1px solid var(--line);border-radius:12px;padding:4px 12px;font-size:13px;box-shadow:var(--sh)";document.body.appendChild(d)}
+function sharedGate(msg,btn){const d=document.createElement("div");d.style.cssText="position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:var(--bg,#fff)";const c=document.createElement("div");c.style.cssText="text-align:center;max-width:360px;padding:16px";const p=document.createElement("p");p.textContent=msg;c.appendChild(p);if(btn){const a=document.createElement("a");a.href=btn;a.textContent="Sign in";a.className="p";a.style.cssText="display:inline-block;padding:8px 18px;border-radius:8px";c.appendChild(a)}d.appendChild(c);document.body.appendChild(d)}
+function bootShared(){document.body.classList.add("shr");
+ fetch("/api/wb/shared?token="+encodeURIComponent(SHARE)).then(r=>{
+  if(r.status===401){try{sessionStorage.setItem("wb_share_return",location.href)}catch(e){}sharedGate("This board is shared with people who are signed in to DivergenCIE. Sign in, then open the link again.","/login?next="+encodeURIComponent(location.pathname+location.search));return null}
+  if(!r.ok){sharedGate("This link is not available. It may have been turned off by the owner.");return null}
+  return r.json()}).then(j=>{if(!j)return;SHARE_ROLE=j.role==="edit"?"edit":"view";load(j.board);fit();
+   const who=j.ownerName||"a DivergenCIE user";
+   if(SHARE_ROLE==="view"){document.body.classList.add("ro");$("name").readOnly=true;tool="hand";setToolUI();setTool=function(){};commit=function(){};changed=function(){};newBoard=function(){};
+    ["keydown","paste","drop","dblclick","contextmenu"].forEach(ev=>document.addEventListener(ev,e=>{if(ev==="keydown"&&(e.key==="Escape"||e.target.closest&&e.target.closest("#modal")))return;e.stopImmediatePropagation();if(ev!=="keydown"||e.key.length===1||/^(Delete|Backspace|Enter)$/.test(e.key))e.preventDefault()},true));
+    sharedBar("View only, shared by "+who)}
+   else sharedBar("Editing a shared board, shared by "+who);
+   props();draw()}).catch(e=>toast("Could not open the shared board: "+e))}
+if(SHARE){persist=function(force){if(!board||!ready||SHARE_ROLE!=="edit"||(!dirty&&!force))return Promise.resolve();clearTimeout(saveT);const b=pack();dirty=false;
+ return fetch("/api/wb/shared?token="+encodeURIComponent(SHARE),{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)}).then(r=>{if(!r.ok)throw 0;say("Saved to the shared board "+new Date().toLocaleTimeString())}).catch(()=>{dirty=true;say("Could not save to the shared board")})};
+ upload=function(){return Promise.reject(new Error("Adding files is not available on a shared board"))};openFileDlg=function(){toast("Not available on a shared board")}}
 function openExport(){modal('<button class="x" data-close aria-label="Close"><svg class="ic"><use href="#i-close"/></svg></button><h3>Export image</h3><div style="display:grid;gap:10px"><label>What <select id="exS"><option value="all">Whole page</option><option value="sel">Selection</option><option value="frame">Selected frame</option></select></label><label>Format <select id="exF"><option value="png">PNG</option><option value="svg">SVG (vector)</option></select></label><label>Scale <select id="exC"><option value="1">1x</option><option value="2" selected>2x</option><option value="3">3x</option></select></label><label><input type="checkbox" id="exT"> Transparent background</label></div><div style="margin-top:14px;text-align:right"><button data-close>Cancel</button> <button id="exCp">Copy PNG</button> <button class="p" id="exGo">Export</button></div>');
  if(sel.length)$("exS").value="sel";$("exGo").onclick=()=>{const o={fmt:$("exF").value,scale:+$("exC").value,transparent:$("exT").checked},s=$("exS").value;closeModal();doExport(s,o)};$("exCp").onclick=()=>{closeModal();copyPNG()}}
 /* ============ pages ============ */
@@ -1063,13 +1109,13 @@ $("bSettings").onclick=openSettings;$("zi").onclick=()=>zoomAt(1.25,CW()/2,CH()/
 $("name").oninput=()=>{dirty=true;clearTimeout(saveT);saveT=setTimeout(()=>persist(false),900)};
 $("name").addEventListener("keydown",e=>{e.stopPropagation();if(e.key==="Enter")e.target.blur()});
 window.addEventListener("resize",resize);
-window.addEventListener("beforeunload",()=>{if(dirty&&board&&ready){try{idbPut(pack());navigator.sendBeacon&&navigator.sendBeacon("/api/wb/save?id="+board.id+SQ,new Blob([JSON.stringify(pack())],{type:"application/json"}))}catch(e){}}});
+window.addEventListener("beforeunload",()=>{if(dirty&&board&&ready&&!SHARE){try{idbPut(pack());navigator.sendBeacon&&navigator.sendBeacon("/api/wb/save?id="+board.id+SQ,new Blob([JSON.stringify(pack())],{type:"application/json"}))}catch(e){}}});
 document.addEventListener("visibilitychange",()=>{if(document.hidden)persist(false)});
 document.querySelectorAll("button").forEach(b=>{if(!b.getAttribute("aria-label"))b.setAttribute("aria-label",b.title||b.textContent.trim()||"button")});
 loadPrefs();buildTools();applyTheme();applyMap();resize();
 function sessionBoards(){if(!SESSION)return listBoards();return fetch("/api/wb/list?session="+encodeURIComponent(SESSION)).then(r=>r.ok?r.json():[]).catch(()=>[]).then(a=>a.sort((x,y)=>y.updated-x.updated))}
 (function(){const el=document.getElementById("sess");if(SESSION&&el){el.hidden=false;el.textContent="Class session"+(STITLE?": "+STITLE:"");el.style.cssText="color:var(--mut);font-size:12px;border:1px solid var(--line);border-radius:12px;padding:2px 8px;white-space:nowrap"}})();
-(function boot(){let want=(location.hash||"").slice(1);try{want=want||localStorage.getItem("wb_last_"+UID)||""}catch(e){}
+(function boot(){if(SHARE){bootShared();return}let want=(location.hash||"").slice(1);try{want=want||localStorage.getItem("wb_last_"+UID)||""}catch(e){}
  // TKT-0449: ?note=<id> opens a DC Note. The first time it becomes the person's own board (a copy they can write on); later visits reopen that copy.
  const NOTE=/^[A-Za-z0-9_-]{1,40}$/.test(QS.get("note")||"")?QS.get("note"):"";
  if(NOTE){let mine="";try{mine=localStorage.getItem("wb_note_"+UID+"_"+NOTE)||""}catch(e){}
