@@ -127,7 +127,6 @@ export function LineChart({ series, emptyText, kind = "score", passMark }: { ser
         {kind === "score" && passMark != null && (
           <g>
             <line x1={pad.l} x2={w - pad.r} y1={yAt(passMark)} y2={yAt(passMark)} className="u2-chart__pass" />
-            <text x={w - pad.r - 2} y={yAt(passMark) - 4} textAnchor="end" className="u2-chart__tick">{passMark}% counts as solved</text>
           </g>
         )}
         {area && <path d={area} className="u2-chart__area" />}
@@ -150,6 +149,7 @@ export function LineChart({ series, emptyText, kind = "score", passMark }: { ser
       </svg>
       <figcaption className="u2-chart__legend">
         <span><i className="u2-chart__key u2-chart__key--mine" /> You</span>
+        {kind === "score" && passMark != null && <span><i className="u2-chart__key u2-chart__key--pass" /> {passMark}% counts as solved</span>}
         {kind === "score" && mine.points.length > 1 && <span><i className="u2-chart__key u2-chart__key--best" /> Your best</span>}
         {others.length > 0 && (
           <label className="u2-check">

@@ -19,6 +19,7 @@
   .u2-chart__legend { display: flex; gap: var(--u2-space-4); align-items: center; flex-wrap: wrap; font-size: var(--u2-text-sm); }
   .u2-chart__key { display: inline-block; width: 18px; height: 4px; border-radius: var(--u2-radius); margin-right: 6px; vertical-align: middle; }
   .u2-chart__key--mine { background: var(--u2-color-brand); height: 5px; }
+  .u2-chart__key--pass { width: 18px; height: 0; vertical-align: middle; border-top: 2px dashed var(--u2-color-success); border-radius: 0; background: none; }
   .u2-chart__key--other { background: var(--u2-color-text-muted); opacity: 0.4; }
   .u2-chart__key--best { height: 10px; width: 10px; border-radius: var(--u2-radius-round); background: var(--u2-color-accent); border: 2px solid var(--u2-color-brand); }
 }

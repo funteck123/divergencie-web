@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file. See [commit
 
 ## [Unreleased]
 ### Changed
-- Score trend: every day has the same width and an attempt sits at its hour inside the day; the chart fits the page and no longer scrolls sideways. The "last tests dipped" sentence is gone, from the chart and the mini tracker. Mistakes shows "11 mistakes" instead of a bar. Study Resources loses its intro line (TKT-0504, 0505, 0498).
+- Score trend: every day has the same width and an attempt sits at its hour inside the day; the chart fits the page and no longer scrolls sideways. The "last tests dipped" sentence is gone, from the chart and the mini tracker. Mistakes shows "11 mistakes" instead of a bar. Study Resources loses its intro line. The "70% counts as solved" text moves from the chart into the legend, so it no longer covers the last point (TKT-0504, 0505, 0498).
 
 
 ### Added
