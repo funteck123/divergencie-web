@@ -155,33 +155,28 @@ export function AppShell({ user, tabs, children }: { user: SessionUser; tabs?: r
             </>
           ) : phone ? (
             <>
-              {/* One tap, not two (TKT-0329): reporting a problem must not hide inside the menu. */}
-              <Button variant="ghost" size="sm" data-tour="report" onClick={() => openReport()}>
-                Report issue
-              </Button>
-              <RowMenu label="Menu" trigger="Menu ▾" items={menu.filter((i) => i.label !== "Report an Issue")} />
-            </>
-          ) : (
-            <>
-              {admin ? (
-                <span className={styles.split} role="group" aria-label="Tickets">
+              {/* One tap, not two (TKT-0329): reporting a problem must not hide inside the menu. TKT-0537: the same [ + | Tickets ] control as the admin. */}
+              <span className={styles.split} role="group" aria-label="Tickets">
                 <Button variant="ghost" size="sm" data-tour="report" title="Report an Issue (new ticket)" aria-label="Report an Issue" onClick={() => openReport()}>
                   +
                 </Button>
-                <Button variant="ghost" size="sm" title="Open the tickets panel" onClick={() => setTicketPanel(true)}>
+                <Button variant="ghost" size="sm" title="Open my tickets" aria-label="My tickets" onClick={() => setMyTickets(true)}>
                   Tickets
                 </Button>
               </span>
-              ) : (
-                <Button variant="ghost" size="sm" data-tour="report" onClick={() => openReport()}>
-                  Report an Issue
+              <RowMenu label="Menu" trigger="Menu ▾" items={menu.filter((i) => i.label !== "Report an Issue" && i.label !== "My tickets")} />
+            </>
+          ) : (
+            <>
+              {/* TKT-0537: the same [ + | Tickets ] control for every role. + reports an issue; Tickets opens the ticket panel (everyone's own tickets for non-admins). */}
+              <span className={styles.split} role="group" aria-label="Tickets">
+                <Button variant="ghost" size="sm" data-tour="report" title="Report an Issue (new ticket)" aria-label="Report an Issue" onClick={() => openReport()}>
+                  +
                 </Button>
-              )}
-              {!admin && (
-                <Button variant="ghost" size="sm" onClick={() => setMyTickets(true)}>
-                  My tickets
+                <Button variant="ghost" size="sm" title={admin ? "Open the tickets panel" : "Open my tickets"} aria-label={admin ? "Tickets" : "My tickets"} onClick={() => (admin ? setTicketPanel(true) : setMyTickets(true))}>
+                  Tickets
                 </Button>
-              )}
+              </span>
               {install.available && (
                 <Button variant="ghost" size="sm" onClick={() => void install.run()}>
                   Install app

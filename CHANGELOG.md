@@ -21,6 +21,7 @@ All notable changes to this project will be documented in this file. See [commit
 - Documentation page (/v2/documentation), Management only for now: the explanations taken off the pages (score trend, mistakes, leaderboard, study resources, pipeline) live there, one section per role. `docsFor(role)` is ready for each role to see only its own section later (owner request, 5 Dec 2026).
 
 ### Changed
+- Every role now has the same header control as Management: [ + | Tickets ]. + reports an issue, Tickets opens your tickets in a side panel, on a phone too (TKT-0537).
 - Accounts: the "People" and "Waiting to convert" tab rows start at the left edge, with the group name above the tabs (TKT-0536).
 - DC Whiteboard header: the board name takes the free space, Boards, Share, Report and Save show icons only, no scrollbars show on the tool bar, page tabs or Background panel (they still scroll), and the bottom tool bar has a "Choose pinned tools" button with a "More tools" flyout for the rest (TKT-0534).
 - Whiteboard and notes storage reads now bypass the storage CDN cache: a changed or deleted file (a share link, a notes list) could be read as its old version for minutes.

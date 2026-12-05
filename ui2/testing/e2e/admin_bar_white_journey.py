@@ -38,8 +38,8 @@ def main():
         with Session(user=STU, state={}, width=width, height=800, touch=touch) as s:
             s.on(r"^/api/", P.handler_for(STU, "student")); s.goto("/v2/student"); s.page.locator("header").first.wait_for(timeout=170000); s.page.wait_for_timeout(1500)
             out[tag] = s.page.evaluate(BAR); out[tag]["grey"] = s.page.evaluate(GREY)["n"]
+            out[tag]["my_tickets_button"] = s.page.get_by_role("button", name="My tickets").count()   # TKT-0537: the same [ + | Tickets ] control for every role, on a phone too
             if tag == "student_phone": s.page.get_by_role("button", name=re.compile("^Menu")).click(); out[tag]["menu_has_my_tickets"] = s.page.get_by_role("menuitem", name="My tickets").count()
-            else: out[tag]["my_tickets_button"] = s.page.get_by_role("button", name="My tickets").count()
     print(json.dumps(out, indent=1))
     ph = out["mgmt_phone"]; names = [b["t"] for b in ph["buttons"]]
     assert names == ["+", "Tickets", "Sign out"], names  # TKT-0520: Report an Issue is the "+" of the split control
@@ -47,7 +47,7 @@ def main():
     assert ph["menu_button"] == 0 and ph["my_tickets_anywhere"] == 0 and not ph["hOverflow"]
     d = out["mgmt_desktop"]; assert [b["t"] for b in d["buttons"]] == ["+", "Tickets", "Sign out"] and d["my_tickets_anywhere"] == 0, d["buttons"]
     assert out["grey_billing"]["n"] == 0 and out["grey_accounts"]["n"] == 0, (out["grey_billing"], out["grey_accounts"])
-    assert out["student_desktop"].get("my_tickets_button") == 1 and out["student_phone"].get("menu_has_my_tickets") == 1
+    assert out["student_desktop"].get("my_tickets_button") == 1 and out["student_phone"].get("my_tickets_button") == 1 and out["student_phone"].get("menu_has_my_tickets") == 0
     assert out["student_desktop"]["grey"] > 0, "the student pages must keep their grey: the white scope is for the admin portal only"
     for k in ("mgmt_desktop", "mgmt_phone"): assert not out[k]["errors"], out[k]["errors"]
     print("JOURNEY OK")
