@@ -116,6 +116,7 @@ body.tb-left #props{left:68px}body.tb-left #pages{left:68px}body.tb-right #zoom{
 <symbol id="i-para" viewBox="0 0 24 24"><path d="M8 6h13l-5 12H3z"/></symbol>
 <symbol id="i-term" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="10" rx="5"/></symbol>
 <symbol id="i-doc" viewBox="0 0 24 24"><path d="M5 4h14v13c-3 3-5-1-7 1s-4 1-7 0z"/></symbol>
+<symbol id="i-textbox" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M8 9.5V8.5h8v1M12 8.5v7M10.5 15.5h3"/></symbol>
 <symbol id="i-text" viewBox="0 0 24 24"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></symbol>
 <symbol id="i-note" viewBox="0 0 24 24"><path d="M5 4h14v11l-5 5H5z"/><path d="M14 20v-5h5"/></symbol>
 <symbol id="i-frame" viewBox="0 0 24 24"><path d="M7 3v18M17 3v18M3 7h18M3 17h18"/></symbol>
@@ -574,6 +575,8 @@ async function exportImage(scope,opt){opt=opt||{};const es=exportSet(scope);if(!
 function dl(blob,name){const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
 const bname=()=>($("name").value||"board").replace(/[\\/:*?"<>|]+/g,"_");
 async function doExport(scope,opt){const bl=await exportImage(scope,opt);if(!bl)return;dl(bl,bname()+(scope==="sel"?"-selection":scope==="frame"?"-frame":"")+"."+(opt.fmt==="svg"?"svg":"png"));return bl}
+/* The right-click Download: the original file of a single picture, else a PNG of the selection (TKT-0533). */
+async function downloadSel(){const L=selObjs();if(L.length===1&&L[0].t==="img"){const u=imgURL(L[0]);if(u){try{const bl=await (await fetch(u)).blob(),ext=(bl.type.split("/")[1]||"png").replace("jpeg","jpg").replace(/[^a-z0-9]/g,"");dl(bl,bname()+"-image."+ext);return}catch(e){}}}await doExport("sel",{scale:2})}
 async function copyPNG(){const bl=await exportImage(sel.length?"sel":"all",{scale:2});if(!bl)return;try{await navigator.clipboard.write([new ClipboardItem({"image/png":bl})]);toast("Copied as PNG")}catch(e){toast("Clipboard blocked by the browser; downloaded the PNG instead");dl(bl,bname()+".png")}return bl}
 async function doPrint(){const bl=await exportImage("all",{scale:2});if(!bl)return;const im=$("printImg");im.src=URL.createObjectURL(bl);try{await im.decode()}catch(e){}window.print()}
 window.addEventListener("beforeprint",()=>{if(objs.length&&!$("printImg").src){}});
@@ -587,7 +590,7 @@ const TOOLGROUPS=[
  [["select","Select (V)"],["hand","Pan (H, Space or middle mouse)"],["lasso","Lasso select (Q)"]],
  [["pen","Pen (P)"],["hl","Highlighter (M)"]],[["eraser","Eraser (E)"]],[["laser","Laser pointer (K)"]],
  "-",
- [["note","Sticky note (N)"]],[["stamp","Stamp / emoji (J)"]],[["text","Text (T)"]],
+ [["note","Sticky note (N)"]],[["stamp","Stamp / emoji (J)"]],[["text","Text (T)"],["textbox","Text box (boxed text)"]],
  GEO.map(k=>[k,GEO_N[k]]),
  [["arrow","Arrow (A)"],["line","Line (L)"],["elbow","Elbow connector (X)"],["curve","Curved connector (C)"]],
  "-",
@@ -603,12 +606,12 @@ function buildTools(){const T=$("tools"),U=$("bUndo"),R=$("bRedo");T.innerHTML="
 function openFly(gi,b){closeFly();const f=$("fly"+gi),r=b.getBoundingClientRect();f.classList.add("open");const w=f.offsetWidth,h=f.offsetHeight,side=S.toolbar;f.style.left=(side==="left"?r.right+8:side==="right"?r.left-w-8:Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2)))+"px";f.style.top=(side==="bottom"?r.top-h-10:Math.max(56,Math.min(r.top,innerHeight-h-12)))+"px";f.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x.dataset.t===tool))}
 function closeFly(){document.querySelectorAll(".fly.open").forEach(f=>f.classList.remove("open"))}
 function setToolUI(){TOOLGROUPS.forEach((g,gi)=>{if(g==="-")return;const b=$("tools").querySelector('[data-gi="'+gi+'"]');if(!b)return;let t=g.some(q=>q[0]===tool)?tool:(lastOf[gi]||g[0][0]);if(g.some(q=>q[0]===tool))lastOf[gi]=tool;const meta=g.filter(q=>q[0]===t)[0];b.innerHTML='<svg class="ic"><use href="#i-'+t+'"/></svg>';b.title=meta[1];b.setAttribute("aria-label",meta[1]);b.classList.toggle("on",g.some(q=>q[0]===tool))});
- cv.style.cursor=tool==="hand"?"grab":tool==="select"?"default":tool==="eraser"?"cell":tool==="text"?"text":"crosshair"}
+ cv.style.cursor=tool==="hand"?"grab":tool==="select"?"default":tool==="eraser"?"cell":(tool==="text"||tool==="textbox")?"text":"crosshair"}
 let edTimer=0,pendNew=null;
 function pendEdit(o){dropPending();pendNew=o;edTimer=setTimeout(()=>{pendNew=null;edTimer=0;startEdit(o,{isNew:true})},0)}
 function dropPending(){if(edTimer){clearTimeout(edTimer);edTimer=0}if(pendNew){const i=objs.indexOf(pendNew);if(i>=0){objs.splice(i,1);rebuild()}sel=sel.filter(id=>find(id));pendNew=null}}
 function setTool(t){dropPending();finishEdit();closeFly();if(cropId)cropId=null;tool=t;
- if(["pen","hl","eraser","laser","line","arrow","elbow","curve","text","note","frame","table","stamp","embed","image"].concat(GEO).indexOf(t)>=0)sel=[];
+ if(["pen","hl","eraser","laser","line","arrow","elbow","curve","text","textbox","note","frame","table","stamp","embed","image"].concat(GEO).indexOf(t)>=0)sel=[];
  if(t==="image"){tool="select";$("fimg").click()}
  else if(t==="embed"){tool="select";ask("Embed a video","","Paste a YouTube / Vimeo link (becomes a player) or any URL (becomes a link card)",v=>{if(v)addEmbed(v)})}
  else if(t==="stamp"){const b=$("tools").querySelector('[data-t="stamp"]')||$("tools").querySelector('[data-gi="'+TOOLGROUPS.findIndex(g=>g!=="-"&&g[0][0]==="stamp")+'"]');if(b)openEmoji(b)}
@@ -712,6 +715,7 @@ function down(e,forceId){dropPending();closeMenus();if(ovAct&&!forceId)setAct(nu
  if(GEO.indexOf(t)>=0||t==="frame"||t==="table"){const q=sp([x,y]);drag={k:"shape",x0:q[0],y0:q[1],tool:t,ghost:null};return}
  if(t==="text"){const h2=pick(x,y);if(h2&&(h2.t==="text"||h2.t==="note"||h2.t==="shape")){sel=[h2.id];tool="select";setToolUI();startEdit(h2);drag=null;return}
   const o2={id:uid(),t:"text",c:S.color,size:S.size,ff:S.ff,b:S.b,i:S.i,x,y,w:20,h:30,s:"",au:true,al:"left"};add(o2);sel=[o2.id];drag=null;pendEdit(o2);return}
+ if(t==="textbox"){const o4={id:uid(),t:"shape",k:"rect",c:S.color,fill:"none",sw:2,dash:S.dash,op:S.op,size:S.size,ff:S.ff,x:x-120,y:y-40,w:240,h:80,s:""};add(o4);sel=[o4.id];drag=null;pendEdit(o4);return}
  if(t==="note"){const o3={id:uid(),t:"note",fill:S.noteFill,size:18,ff:S.ff,x:x-100,y:y-80,w:200,h:160,s:""};add(o3);sel=[o3.id];drag=null;pendEdit(o3);return}
  if(t==="stamp"){const s=S.stamp;place({id:uid(),t:"stamp",s,x:x-28,y:y-28,w:56,h:56,rot:0});drag=null;return}}
 function cancelDrag(){if(drag&&drag.orig&&drag.set){drag.set.forEach(o=>{const o0=drag.orig[o.id];if(o0){Object.keys(o).forEach(k=>delete o[k]);Object.assign(o,clone(o0));touch(o)}})}drag=null;draw()}
@@ -931,7 +935,7 @@ function arrItems(){const n=sel.length;return[{label:"Bring to front",ic:"front"
 /* Right-click shows what can be done where you clicked (TKT-0469): on empty board no greyed-out object actions. */
 function ctxMenu(x,y){const paste={label:"Paste",key:"Ctrl+V",fn:()=>pasteClip()},pasteText={label:"Paste as text from clipboard…",fn:()=>navigator.clipboard&&navigator.clipboard.readText?navigator.clipboard.readText().then(t=>handleText(t,s2w(x,y-48))).catch(()=>toast("Use Ctrl+V to paste")):toast("Use Ctrl+V to paste")};
  if(!sel.length){showMenu($("menuCtx"),[paste,pasteText,"-",{label:"Select all",key:"Ctrl+A",fn:selectAll},{label:"Zoom to fit",key:"Shift+1",fn:fit},{label:"Zoom to 100%",key:"Shift+0",fn:zoom100}],x,y);return}
- showMenu($("menuCtx"),[{label:"Cut",key:"Ctrl+X",fn:()=>{copySel();delSel()}},{label:"Copy",key:"Ctrl+C",fn:copySel},paste,{label:"Duplicate",key:"Ctrl+D",fn:dupSel},{label:"Delete",key:"Del",fn:delSel},"-",{label:"Bring to front",fn:()=>zOrder("front")},{label:"Send to back",fn:()=>zOrder("back")},{label:"Lock / unlock",fn:lockSel},...(sel.length>1?[{label:"Group",fn:groupSel}]:[]),...(selObjs().some(o=>o.grp)?[{label:"Ungroup",fn:ungroupSel}]:[])],x,y)}
+ showMenu($("menuCtx"),[{label:"Cut",key:"Ctrl+X",fn:()=>{copySel();delSel()}},{label:"Copy",key:"Ctrl+C",fn:copySel},paste,{label:"Duplicate",key:"Ctrl+D",fn:dupSel},{label:"Download",fn:downloadSel},{label:"Delete",key:"Del",fn:delSel},"-",{label:"Bring to front",fn:()=>zOrder("front")},{label:"Send to back",fn:()=>zOrder("back")},{label:"Lock / unlock",fn:lockSel},...(sel.length>1?[{label:"Group",fn:groupSel}]:[]),...(selObjs().some(o=>o.grp)?[{label:"Ungroup",fn:ungroupSel}]:[])],x,y)}
 /* ============ commands, palette, help ============ */
 const CMDS=[];function C(id,name,keys,fn,grp,pass){CMDS.push({id,name,keys:keys?[].concat(keys):[],fn,grp:grp||"Actions",pass})}
 const TOOLKEYS={select:"v",hand:"h",lasso:"q",pen:"p",hl:"m",eraser:"e",laser:"k",arrow:"a",line:"l",elbow:"x",curve:"c",rect:"r",ellipse:"o",diamond:"d",text:"t",note:"n",frame:"f",table:"b",stamp:"j",image:"i",embed:"u"};
