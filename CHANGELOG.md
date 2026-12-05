@@ -22,6 +22,7 @@ All notable changes to this project will be documented in this file. See [commit
 - Documentation page (/v2/documentation), Management only for now: the explanations taken off the pages (score trend, mistakes, leaderboard, study resources, pipeline) live there, one section per role. `docsFor(role)` is ready for each role to see only its own section later (owner request, 5 Dec 2026).
 
 ### Changed
+- DC Whiteboard: the header Report camera is gone (the round camera at the bottom left stays), the page tabs and zoom controls sit a little higher so they never touch the tool bar, and Back is a bordered button like the rest of the site (TKT-0539, TKT-0540).
 - Enrollments table: the Service column keeps a real width (220 px) so the service name never disappears on a narrower window; the other columns are a little narrower (TKT-0538).
 - Every role now has the same header control as Management: [ + | Tickets ]. + reports an issue, Tickets opens your tickets in a side panel, on a phone too (TKT-0537).
 - Accounts: the "People" and "Waiting to convert" tab rows start at the left edge, with the group name above the tabs (TKT-0536).

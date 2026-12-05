@@ -20,7 +20,7 @@ def main():
             load()
             pg.fill("#name", "Ranyn Meeting - 05 Dec 2026")
             out["name_fits"] = pg.evaluate("(()=>{const n=document.getElementById('name');return [n.scrollWidth,n.clientWidth,n.clientWidth>=160]})()")
-            out["btn_text"] = pg.evaluate("['bBoards','bShare','bReport','bSave'].map(i=>document.getElementById(i).innerText.trim())")
+            out["btn_text"] = pg.evaluate("['bBoards','bShare','bSave'].concat(document.getElementById('bReport').offsetParent ? ['bReport'] : []).map(i=>document.getElementById(i).innerText.trim())")
             out["scrollbars"] = pg.evaluate("['tools','pages','props'].map(i=>getComputedStyle(document.getElementById(i)).scrollbarWidth)")
             out["tools_scroll"] = pg.evaluate("(()=>{const t=document.getElementById('tools');return [t.scrollWidth,t.clientWidth]})()")
             out["table_in_bar"] = pg.locator('#tools [data-gi]').evaluate_all("els => els.map(e=>e.title)")
