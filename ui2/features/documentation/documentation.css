@@ -1,0 +1,8 @@
+/* TKT-0510: documentation page. Specificity lift: see DESIGN_RULES.md. */
+:not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#) {
+  .u2-docs { display: grid; gap: var(--u2-space-6); max-width: 760px; }
+  .u2-docs section { display: grid; gap: var(--u2-space-3); }
+  .u2-docs h2 { margin: 0; padding-bottom: var(--u2-space-2); border-bottom: 1px solid var(--u2-color-border); }
+  .u2-docs article { display: grid; gap: var(--u2-space-1); }
+  .u2-docs h3, .u2-docs p { margin: 0; }
+}

@@ -35,7 +35,7 @@ const useImpersonator = () => {
  * (no switch back to the old UI: it was discontinued on 17 Nov 2026); the optional second tier holds the section tabs. On a phone the actions fold
  * into one menu. An admin viewing as someone else always sees the amber banner with Stop impersonating.
  */
-const SIDE_PAGES = ["/v2/syllabus", "/v2/question-solver", "/v2/study-resources", "/v2/recordings", "/v2/resources"];
+const SIDE_PAGES = ["/v2/syllabus", "/v2/question-solver", "/v2/study-resources", "/v2/documentation", "/v2/recordings", "/v2/resources"];
 
 export function AppShell({ user, tabs, children }: { user: SessionUser; tabs?: readonly ShellTab[]; children: ReactNode }) {
   // TKT-0484: when the section tabs need two lines (a narrow window), sticky bars below them must start under the real height of the tab bar.

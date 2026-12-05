@@ -3,6 +3,10 @@
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
 ## [Unreleased]
+
+### Added
+- Documentation page (/v2/documentation), Management only for now: the explanations taken off the pages (score trend, mistakes, leaderboard, study resources, pipeline) live there, one section per role. `docsFor(role)` is ready for each role to see only its own section later (TKT-0510).
+
 ### Changed
 - Score trend: every day has the same width and an attempt sits at its hour inside the day; the chart fits the page and no longer scrolls sideways. The "last tests dipped" sentence is gone, from the chart and the mini tracker. Mistakes shows "11 mistakes" instead of a bar. Study Resources loses its intro line. The "70% counts as solved" text moves from the chart into the legend, so it no longer covers the last point (TKT-0504, 0505, 0498).
 
