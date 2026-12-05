@@ -25,41 +25,36 @@ const dayStart = (ms: number) => { const d = new Date(ms); d.setHours(0, 0, 0, 0
 const nextDay = (ms: number) => { const d = new Date(ms); d.setDate(d.getDate() + 1); return d.getTime(); };
 
 /**
- * TKT-0504 (owner, 5 Dec 2026): the score trend is drawn on a real calendar, one slot per day, with a label on every other day (the odd days: 1, 3, 5, 7 ...).
- * An attempt sits in its own day's slot, and attempts made on the same day are spread inside that slot in time order, so two attempts minutes apart never make a vertical stroke.
- * A day with many attempts gets a wider slot (half a slot per attempt, at least one), so dots are never crowded. Positions are in slot units, 0 to `total`.
+ * TKT-0504 (owner, 5 Dec 2026): the score trend is drawn on a real calendar. Every day has the same width, and an attempt sits where its time of day puts it inside
+ * its day (noon is the middle), so the hours are part of the position even though they are not labelled. A label stands on every other day (the odd days: 1, 3, 5, 7 ...).
+ * Positions are in day units, 0 at the start of the first day and `total` at the end of the last day.
  */
-export interface DaySlot { ms: number; start: number; width: number }
+export interface DaySlot { ms: number; start: number }
 export function dayAxis(xs: readonly number[]): { days: DaySlot[]; total: number; at: (ms: number) => number } {
   if (xs.length === 0) return { days: [], total: 0, at: () => 0 };
-  const perDay = new Map<number, number[]>();
-  for (const x of new Set(xs)) { const k = dayStart(x); perDay.set(k, [...(perDay.get(k) ?? []), x]); }
-  for (const list of perDay.values()) list.sort((a, b) => a - b);
   const first = dayStart(Math.min(...xs)), last = dayStart(Math.max(...xs));
   const days: DaySlot[] = [];
-  let total = 0;
-  for (let d = first; d <= last; d = nextDay(d)) { const width = Math.max(1, (perDay.get(d)?.length ?? 0) * 0.5); days.push({ ms: d, start: total, width }); total += width; }
-  const slot = new Map(days.map((d) => [d.ms, d]));
+  for (let d = first; d <= last; d = nextDay(d)) days.push({ ms: d, start: days.length });
+  const index = new Map(days.map((d) => [d.ms, d.start]));
   return {
-    days, total,
+    days, total: days.length,
     at: (ms) => {
-      const k = dayStart(ms), list = perDay.get(k) ?? [ms], s = slot.get(k) ?? { start: 0, width: 1 };
-      const rank = Math.max(0, list.indexOf(ms));
-      return s.start + s.width * (0.05 + 0.9 * ((rank + 0.5) / list.length));
+      const k = dayStart(ms);
+      return (index.get(k) ?? 0) + (ms - k) / (nextDay(k) - k);
     },
   };
 }
 
-/** The odd days of the month (1, 3, 5 ...) among `days`, each with its day number and the middle of its slot; the first label of a month carries the month name too. */
-export function oddDayLabels(days: readonly DaySlot[]): { at: number; label: string; month?: string }[] {
-  const out: { at: number; label: string; month?: string }[] = [];
+/** The odd days of the month (1, 3, 5 ...) among `days`, each with its day number and the middle of its day; the first label of a month carries the month name too. */
+export function oddDayLabels(days: readonly DaySlot[]): { at: number; label: string; month?: string; monthIndex: number }[] {
+  const out: { at: number; label: string; month?: string; monthIndex: number }[] = [];
   let lastMonth = -1;
   for (const s of days) {
     const d = new Date(s.ms);
     if (d.getDate() % 2 !== 1) continue;
     const month = d.getMonth() !== lastMonth ? MONTHS[d.getMonth()] : undefined;
     lastMonth = d.getMonth();
-    out.push({ at: s.start + s.width / 2, label: String(d.getDate()), ...(month ? { month } : {}) });
+    out.push({ at: s.start + 0.5, label: String(d.getDate()), monthIndex: d.getMonth(), ...(month ? { month } : {}) });
   }
   return out;
 }

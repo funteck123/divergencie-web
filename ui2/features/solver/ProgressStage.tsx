@@ -13,7 +13,7 @@ import { ApiError } from "@/ui2/queries/client";
 import { getQuestionImage, getQuestionResponses, loadProgress } from "@/ui2/queries/solver";
 import { LineChart, type Series } from "./Charts";
 import { Feedback } from "./Feedback";
-import { SOLID_AT, splitMistakeChart, completionFor, togo, trendNote, type Completion } from "./progressLogic";
+import { SOLID_AT, splitMistakeChart, completionFor, togo, type Completion } from "./progressLogic";
 import { attemptMatches, chapterLabel, historyRows, naturalQuestionSort, pctOf, seriesByAccount, type HistoryRow } from "./solverLogic";
 import type { AttemptRow, Leaderboard, Library, RankEntry, YearlyLibrary } from "./solverTypes";
 import "./solver.css";
@@ -75,7 +75,6 @@ export function ProgressStage({ account, titles, names, library, yearly, onBack 
       )}
       {tab === "progress" && (
         <>
-          <p className="u2-trend" role="status">{trendNote(scoped)}</p>
           <LineChart series={lines} passMark={SOLID_AT} emptyText="No attempts recorded yet. Take a Test-mode quiz from the library to start tracking." />
         </>
       )}
@@ -217,7 +216,7 @@ function Answers({ account, attemptId, paperId }: { account: string; attemptId: 
   );
 }
 
-/** TKT-0505: the Mistakes page as a ranked list. Each subject shows its chapters biggest first, with a bar you can read at a glance and the count beside it. Past papers are left out quietly. */
+/** TKT-0505: the Mistakes page as a ranked list. Each subject shows its chapters, most mistakes first, with the count written out ("11 mistakes"): no bar, because a bar reads as "11 out of something" (owner, 5 Dec 2026). Past papers are left out quietly. */
 function Mistakes({ chart, subject, setSubject, label }: { chart: Record<string, Record<string, number>>; subject: string; setSubject: (s: string) => void; label: (s: string, c: string | null) => string }) {
   const { chapters } = useMemo(() => splitMistakeChart(chart), [chart]); // TKT-0452: past papers are not chapters, so they are not rows
   const subjects = Object.keys(chart);
@@ -228,18 +227,15 @@ function Mistakes({ chart, subject, setSubject, label }: { chart: Record<string,
       {shown.length === 0 && <p className="u2-muted">No mistakes recorded yet. Take a Test and the chapters to work on show up here.</p>}
       {shown.map((s) => {
         const rows = Object.entries(chapters[s] ?? {}).sort(([a, x], [b, y]) => (y - x) || a.localeCompare(b));
-        const top = Math.max(1, ...rows.map(([, n]) => n));
         return (
           <section key={s} className="u2-mbars" aria-label={`Mistakes per chapter, ${s}`}>
             <h3>{s}</h3>
-            {rows.length > 0 && <p className="u2-muted">Start at the top: the chapter with the most mistakes gives you the most to win back.</p>}
             <ol>
               {rows.map(([c, n], k) => (
                 <li key={c} className="u2-mbar">
                   <span className="u2-mbar__rank">{k + 1}</span>
                   <span className="u2-mbar__label">{label(s, c)}</span>
-                  <span className="u2-mbar__track" aria-hidden><i style={{ width: `${Math.max(4, (n / top) * 100)}%` }} /></span>
-                  <span className="u2-mbar__n">{n}</span>
+                  <span className="u2-mbar__n">{n} {n === 1 ? "mistake" : "mistakes"}</span>
                 </li>
               ))}
             </ol>

@@ -65,9 +65,10 @@ def main():
         out["posts"] = [(p, {k: v for k, v in (b or {}).items() if k in ("mode", "score", "totalQuestions", "paperId", "attemptId")}) for p, b in posts]
         s.page.get_by_role("button", name=re.compile("progress", re.I)).click()
         # TKT-0368: the score trend says where the scores are heading and draws the line that counts as solved
-        out["trend_note"] = s.page.get_by_role("status").filter(has_text="Test").first.inner_text()
+        s.page.locator("svg circle.u2-chart__dot").first.wait_for(timeout=60000)
         out["pass_line"] = s.page.locator(".u2-chart__pass").count()
-        assert out["pass_line"] == 1 and "Test" in out["trend_note"], (out["pass_line"], out["trend_note"])
+        out["trend_note"] = s.page.locator(".u2-trend").count()  # owner 5 Dec 2026: the trend sentence is gone
+        assert out["pass_line"] == 1 and out["trend_note"] == 0, (out["pass_line"], out["trend_note"])
         # TKT-0366: completion per subject, with how far there is to go
         s.page.get_by_role("tab", name="Completion").click()
         out["completion_bar"] = s.page.get_by_role("img", name=re.compile("Worksheets: 1 solved")).count()

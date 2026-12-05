@@ -38,7 +38,6 @@ export function StudyResourcesView() {
   if (items.length === 0) return <p className="u2-muted">No study resources yet.</p>;
   return (
     <section className="u2-sres" aria-label="Study resources">
-      <p className="u2-muted">Notes and guides from DivergenCIE, by subject and chapter. Each one opens in the DC Whiteboard as your own copy, so you can write on it.</p>
       <div className="u2-toolbar">
         <input type="search" className="u2-search" placeholder="Find a resource…" aria-label="Find a resource" value={find} onChange={(e) => setFind(e.target.value)} />
         {kinds.length > 1 && (

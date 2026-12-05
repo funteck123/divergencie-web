@@ -96,19 +96,6 @@ export function togo(c: Completion): string {
   return left === 0 ? "All solved" : `${left} to go`;
 }
 
-/** One plain sentence on where the scores are heading: the last five Tests, oldest to newest. Fewer than two Tests: say there is nothing to compare yet. */
-export function trendNote(attempts: readonly AttemptRow[]): string {
-  const tests = attempts.filter(scored).sort((a, b) => (a.submitted_at ?? "").localeCompare(b.submitted_at ?? "")).slice(-5);
-  if (tests.length === 0) return "No Tests yet.";
-  if (tests.length === 1) return "One Test so far. Take another to see a trend.";
-  const first = pct(tests[0] as AttemptRow);
-  const last = pct(tests[tests.length - 1] as AttemptRow);
-  const diff = Math.round(last - first);
-  if (diff >= 3) return `Up ${diff} points over your last ${tests.length} Tests. Keep going, it is working.`;
-  if (diff <= -3) return `Your last ${tests.length} Tests dipped by ${-diff} points. That happens to everyone. Look at your Mistakes tab, fix two or three, and the next one climbs.`;
-  return `Steady over your last ${tests.length} Tests, at about ${Math.round(last)}%. One topic more and it moves up.`;
-}
-
 /** TKT-0452: the mistakes chart is per chapter. A past paper belongs to no chapter, and a mistake with no chapter is not in one either, so neither is a bar. */
 export const isUnsortedBucket = (bucket: string) => /^Past paper /.test(bucket) || bucket === "No chapter recorded";
 /** Splits the mistakes chart into chapter bars and the number of mistakes left out because they are not sorted by chapter, per subject. */
@@ -133,7 +120,6 @@ export interface MiniStats {
   recent: number[];
   /** Tests ever taken. */
   tests: number;
-  note: string;
 }
 
 /** TKT-0448: the few numbers the small tracker beside the library shows. Same rules as the Completion tab and the score trend, so the two never disagree. */
@@ -141,5 +127,5 @@ export function miniStats(lib: Library, yearly: YearlyLibrary, attempts: readonl
   const rows = completionFor(lib, yearly, attempts);
   const sum = (k: "total" | "tried" | "solved") => rows.reduce((n, r) => n + r[k], 0);
   const tests = attempts.filter(scored).sort((a, b) => (a.submitted_at ?? "").localeCompare(b.submitted_at ?? ""));
-  return { total: sum("total"), tried: sum("tried"), solved: sum("solved"), recent: tests.slice(-6).map((a) => Math.round(pct(a))), tests: tests.length, note: trendNote(attempts) };
+  return { total: sum("total"), tried: sum("tried"), solved: sum("solved"), recent: tests.slice(-6).map((a) => Math.round(pct(a))), tests: tests.length };
 }

@@ -3,6 +3,9 @@
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
 ## [Unreleased]
+### Changed
+- Score trend: every day has the same width and an attempt sits at its hour inside the day; the chart fits the page and no longer scrolls sideways. The "last tests dipped" sentence is gone, from the chart and the mini tracker. Mistakes shows "11 mistakes" instead of a bar. Study Resources loses its intro line (TKT-0504, 0505, 0498).
+
 
 ### Added
 - DC Study Resources page (TKT-0509, phase 1): a new page next to the Question Solver, with a Resources entry on the student, teacher and ambassador dashboards. It serves study material by subject, then chapter, with type chips when there is more than one type. The DC Notes list moved here from the Question Solver. A person sees only the items of a subject they are enrolled in today (Management sees all), the same rule the Question Solver uses. ZNotes, revision guides and example candidate responses are in too (20 items, with the owner's go-ahead). The build script now checks that each item shows in the list before it moves on.

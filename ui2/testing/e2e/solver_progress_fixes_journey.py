@@ -33,19 +33,23 @@ def main():
         d = pg.evaluate("document.querySelector('svg path.u2-chart__mine').getAttribute('d')")
         nums = [float(n) for n in re.findall(r"-?\d+\.?\d*", d)]; pts = list(zip(nums[0::2], nums[1::2]))
         out["vertical_runs_in_line"] = sum(1 for a, b in zip(pts, pts[1:]) if a[0] == b[0] and a != b and False)
+        out["fits_width"] = pg.evaluate("document.querySelector('svg.u2-chart__svg, figure.u2-chart svg').getBoundingClientRect().right <= document.documentElement.clientWidth + 1")  # TKT-0504: the chart never grows wider than the page
+        out["day_gaps_px"] = pg.evaluate("""(() => { const t = [...document.querySelectorAll('svg text.u2-chart__tick:not(.u2-chart__month)')].filter(e => /^\\d+$/.test(e.textContent)).map(e => [Number(e.textContent), e.getBBox().x + e.getBBox().width / 2]); const g = []; for (let i = 1; i < t.length; i++) if (t[i][0] - t[i-1][0] === 2) g.push(t[i][1] - t[i-1][1]); return g.map(x => Math.round(x * 10) / 10); })()""")
         out["axis_labels"] = pg.evaluate("[...document.querySelectorAll('svg text.u2-chart__tick:not(.u2-chart__month)')].map(t => t.textContent).filter(t => !t.endsWith('%') && !t.includes('solved'))")  # TKT-0504: the day numbers, odd days only
         pg.screenshot(path="snapshots/score-chart-fixed.png")
         pg.get_by_role("tab", name="Mistakes").click(); pg.wait_for_timeout(800)
         out["mistake_bar_labels"] = pg.evaluate("[...document.querySelectorAll('.u2-mbar__label')].map(t => t.textContent)")
+        out["mistake_counts"] = pg.evaluate("[...document.querySelectorAll('.u2-mbar__n')].map(t => t.textContent)")  # written out ("11 mistakes"), no bar
         out["past_paper_notes"] = [t for t in pg.locator("p.u2-muted").all_inner_texts() if "past paper" in t.lower() and "not shown" in t.lower()]
         pg.screenshot(path="snapshots/mistakes-chart-fixed.png")
         out["errors"] = s.errors[:3]
     for k, v in out.items(): print(k, v)
-    assert out["points"] == 7 and out["x_sorted_distinct"] and out["smallest_gap_px"] >= 6, out
+    assert out["points"] == 7 and out["x_sorted_distinct"] and out["fits_width"], out
+    assert out["day_gaps_px"] and max(out["day_gaps_px"]) - min(out["day_gaps_px"]) <= 1.5, out   # every day the same width
     days = [int(x) for x in out["axis_labels"]]
     assert days and all(d % 2 == 1 for d in days), out   # TKT-0504 (owner, 5 Dec 2026): a label on every other day, the odd days 1, 3, 5, 7 ...
     assert all(b - a == 2 or b < a for a, b in zip(days, days[1:])), out   # steps of two days inside a month (a smaller number is a new month)
-    assert not any("Past" in x or "chapter" in x.lower() for x in out["mistake_bar_labels"]) and len(out["past_paper_notes"]) == 0, out
+    assert not any("Past" in x or "chapter" in x.lower() for x in out["mistake_bar_labels"]) and len(out["past_paper_notes"]) == 0 and out["mistake_counts"] and all(c.endswith(("mistake", "mistakes")) for c in out["mistake_counts"]), out
     assert any("Motion" in x for x in out["mistake_bar_labels"]) and not out["errors"], out
     print("JOURNEY OK")
 

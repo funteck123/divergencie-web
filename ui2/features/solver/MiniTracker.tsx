@@ -26,7 +26,6 @@ export function MiniTracker({ attempts, library, yearly, onProgress }: { attempt
               <div className="u2-minitracker__bars" role="img" aria-label={`Your last ${s.recent.length} Test scores, oldest to newest: ${s.recent.map((p) => `${p} percent`).join(", ")}`}>
                 {s.recent.map((p, i) => <span key={i} style={{ height: `${Math.max(4, p)}%` }} title={`${p}%`} />)}
               </div>
-              <p className="u2-muted">{s.note}</p>
             </>
           )}
         </>

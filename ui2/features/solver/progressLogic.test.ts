@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { miniStats, splitMistakeChart, completionFor, isGoodPick, pickHint, statusIndex, statusLabel, statusOf, togo, trendNote } from "./progressLogic";
+import { miniStats, splitMistakeChart, completionFor, isGoodPick, pickHint, statusIndex, statusLabel, statusOf, togo } from "./progressLogic";
 import type { AttemptRow, Library, YearlyLibrary } from "./solverTypes";
 
 const at = (paper_id: string, over: Partial<AttemptRow> = {}): AttemptRow => ({ account_id: "A", subject: "IGCSE Physics", chapter: "1", paper_id, mode: "test", score: 8, total_questions: 10, time_taken_seconds: 60, submitted_at: "2026-10-01T00:00:00Z", ...over });
@@ -44,17 +44,6 @@ describe("completion", () => {
   it("attempts on papers no longer in the library are ignored", () => expect(completionFor(lib, {}, [at("gone", { score: 10 })])[0]).toMatchObject({ tried: 0 }));
 });
 
-describe("trend note", () => {
-  const day = (n: number, score: number) => at("p", { score, submitted_at: `2026-10-${String(n).padStart(2, "0")}T00:00:00Z` });
-  it("says what it can with 0 or 1 Tests", () => { expect(trendNote([])).toBe("No Tests yet."); expect(trendNote([day(1, 5), at("q", { mode: "practice", score: null })])).toMatch(/One Test so far/); });
-  it("up, down and steady, from the last five Tests in date order", () => {
-    expect(trendNote([day(3, 8), day(1, 5), day(2, 6)])).toBe("Up 30 points over your last 3 Tests. Keep going, it is working.");
-    expect(trendNote([day(1, 9), day(2, 7)])).toBe("Your last 2 Tests dipped by 20 points. That happens to everyone. Look at your Mistakes tab, fix two or three, and the next one climbs.");
-    expect(trendNote([day(1, 7), day(2, 7), day(3, 7)])).toBe("Steady over your last 3 Tests, at about 70%. One topic more and it moves up.");
-    expect(trendNote([day(1, 1), day(2, 8), day(3, 8), day(4, 8), day(5, 8), day(6, 8)])).toBe("Steady over your last 5 Tests, at about 80%. One topic more and it moves up."); // the first Test is older than the window
-  });
-});
-
 describe("splitMistakeChart (TKT-0452)", () => {
   const chart = { "IGCSE Biology": { "5 Enzymes": 5, "12 Respiration": 9, "Past paper Feb/Mar 2018, Paper 22": 4, "No chapter recorded": 2 }, "IGCSE Maths": { "Past paper Oct/Nov 2020, Paper 42": 3 } };
   it("keeps only chapters as bars and counts the rest per subject", () => {
@@ -83,9 +72,5 @@ describe("miniStats (TKT-0448)", () => {
   it("keeps only the last six Tests, oldest first", () => {
     const rows = Array.from({ length: 9 }, (_, i) => at("a", { score: i + 1, total_questions: 10, submitted_at: `2026-11-0${i + 1}` }));
     expect(miniStats(lib, yearly, rows).recent).toEqual([40, 50, 60, 70, 80, 90]);
-  });
-  it("the note is the score trend sentence", () => {
-    const rows = [at("a", { score: 5, total_questions: 10, submitted_at: "2026-11-01" }), at("a", { score: 8, total_questions: 10, submitted_at: "2026-11-02" })];
-    expect(miniStats(lib, yearly, rows).note).toBe(trendNote(rows));
   });
 });

@@ -1,10 +1,6 @@
 /* Specificity lift: see DESIGN_RULES.md ("CSS specificity lift"). */
 :not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#) {
-  .u2-chart { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--u2-space-2); max-width: 100%; }
-  .u2-chart__scroll { overflow-x: auto; min-width: 0; }
-  .u2-chart__row { display: flex; min-width: 0; max-width: 100%; background: var(--u2-color-surface); border: 1px solid var(--u2-color-border); border-radius: var(--u2-radius); }
-  .u2-chart__row svg { border: 0; background: none; border-radius: 0; }
-  .u2-chart__row .u2-chart__yaxis { flex: none; width: auto; height: auto; }
+  .u2-chart { margin: 0; display: grid; gap: var(--u2-space-2); }
   .u2-chart__month { font-weight: var(--u2-weight-semibold); }
   .u2-chart svg { width: 100%; height: auto; background: var(--u2-color-surface); border: 1px solid var(--u2-color-border); border-radius: var(--u2-radius); }
   .u2-chart__grid { stroke: var(--u2-color-border); stroke-width: 1; }
@@ -163,12 +159,9 @@
   /* TKT-0505: Mistakes, a ranked list instead of a bar chart with slanted labels */
   .u2-mbars h3 { margin: 0 0 var(--u2-space-1); }
   .u2-mbars ol { list-style: none; margin: var(--u2-space-2) 0 0; padding: 0; display: grid; gap: var(--u2-space-2); }
-  .u2-mbar { display: grid; grid-template-columns: var(--u2-space-6) minmax(0, 2fr) minmax(0, 3fr) var(--u2-space-8); align-items: center; gap: var(--u2-space-3); padding: var(--u2-space-2) var(--u2-space-3); background: var(--u2-color-surface); border: 1px solid var(--u2-color-border); border-radius: var(--u2-radius-md); }
+  .u2-mbar { display: grid; grid-template-columns: var(--u2-space-6) minmax(0, 1fr) auto; align-items: center; gap: var(--u2-space-3); padding: var(--u2-space-2) var(--u2-space-3); background: var(--u2-color-surface); border: 1px solid var(--u2-color-border); border-radius: var(--u2-radius-md); }
   .u2-mbar__rank { color: var(--u2-color-text-muted); font-variant-numeric: tabular-nums; }
   .u2-mbar__label { overflow-wrap: anywhere; }
-  .u2-mbar__track { display: block; height: var(--u2-space-3); background: var(--u2-color-surface-sunken, var(--u2-color-border)); border-radius: var(--u2-radius); overflow: hidden; }
-  .u2-mbar__track i { display: block; height: 100%; background: var(--u2-color-coral); border-radius: var(--u2-radius); }
-  .u2-mbar__n { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
-  @media (max-width: 639px) { .u2-mbar { grid-template-columns: var(--u2-space-6) minmax(0, 1fr) var(--u2-space-8); } .u2-mbar__track { grid-column: 2 / 4; grid-row: 2; } }
+  .u2-mbar__n { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 }
