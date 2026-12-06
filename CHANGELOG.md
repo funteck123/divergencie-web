@@ -8,6 +8,7 @@ All notable changes to this project will be documented in this file. See [commit
 - The classic UI is discontinued (owner decision, 5 Dec 2026): no new features there, every classic dashboard shows a notice, and the rule is written in README.md, AGENTS.md and docs/classic-ui-discontinued.md. Nothing is deleted yet and no end date is set. Last classic addition: the "DC Study Resources" button (TKT-0509).
 
 ### Added
+- In-house PDF viewer: an Annotate tool group (Pan is the default; Pen, Highlighter, Eraser, 3 colours, 3 widths, Undo, Clear page). Strokes are saved in the browser per document and stay on the same spot when you zoom. Download with annotations is not built.
 - Management tab "Lecture notes": how many notes are uploaded, which syllabus chapters of every subject have notes and which have none, a by-subject summary and the full list of notes, like the Recordings dashboard (owner request, 6 Dec 2026).
 - DC Whiteboard, phase 1 of matching Microsoft Whiteboard (adds, replaces nothing; TKT-0535): pen presets on Alt+W then 1, 2 or 3, double arrow on Alt+Shift+A, a ruler on Alt+R, Alt+B turns a stroke into a shape, Unlock all, alt text for images, Ctrl+click multi-select, arrow keys pan and Shift+Up or Down zoom with nothing selected, a "Show Templates when I start a new board" setting and a default grid style, "Show for new whiteboards" and "Start with blank canvas" in the Templates dialog. Gap list and the owner's answers: docs/plans/tkt-0535-*.md.
 - DC Whiteboard: share links like Google Drive: General access Restricted, Anyone signed in, or Anyone with the link, each as Viewer or Editor, with Copy link and Stop sharing; a viewer link can never write; a link opens only its own board and files (TKT-0533).
@@ -23,6 +24,7 @@ All notable changes to this project will be documented in this file. See [commit
 - Documentation page (/v2/documentation), Management only for now: the explanations taken off the pages (score trend, mistakes, leaderboard, study resources, pipeline) live there, one section per role. `docsFor(role)` is ready for each role to see only its own section later (owner request, 5 Dec 2026).
 
 ### Changed
+- In-house PDF viewer: the zoomed page can be dragged with the mouse (grab hand), and the arrow, Page Up and Page Down keys scroll it (the pages were not focusable, so the keys did nothing).
 - Question Solver search is answered by the website from its own copy of the question text (16,944 questions, 3 MB file in the solver-cache bucket, built by scripts/ops/build_search_entries.mjs), so it works when the PC service is slow or off; the PC service is asked only if the website has no copy. Checked: the same 25 searches give identical result lists on both (TKT-0455 phase 2).
 - Section tabs: resting the mouse near the left or right edge scrolls them that way, since scrollbars are invisible (TKT-0541).
 - Lecture notes admin tab: counts only whiteboard exports (not ZNotes, revision guides or other PDFs); new default "Gaps" view lists, for every subject that has notes, the chapters that have none; By subject lists all subjects with a count line (owner request, 6 Dec 2026).
