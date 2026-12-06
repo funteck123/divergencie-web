@@ -1,0 +1,23 @@
+/* Specificity lift: see DESIGN_RULES.md ("CSS specificity lift"). */
+:not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#) {
+  /* A plain count above each list: scrollbars are invisible by design, so the count says how long the list is. */
+  .u2-ln__count { margin: 0; font-size: var(--u2-text-sm); color: var(--u2-color-text-muted); }
+  .u2-ln__group { display: grid; gap: var(--u2-space-2); }
+  .u2-ln__heading { margin: var(--u2-space-3) 0 0; font-size: var(--u2-text-lg); }
+  .u2-ln__list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--u2-space-1); }
+  .u2-ln__subject { background: var(--u2-color-surface); border: 1px solid var(--u2-color-border); border-radius: var(--u2-radius); }
+  .u2-ln__head { display: flex; align-items: center; gap: var(--u2-space-3); width: 100%; min-height: var(--u2-control-h); padding: var(--u2-space-1) var(--u2-space-3); background: none; border: 0; text-align: left; cursor: pointer; }
+  .u2-ln__head:hover { background: var(--u2-color-bg-subtle); }
+  .u2-ln__head:focus-visible { box-shadow: 0 0 0 2px var(--u2-color-bg), 0 0 0 4px var(--u2-color-focus); }
+  .u2-ln__head[aria-expanded="true"] .u2-topic__arrow { transform: rotate(90deg); }
+  .u2-ln__head > strong { flex: 1 1 220px; min-width: 0; }
+  .u2-ln__text { flex: 0 1 280px; color: var(--u2-color-text-muted); font-size: var(--u2-text-sm); }
+  .u2-ln__chapters { width: 100%; border-collapse: collapse; font-size: var(--u2-text-sm); }
+  .u2-ln__chapters th, .u2-ln__chapters td { padding: var(--u2-space-1) var(--u2-space-3); text-align: left; vertical-align: top; border-top: 1px solid var(--u2-color-border); }
+  .u2-ln__chapters th { color: var(--u2-color-text-muted); font-weight: var(--u2-weight-semibold); }
+  .u2-ln__chapters th:first-child, .u2-ln__chapters td:first-child { width: 56px; }
+  .u2-ln__chapters th:nth-child(3), .u2-ln__chapters td:nth-child(3) { width: 64px; }
+  .u2-ln__none { margin: 0; padding: var(--u2-space-2) var(--u2-space-3); }
+  .u2-ln__missing { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: var(--u2-text-sm); }
+  .u2-ln__no { display: inline-block; min-width: 2.5em; color: var(--u2-color-text-muted); font-variant-numeric: tabular-nums; }
+}

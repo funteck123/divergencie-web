@@ -23,6 +23,7 @@ All notable changes to this project will be documented in this file. See [commit
 - Documentation page (/v2/documentation), Management only for now: the explanations taken off the pages (score trend, mistakes, leaderboard, study resources, pipeline) live there, one section per role. `docsFor(role)` is ready for each role to see only its own section later (owner request, 5 Dec 2026).
 
 ### Changed
+- Lecture notes admin tab: counts only whiteboard exports (not ZNotes, revision guides or other PDFs); new default "Gaps" view lists, for every subject that has notes, the chapters that have none; By subject lists all subjects with a count line (owner request, 6 Dec 2026).
 - A very subtle scroll indicator: a thin 3 px bar fades in on the right edge while you scroll and fades out about a second later. It sits over the page and changes no layout; the scrollbars stay invisible (owner request, 6 Dec 2026).
 - Question Solver, Mistakes tab: a ranked bar chart card for each subject, all cards on one shared scale, the three biggest bars in dark navy, value at the bar tip, "Show as a table" view (owner picked option 3, 6 Dec 2026).
 - DC Whiteboard: the page tabs, the tool bar and the zoom controls sit on one row with the same height and bottom (on windows under 700 px the tabs and zoom move to a row above the bar). Settings has an "Experimental tools" toggle, off by default; the font picker is the first tool behind it (owner request, 6 Dec 2026).
