@@ -1,5 +1,5 @@
 """TKT-0539 / TKT-0540: at widths 1036, 932, 800, 360 the bottom tool bar, page tabs and zoom controls never overlap; the header has no Report button; the Back button is a bordered pill as tall as Boards.
-Disposable test user. Run: python3 ui2/testing/e2e/whiteboard_overlap_journey.py"""
+Same row (centres and bottoms within 2 px) above 700 px; below that tabs and zoom sit on a second row. Disposable test user. Run: python3 ui2/testing/e2e/whiteboard_overlap_journey.py"""
 import os, sys, time
 sys.path.insert(0, os.path.dirname(__file__))
 from playwright.sync_api import sync_playwright
@@ -23,7 +23,7 @@ def main():
     try:
         with sync_playwright() as pw:
             br = pw.chromium.launch(); errors = []
-            for w, h in ((1036, 732), (932, 665), (800, 600), (360, 700)):
+            for w, h in ((1280, 800), (1036, 732), (932, 665), (800, 600), (600, 700), (360, 700)):
                 c = br.new_context(viewport={"width": w, "height": h})
                 c.add_cookies([{"name": "dcp1_session", "value": W.mint(uid), "domain": host, "path": "/"}])
                 c.add_init_script("localStorage.setItem('dcp1_user', JSON.stringify({UserID:'%s',UserType:'Student',Name:'WB Test',UiPreference:'next'}))" % uid)
@@ -38,8 +38,13 @@ def main():
         try: W.USERS = {"A": uid}; W.cleanup()
         except Exception as e: print("cleanup problem", e)
     for k, v in res.items(): print(k, v)
-    for w in (1036, 932, 800, 360):
+    for w in (1280, 1036, 932, 800, 600, 360):
         r = res[w]
+        if w > 700:
+            t, pgs, z = r['R']['tools'], r['R']['pages'], r['R']['zoom']
+            cy = lambda a: (a[1] + a[3]) / 2
+            assert abs(cy(t) - cy(pgs)) <= 2 and abs(cy(t) - cy(z)) <= 2, ('centres', w, t, pgs, z)
+            assert abs(t[3] - pgs[3]) <= 2 and abs(t[3] - z[3]) <= 2, ('bottoms', w, t, pgs, z)
         assert not r["pairs"], (w, r["pairs"], r["R"])
         assert not r["report_visible"], w
         assert r["back_border"] == "1px" and abs(r["back_h"] - r["boards_h"]) < 1, (w, r)

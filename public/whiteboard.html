@@ -83,7 +83,7 @@ body.sb #side{transform:none}#side h3{margin:0 0 8px;font:500 15px Roboto,Arial}
 body.pres #top,body.pres #tools,body.pres #props,body.pres #undo,body.pres #pages,body.pres #zoom,body.pres #mm{display:none!important}body.pres #cv,body.pres #ov{top:0;height:100vh}body.pres #pinfo{display:block}
 #printImg{display:none}
 #live{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-@media(max-width:700px){#st,#top .logo{display:none}#name{min-width:90px}#top{gap:4px;padding:0 6px}.tb{gap:3px}#pages{bottom:52px;max-width:70vw}#mm{bottom:100px}#props{left:60px;top:56px;max-width:calc(100vw - 68px)}.tb button{padding:5px 7px}#find{left:8px;right:8px}#find input{flex:1;width:auto}}
+@media(max-width:700px){#st,#top .logo{display:none}#name{min-width:90px}#top{gap:4px;padding:0 6px}.tb{gap:3px}#pages{max-width:70vw}#props{left:60px;top:56px;max-width:calc(100vw - 68px)}.tb button{padding:5px 7px}#find{left:8px;right:8px}#find input{flex:1;width:auto}}
 @media print{body>*:not(#printImg){display:none!important}#printImg{display:block!important;width:100%;max-height:100vh;object-fit:contain}html,body{overflow:visible}}
 /* Layout like Microsoft Whiteboard (TKT-0469): the toolbar runs along the bottom, or down one side if chosen in Settings. */
 #tools{left:50%;top:auto;bottom:12px;transform:translateX(-50%);flex-direction:row;align-items:center;max-height:none;max-width:calc(100vw - 24px);overflow-x:auto;overflow-y:hidden}
@@ -93,7 +93,9 @@ body.tb-left #tools,body.tb-right #tools{left:12px;top:60px;bottom:64px;transfor
 body.tb-right #tools{left:auto;right:12px}
 body.tb-left #tools hr,body.tb-right #tools hr{width:100%;height:0;margin:3px 0;border-left:0;border-top:1px solid var(--line)}
 body.tb-left #props{left:68px}body.tb-left #pages{left:68px}body.tb-right #zoom{right:68px}body.tb-right #mm{right:68px}
-@media(max-width:1280px){body:not(.tb-left):not(.tb-right) #pages,body:not(.tb-left):not(.tb-right) #zoom{bottom:74px}body:not(.tb-left):not(.tb-right) #mm{bottom:120px}}
+/* TKT-0541: page tabs, tool bar and zoom share ONE row (same height, same bottom). At 700 px and narrower the tabs and zoom move to a second row above the bar (body.bar2); chosen width 700. */
+#pages,#zoom{height:52px;box-sizing:border-box;align-items:center;bottom:12px}#pages{overflow-y:hidden}
+body:not(.tb-left):not(.tb-right) #mm{bottom:76px}body.bar2:not(.tb-left):not(.tb-right) #pages,body.bar2:not(.tb-left):not(.tb-right) #zoom{bottom:72px}body.bar2:not(.tb-left):not(.tb-right) #mm{bottom:132px}body.bar2 #fabReport{bottom:132px!important}
 @media(max-width:700px){#pages{max-width:40vw}#props{left:8px;max-width:calc(100vw - 16px)}}
 body.shr #bBoards,body.shr #bTpl,body.shr #bNew,body.shr #bImp,body.shr #side{display:none!important}body.ro #tools,body.ro #props,body.ro #bUndo,body.ro #bRedo{display:none!important}
 </style></head><body>
@@ -230,9 +232,14 @@ const GEO=["rect","round","ellipse","diamond","triangle","star","hexagon","cloud
 const BOX=new Set(["shape","text","note","frame","table","img","video","audio","embed","link","stamp"]),NOROT=new Set(["frame","table","video","audio","embed","link"]),MEDIA=new Set(["video","audio","embed"]);
 let board=null,ready=false,pages=[{id:"p1",name:"Page 1",objs:[],view:null}],curPg=0,objs=pages[0].objs,view={x:-100,y:-80,z:1},tool="select",sel=[],drag=null,editing=null,exporting=false;
 const S={color:"#202124",fill:"#ffffff",sw:3,size:22,ff:"sans",dash:"solid",op:1,ha:"none",hb:"arrow",cs:"straight",noteFill:NOTE_COLORS[0],stamp:"\u{1F44D}",al:"left",zoomSpeed:1,panSpeed:1,wheelZoom:true,toolbar:"bottom",smoothAmt:1,pressure:1,grid:"dots",sketch:false,dark:false,gsnap:false,guides:true,smooth:true,palm:false,ink:false,map:true};
-function loadPrefs(){try{const p=JSON.parse(localStorage.getItem("wb_prefs")||"{}");["dark","gsnap","guides","smooth","palm","ink","map","zoomSpeed","panSpeed","wheelZoom","smoothAmt","pressure","toolbar","tplNew","defGrid"].forEach(k=>{if(k in p&&(k!=="wheelZoom"||p.v===2))S[k]=p[k]});applyToolbar();if(!("map" in p))S.map=innerWidth>=700}catch(e){}}
-function applyToolbar(){document.body.classList.toggle("tb-left",S.toolbar==="left");document.body.classList.toggle("tb-right",S.toolbar==="right")}
-function savePrefs(){try{localStorage.setItem("wb_prefs",JSON.stringify({v:2,toolbar:S.toolbar,dark:S.dark,gsnap:S.gsnap,guides:S.guides,smooth:S.smooth,palm:S.palm,ink:S.ink,map:S.map,zoomSpeed:S.zoomSpeed,panSpeed:S.panSpeed,wheelZoom:S.wheelZoom,smoothAmt:S.smoothAmt,pressure:S.pressure,tplNew:S.tplNew,defGrid:S.defGrid}))}catch(e){}}
+function loadPrefs(){try{const p=JSON.parse(localStorage.getItem("wb_prefs")||"{}");["dark","gsnap","guides","smooth","palm","ink","map","zoomSpeed","panSpeed","wheelZoom","smoothAmt","pressure","toolbar","tplNew","defGrid","experimental"].forEach(k=>{if(k in p&&(k!=="wheelZoom"||p.v===2))S[k]=p[k]});applyToolbar();if(!("map" in p))S.map=innerWidth>=700}catch(e){}}
+function layoutBottom(){const b=document.body,T=$("tools"),P=$("pages"),Z=$("zoom");if(!T||!P||!Z)return;const side=b.classList.contains("tb-left")||b.classList.contains("tb-right"),narrow=innerWidth<=700&&!side;b.classList.toggle("bar2",narrow);
+ if(side||narrow){T.style.left="";T.style.maxWidth="";return}const pw=P.offsetWidth,zw=Z.offsetWidth,free=Math.max(120,innerWidth-24-pw-zw-16);T.style.maxWidth=free+"px";T.style.left=(12+pw+8+free/2)+"px"}
+/* Experimental tools (TKT-0541): one Settings switch gates features that are not ready for everyone. Gate a feature with experimental('name'). */
+function experimental(n){return !!S.experimental}
+function applyExperimental(){if(!experimental('font'))S.ff="sans";if(typeof props==="function"&&typeof sel!=="undefined")props()}
+function applyToolbar(){document.body.classList.toggle("tb-left",S.toolbar==="left");document.body.classList.toggle("tb-right",S.toolbar==="right");if(typeof layoutBottom==="function")layoutBottom()}
+function savePrefs(){try{localStorage.setItem("wb_prefs",JSON.stringify({v:2,toolbar:S.toolbar,dark:S.dark,gsnap:S.gsnap,guides:S.guides,smooth:S.smooth,palm:S.palm,ink:S.ink,map:S.map,zoomSpeed:S.zoomSpeed,panSpeed:S.panSpeed,wheelZoom:S.wheelZoom,smoothAmt:S.smoothAmt,pressure:S.pressure,tplNew:S.tplNew,defGrid:S.defGrid,experimental:S.experimental}))}catch(e){}}
 function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>{t.style.display="none"},2600)}
 function say(m){$("st").textContent=m}
 function live(m){$("live").textContent=m}
@@ -847,12 +854,13 @@ cv.addEventListener("wheel",e=>{e.preventDefault();const r=cv.getBoundingClientR
 /* Ctrl+wheel over a toolbar or panel must not zoom the whole web page. */
 addEventListener("wheel",e=>{if(e.ctrlKey||e.metaKey)e.preventDefault()},{passive:false});
 function openSettings(){const row=(id,label,min,max,step,val)=>'<label style="display:grid;gap:4px">'+label+' <span style="display:flex;gap:8px;align-items:center"><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+val+'" style="flex:1" aria-label="'+label+'"><output id="'+id+'v" style="width:44px;text-align:right">'+Number(val).toFixed(2).replace(/0$/,"")+'x</output></span></label>';
- modal('<button class="x" data-close aria-label="Close"><svg class="ic"><use href="#i-close"/></svg></button><h3>Settings</h3><div style="display:grid;gap:14px">'+row("setZoom","Zoom speed",.25,2.5,.25,S.zoomSpeed)+row("setPan","Scroll speed",.25,2.5,.25,S.panSpeed)+'<label><input type="checkbox" id="setWheel"'+(S.wheelZoom?" checked":"")+'> Mouse wheel zooms (off: it scrolls, and Ctrl+wheel zooms)</label><label>Toolbar position <select id="setBar" aria-label="Toolbar position"><option value="bottom">Bottom</option><option value="left">Left</option><option value="right">Right</option></select></label>'+row("setSmooth","Pen smoothing",0,3,.25,S.smoothAmt)+row("setPressure","Pen pressure strength",0,2,.25,S.pressure)+'<label><input type="checkbox" id="setTplNew"'+(S.tplNew?" checked":"")+'> Show Templates when I start a new board</label><label>New boards start with <select id="setGrid" aria-label="New boards start with"><option value="dots">Dots</option><option value="lines">Grid</option><option value="none">Blank</option></select></label><p style="margin:0;opacity:.7">Kept on this device.</p></div><div style="margin-top:14px;text-align:right"><button id="setReset">Reset</button> <button class="p" data-close>Done</button></div>');
+ modal('<button class="x" data-close aria-label="Close"><svg class="ic"><use href="#i-close"/></svg></button><h3>Settings</h3><div style="display:grid;gap:14px">'+row("setZoom","Zoom speed",.25,2.5,.25,S.zoomSpeed)+row("setPan","Scroll speed",.25,2.5,.25,S.panSpeed)+'<label><input type="checkbox" id="setWheel"'+(S.wheelZoom?" checked":"")+'> Mouse wheel zooms (off: it scrolls, and Ctrl+wheel zooms)</label><label>Toolbar position <select id="setBar" aria-label="Toolbar position"><option value="bottom">Bottom</option><option value="left">Left</option><option value="right">Right</option></select></label>'+row("setSmooth","Pen smoothing",0,3,.25,S.smoothAmt)+row("setPressure","Pen pressure strength",0,2,.25,S.pressure)+'<label><input type="checkbox" id="setTplNew"'+(S.tplNew?" checked":"")+'> Show Templates when I start a new board</label><label>New boards start with <select id="setGrid" aria-label="New boards start with"><option value="dots">Dots</option><option value="lines">Grid</option><option value="none">Blank</option></select></label><fieldset style="border:1px solid var(--line);border-radius:6px;padding:8px 10px"><legend>Experimental tools</legend><label><input type="checkbox" id="setExp"'+(S.experimental?" checked":"")+'> Show experimental tools (font choice for text, notes and shapes)</label></fieldset><p style="margin:0;opacity:.7">Kept on this device.</p></div><div style="margin-top:14px;text-align:right"><button id="setReset">Reset</button> <button class="p" data-close>Done</button></div>');
  [["setZoom","zoomSpeed"],["setPan","panSpeed"],["setSmooth","smoothAmt"],["setPressure","pressure"]].forEach(([id,k])=>{$(id).oninput=()=>{S[k]=+$(id).value;$(id+"v").textContent=(+$(id).value).toFixed(2).replace(/0$/,"")+"x";savePrefs()}});
+ $("setExp").onchange=()=>{S.experimental=$("setExp").checked;savePrefs();applyExperimental()};
  $("setTplNew").onchange=()=>{S.tplNew=$("setTplNew").checked;savePrefs()};$("setGrid").value=S.defGrid||"dots";$("setGrid").onchange=()=>{S.defGrid=$("setGrid").value;savePrefs()};
  $("setBar").value=S.toolbar;$("setBar").onchange=()=>{S.toolbar=$("setBar").value;applyToolbar();savePrefs()};
  $("setWheel").onchange=()=>{S.wheelZoom=$("setWheel").checked;savePrefs()};
- $("setReset").onclick=()=>{S.zoomSpeed=S.panSpeed=S.smoothAmt=S.pressure=1;S.wheelZoom=true;S.toolbar="bottom";S.tplNew=false;S.defGrid="dots";applyToolbar();savePrefs();openSettings()}}
+ $("setReset").onclick=()=>{S.zoomSpeed=S.panSpeed=S.smoothAmt=S.pressure=1;S.wheelZoom=true;S.toolbar="bottom";S.tplNew=false;S.defGrid="dots";S.experimental=false;applyExperimental();applyToolbar();savePrefs();openSettings()}}
 function fitRect(b,pad){const W=CW(),H=CH(),L=W<700&&!document.body.classList.contains('pres')?64:0,z=Math.min(2,Math.min((W-L-pad*2)/((b[2]-b[0])||1),(H-pad*2)/((b[3]-b[1])||1)));view.z=Math.max(.05,z);view.x=(b[0]+b[2])/2-(L+(W-L)/2)/view.z;view.y=(b[1]+b[3])/2-H/2/view.z;draw();viewDirty()}
 function fit(){if(!objs.length){view.x=-100;view.y=-80;view.z=1;draw();return}fitRect(unionBB(objs),CW()<700?24:80)}
 function fitSel(){const L=selObjs();if(!L.length)return fit();fitRect(unionBB(L),120)}
@@ -935,7 +943,7 @@ function props(){const p=$("props"),L=selObjs(),ty=new Set(L.map(o=>o.t)),has=fu
  if(sDash)h+='<div class="grp">'+sel_("dash",[["solid","Solid"],["dashed","Dashed"],["dotted","Dotted"]],getP("dash"),"Line")+"</div>";
  if(sConn)h+='<div class="grp">'+sel_("cs",[["straight","Straight"],["elbow","Elbow"],["curve","Curved"]],getP("cs"),"Style")+sel_("ha",HEADS,getP("ha"),"Start")+sel_("hb",HEADS,getP("hb"),"End")+"</div>";
  if(L.length&&ty.size===1&&ty.has("shape"))h+='<div class="grp">'+sel_("k",GEO.map(k=>[k,GEO_N[k].replace(/ \(.\)/,"")]),getP("k"),"Shape")+"</div>";
- if(sFont){h+='<div class="grp">'+sel_("ff",[["sans","Sans"],["serif","Serif"],["mono","Mono"],["hand","Hand"]],getP("ff"),"Font")+sel_("size",[12,14,16,18,22,28,36,48,64,96].map(v=>[v,v]),getP("size"),"Size")+ib("tog","bold","Bold (Ctrl+B)",getP("b"),"b")+ib("tog","italic","Italic (Ctrl+I)",getP("i"),"i")+ib("tog","underline","Underline (Ctrl+U)",getP("u"),"u")+"</div>"}
+ if(sFont){h+='<div class="grp">'+(experimental("font")?sel_("ff",[["sans","Sans"],["serif","Serif"],["mono","Mono"],["hand","Hand"]],getP("ff"),"Font"):"")+sel_("size",[12,14,16,18,22,28,36,48,64,96].map(v=>[v,v]),getP("size"),"Size")+ib("tog","bold","Bold (Ctrl+B)",getP("b"),"b")+ib("tog","italic","Italic (Ctrl+I)",getP("i"),"i")+ib("tog","underline","Underline (Ctrl+U)",getP("u"),"u")+"</div>"}
  if(sAl)h+='<div class="grp">'+["left","center","right"].map(a=>'<button class="ib'+(getP("al")===a?" on":"")+'" data-p="al" data-v="'+a+'" title="Align '+a+'" aria-label="Align '+a+'"><svg class="ic"><use href="#i-a'+a+'"/></svg></button>').join("")+"</div>";
  if(sOp)h+='<div class="grp"><label>Opacity<input type="range" data-p="op" min="10" max="100" value="'+Math.round((getP("op")==null?1:getP("op"))*100)+'" aria-label="Opacity"></label></div>';
  if(T==="stamp")h+='<div class="grp"><button data-a="emoji" title="Choose stamp" aria-label="Choose stamp" style="font-size:20px;padding:0 8px">'+S.stamp+'</button></div>';
@@ -1032,6 +1040,7 @@ function rulerUI(){const d=$("ruler"),r=cv.getBoundingClientRect();d.classList.t
 function toggleRuler(){R.on=!R.on;rulerUI();toast("Ruler "+(R.on?"on":"off"))}
 C("ruler","Ruler (toggle)","alt+r",toggleRuler,"Tools");
 (function(){const h=$("rulerH");let dr=null;h.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();dr={x:e.clientX,y:e.clientY,rx:R.x,ry:R.y};h.setPointerCapture(e.pointerId)});h.addEventListener("pointermove",e=>{if(!dr)return;R.x=dr.rx+e.clientX-dr.x;R.y=dr.ry+e.clientY-dr.y;rulerUI()});h.addEventListener("pointerup",()=>{dr=null});h.addEventListener("wheel",e=>{e.preventDefault();e.stopPropagation();R.ang+=(e.deltaY>0?1:-1)*Math.PI/90;rulerUI()},{passive:false});addEventListener("resize",rulerUI)})();
+(function(){addEventListener("resize",layoutBottom);if(window.ResizeObserver){const ro=new ResizeObserver(layoutBottom);ro.observe($("pages"));ro.observe($("zoom"))}layoutBottom()})();
 const KEYS={};CMDS.forEach(c=>c.keys.forEach(k=>{KEYS[k]=c}));
 const dispKey=k=>k.split("+").map(x=>x.length>1?x[0].toUpperCase()+x.slice(1):x.toUpperCase()).join("+");
 function combo(e){let k=e.key;const c=e.code||"";if(/^Digit\d$/.test(c))k=c.slice(5);else if(c==="BracketLeft")k="[";else if(c==="BracketRight")k="]";else if(c==="Equal")k="=";else if(c==="Slash")k="/";else if(c==="Minus")k="-";else k=k.toLowerCase();
@@ -1164,7 +1173,7 @@ window.addEventListener("resize",resize);
 window.addEventListener("beforeunload",()=>{if(dirty&&board&&ready&&!SHARE){try{idbPut(pack());navigator.sendBeacon&&navigator.sendBeacon("/api/wb/save?id="+board.id+SQ,new Blob([JSON.stringify(pack())],{type:"application/json"}))}catch(e){}}});
 document.addEventListener("visibilitychange",()=>{if(document.hidden)persist(false)});
 document.querySelectorAll("button").forEach(b=>{if(!b.getAttribute("aria-label"))b.setAttribute("aria-label",b.title||b.textContent.trim()||"button")});
-loadPrefs();buildTools();applyTheme();applyMap();resize();
+loadPrefs();if(!S.experimental)S.ff="sans";buildTools();applyTheme();applyMap();resize();
 function sessionBoards(){if(!SESSION)return listBoards();return fetch("/api/wb/list?session="+encodeURIComponent(SESSION)).then(r=>r.ok?r.json():[]).catch(()=>[]).then(a=>a.sort((x,y)=>y.updated-x.updated))}
 (function(){const el=document.getElementById("sess");if(SESSION&&el){el.hidden=false;el.textContent="Class session"+(STITLE?": "+STITLE:"");el.style.cssText="color:var(--mut);font-size:12px;border:1px solid var(--line);border-radius:12px;padding:2px 8px;white-space:nowrap"}})();
 (function boot(){if(SHARE){bootShared();return}let want=(location.hash||"").slice(1);try{want=want||localStorage.getItem("wb_last_"+UID)||""}catch(e){}
@@ -1191,7 +1200,7 @@ props();
  addEventListener("message",function(e){if(e.origin===location.origin&&e.data==="u2-report-closed")close()});
  // The same round camera as the rest of the site, bottom left, above the page tabs (owner, 4 Dec 2026).
  var f=document.createElement("button");f.type="button";f.id="fabReport";f.title="Screenshot and report an issue";f.setAttribute("aria-label","Take a screenshot and report an issue");
- f.style.cssText="position:fixed;left:12px;bottom:120px;z-index:60;width:40px;height:40px;display:grid;place-items:center;padding:0;border-radius:50%;border:1px solid rgba(0,0,0,.25);background:#fff;color:#1a3c5e;box-shadow:0 2px 6px rgba(0,0,0,.18);cursor:pointer";
+ f.style.cssText="position:fixed;left:12px;bottom:76px;z-index:60;width:40px;height:40px;display:grid;place-items:center;padding:0;border-radius:50%;border:1px solid rgba(0,0,0,.25);background:#fff;color:#1a3c5e;box-shadow:0 2px 6px rgba(0,0,0,.18);cursor:pointer";
  f.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
  f.onclick=function(){b.onclick()};document.body.appendChild(f);
 })();

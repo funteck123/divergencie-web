@@ -23,6 +23,7 @@ All notable changes to this project will be documented in this file. See [commit
 - Documentation page (/v2/documentation), Management only for now: the explanations taken off the pages (score trend, mistakes, leaderboard, study resources, pipeline) live there, one section per role. `docsFor(role)` is ready for each role to see only its own section later (owner request, 5 Dec 2026).
 
 ### Changed
+- DC Whiteboard: the page tabs, the tool bar and the zoom controls sit on one row with the same height and bottom (on windows under 700 px the tabs and zoom move to a row above the bar). Settings has an "Experimental tools" toggle, off by default; the font picker is the first tool behind it (owner request, 6 Dec 2026).
 - No scrollbar is drawn anywhere in the new UI or the whiteboard; every list, table and panel still scrolls by wheel, trackpad, touch and keys (owner request, 6 Dec 2026).
 - DC Whiteboard: the header Report camera is gone (the round camera at the bottom left stays), the page tabs and zoom controls sit a little higher so they never touch the tool bar, and Back is a bordered button like the rest of the site (TKT-0539, TKT-0540).
 - Enrollments table: the Service column keeps a real width (220 px) so the service name never disappears on a narrower window; the other columns are a little narrower (TKT-0538).

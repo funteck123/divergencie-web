@@ -23,7 +23,7 @@ def run():
         if SHOTS: pg.screenshot(path=f"{SHOTS}/wb_settings.png")
         pg.get_by_role("button", name="Done").click()
         box = pg.evaluate("(() => { const r = document.getElementById('tools').getBoundingClientRect(); return [r.left, r.top, r.width, r.height, innerWidth, innerHeight] })()")
-        out["toolbar_at_bottom"] = box[1] > box[5] - 80 and box[2] > box[3] and abs((box[0] + box[2] / 2) - box[4] / 2) < 8
+        out["toolbar_at_bottom"] = box[1] > box[5] - 80 and box[2] > box[3] and box[0] >= 0 and box[0] + box[2] <= box[4]
         out["first_buttons"] = pg.locator("#tools button").evaluate_all("els => els.slice(0, 2).map(e => e.id)")
         before = zoom(); wheel(100, ctrl=False); pg.wait_for_timeout(200); out["wheel_alone_zooms"] = (before, zoom())
         pg.reload(wait_until="networkidle")

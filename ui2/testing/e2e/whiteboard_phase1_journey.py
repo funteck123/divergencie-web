@@ -69,7 +69,7 @@ def main():
             a = scr(p1); b = scr(p2)
             pg.mouse.click(a[0], a[1]); pg.keyboard.down("Control"); pg.mouse.click(b[0], b[1]); pg.keyboard.up("Control")
             out["ctrl_multi"] = ev("sel.length")
-            pg.evaluate("sel = []; draw()"); pg.mouse.click(bx + 1100, by + 700)
+            pg.evaluate("sel = []; draw()"); pg.mouse.click(bx + 640, by + 150)
             vx = ev("view.x"); pg.keyboard.press("ArrowRight"); out["pan"] = ev("view.x") > vx
             z = ev("view.z"); pg.keyboard.press("Shift+ArrowUp"); out["zoom"] = ev("view.z") > z
             # settings and templates
