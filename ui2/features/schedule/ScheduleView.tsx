@@ -94,7 +94,7 @@ export function ScheduleView() {
       {reqs.length > 0 && (
         <section className="u2-box">
           <div className="u2-toolbar"><h2>Pending Reschedule Requests ({reqs.length})</h2>{requestTools.slotEl}</div>
-          <DataTable toolsInto={requestTools.slot} caption="Pending reschedule requests" rows={reqs} columns={reqColumns} rowKey={(r) => r.RescheduleRequestID} initialSort={{ id: "requested", dir: "asc" }} />
+          <DataTable toolsInto={requestTools.slot} caption="Pending reschedule requests" rows={reqs} columns={reqColumns} rowKey={(r) => r.RescheduleRequestID} initialSort={{ id: "requested", dir: "desc" }} />
         </section>
       )}
 

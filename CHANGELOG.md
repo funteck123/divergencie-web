@@ -24,6 +24,7 @@ All notable changes to this project will be documented in this file. See [commit
 - Documentation page (/v2/documentation), Management only for now: the explanations taken off the pages (score trend, mistakes, leaderboard, study resources, pipeline) live there, one section per role. `docsFor(role)` is ready for each role to see only its own section later (owner request, 5 Dec 2026).
 
 ### Changed
+- Management Schedule tab: the Pending Reschedule Requests list shows the newest request first, so a new request is no longer buried under old ones (TKT-0543).
 - In-house PDF viewer: the zoomed page can be dragged with the mouse (grab hand), and the arrow, Page Up and Page Down keys scroll it (the pages were not focusable, so the keys did nothing).
 - Question Solver search is answered by the website from its own copy of the question text (16,944 questions, 3 MB file in the solver-cache bucket, built by scripts/ops/build_search_entries.mjs), so it works when the PC service is slow or off; the PC service is asked only if the website has no copy. Checked: the same 25 searches give identical result lists on both (TKT-0455 phase 2).
 - Section tabs: resting the mouse near the left or right edge scrolls them that way, since scrollbars are invisible (TKT-0541).

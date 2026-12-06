@@ -36,7 +36,8 @@ def main():
     out = {}
     att = [{"AttendanceID": "A1", "ScheduleItemID": "S3", "UserID": "STU-1001", "Status": "Present", "LoggedDuration": 1.5, "LoggedBy": "STU-1001", "AcceptedForBilling": True},
            {"AttendanceID": "A2", "ScheduleItemID": "S3", "UserID": "STU-1001", "Status": "Absent", "LoggedDuration": 0, "LoggedBy": "TCH-0001", "AcceptedForBilling": False}]
-    reqs = [{"RescheduleRequestID": "R1", "ScheduleItemID": "S1", "RequesterName": "Leo Tan", "RequestedDate": d(5), "RequestedTime": "18:00", "Slot": mk_items()[0]}]
+    reqs = [{"RescheduleRequestID": "R1", "ScheduleItemID": "S1", "RequesterName": "Leo Tan", "RequestedDate": d(5), "RequestedTime": "18:00", "Slot": mk_items()[0]},
+            {"RescheduleRequestID": "R2", "ScheduleItemID": "S9", "RequesterName": "Newest Person", "RequestedDate": d(9), "RequestedTime": "20:00", "Slot": {**mk_items()[2], "ServiceName": "Cambridge IGCSE 0580 Mathematics"}}]
     enroll = [{"EnrolmentID": "E1", "UserID": "STU-1001", "ServiceID": "SVC-1"}]
     with Session(state={"users": A.mk_users(), "services": SV.mk_services(), "items": mk_items(), "att": att, "requests": reqs, "enrollments": enroll}) as s:
         s.on(r"^/api/users", lambda m, p, b, st: (200, {"users": st["users"]}) if m == "GET" else None)
@@ -45,7 +46,10 @@ def main():
         s.on(r"^/api/(schedule|attendance)", handler)
         s.goto("/v2/management/schedule")
         s.page.get_by_text("Attendance Conflicts (1)").wait_for(timeout=60000)
-        out["pending_requests_card"] = s.page.get_by_text("Pending Reschedule Requests (1)").count()
+        out["pending_requests_card"] = s.page.get_by_text("Pending Reschedule Requests (2)").count()
+        # TKT-0543: the newest request is the first row, not buried under the old ones
+        out["newest_first"] = s.page.get_by_role("table", name="Pending reschedule requests").locator("tbody tr").first.inner_text()
+        assert "Newest Person" in out["newest_first"], out["newest_first"]
         out["agenda_days"] = s.page.locator(".u2-agenda__day").count()   # future only: S1, S2
         # resolve the conflict
         s.page.get_by_role("button", name="Resolve").click()
@@ -53,7 +57,7 @@ def main():
         s.page.wait_for_timeout(500)
         s.page.keyboard.press("Escape")
         # approve request from the card
-        s.page.get_by_role("button", name="Approve").first.click(); s.page.get_by_text("Reschedule approved.").wait_for()
+        s.page.get_by_role("row").filter(has_text="Leo Tan").get_by_role("button", name="Approve").click(); s.page.get_by_text("Reschedule approved.").wait_for()
         # list view: reschedule S2 directly
         s.page.get_by_role("button", name="List").nth(1).click()
         s.page.get_by_role("table").nth(0).wait_for()
