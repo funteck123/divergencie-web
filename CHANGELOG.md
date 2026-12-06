@@ -23,6 +23,8 @@ All notable changes to this project will be documented in this file. See [commit
 - Documentation page (/v2/documentation), Management only for now: the explanations taken off the pages (score trend, mistakes, leaderboard, study resources, pipeline) live there, one section per role. `docsFor(role)` is ready for each role to see only its own section later (owner request, 5 Dec 2026).
 
 ### Changed
+- Question Solver search is answered by the website from its own copy of the question text (16,944 questions, 3 MB file in the solver-cache bucket, built by scripts/ops/build_search_entries.mjs), so it works when the PC service is slow or off; the PC service is asked only if the website has no copy. Checked: the same 25 searches give identical result lists on both (TKT-0455 phase 2).
+- Section tabs: resting the mouse near the left or right edge scrolls them that way, since scrollbars are invisible (TKT-0541).
 - Lecture notes admin tab: counts only whiteboard exports (not ZNotes, revision guides or other PDFs); new default "Gaps" view lists, for every subject that has notes, the chapters that have none; By subject lists all subjects with a count line (owner request, 6 Dec 2026).
 - A very subtle scroll indicator: a thin 3 px bar fades in on the right edge while you scroll and fades out about a second later. It sits over the page and changes no layout; the scrollbars stay invisible (owner request, 6 Dec 2026).
 - Question Solver, Mistakes tab: a ranked bar chart card for each subject, all cards on one shared scale, the three biggest bars in dark navy, value at the bar tip, "Show as a table" view (owner picked option 3, 6 Dec 2026).

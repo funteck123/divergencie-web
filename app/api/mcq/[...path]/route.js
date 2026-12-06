@@ -6,6 +6,7 @@ import { SCORE_PATHS, scoresReply } from "@/lib/solverScores";
 import { FROM_CACHE, forcedCache, liveFailed, savedCopies } from "@/lib/solverSavedProxy";
 import { boardKeyOf, levelAllows, levelsFor, mergeLevels, subjectKeyOf } from "@/lib/solverLevels";
 import { PAPER_LISTS, libraryHas, paperAsked, paperList } from "@/lib/solverYearlyAccess";
+import { searchLocal } from "@/lib/solverSearch";
 import { DC_BOARD, DC_SUBJECT, isDcId, loadDcPaper, withDcLibrary } from "@/lib/dcPapers";
 
 // Server-to-server proxy to the mcq-digitizer extraction service
@@ -126,6 +127,13 @@ async function dcPaperReply(session, id) {
 // TKT-0420: saved copies answer only when the live service cannot (lib/solverSavedProxy.js).
 const saved = savedCopies({ enrolledSubjectKeys, filterLibraryByEnrollment, subjectMatchKey });
 
+// TKT-0237: a student keeps only the hits of the subjects and levels they are enrolled in, then the best 30 (the same rule for both sources of hits).
+async function narrowSearch(session, hits) {
+  const allowedKeys = session.userType === "Management" ? null : await enrolledSubjectKeys(session.userId);
+  const results = hits.filter((r) => !allowedKeys || (allowedKeys.has(subjectMatchKey(r.board, r.subject)) && levelAllows(allowedKeys.get(subjectMatchKey(r.board, r.subject)), r.component, r.subject)));
+  return { total: results.length, results: results.slice(0, 30) };
+}
+
 export async function GET(req, { params }) {
   const { session, error } = requireSession(req);
   if (error) return error;
@@ -134,6 +142,13 @@ export async function GET(req, { params }) {
   {
     const mine = await scoresReply("GET", session, (await params).path.join("/"), new URL(req.url).search, "");
     if (mine) return NextResponse.json(mine.body, { status: mine.status });
+  }
+
+  // TKT-0455 phase 2: question search answered by the website from its own copy of the question text; the PC service is asked only when there is none.
+  if ((await params).path.join("/") === "search") {
+    const q = new URL(req.url).searchParams;
+    const found = await searchLocal(q.get("q"), { board: q.get("board"), subject: q.get("subject") }).catch(() => null);
+    if (found) return NextResponse.json(await narrowSearch(session, found.results));
   }
 
   const extractionUrl = await memoExtractionUrl();
@@ -240,9 +255,7 @@ export async function GET(req, { params }) {
 
   // TKT-0237: question search. The service returns its best 200 hits across every subject; a student keeps only enrolled subjects, then the best 30.
   if (subPath === "search" && upstream.ok && Array.isArray(body.results)) {
-    const allowedKeys = session.userType === "Management" ? null : await enrolledSubjectKeys(session.userId);
-    const results = body.results.filter((r) => !allowedKeys || (allowedKeys.has(subjectMatchKey(r.board, r.subject)) && levelAllows(allowedKeys.get(subjectMatchKey(r.board, r.subject)), r.component, r.subject)));
-    return NextResponse.json({ total: results.length, results: results.slice(0, 30) });
+    return NextResponse.json(await narrowSearch(session, body.results));
   }
 
   return NextResponse.json(body, { status: upstream.status });

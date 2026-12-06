@@ -4,6 +4,7 @@ import { ScrollIndicator } from "./ScrollIndicator";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useEdgeScroll } from "./useEdgeScroll";
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { toast } from "sonner";
 import { clearCaches } from "@/ui2/queries/persist";
@@ -46,6 +47,7 @@ const SIDE_PAGES = ["/v2/syllabus", "/v2/question-solver", "/v2/study-resources"
 export function AppShell({ user, tabs, children }: { user: SessionUser; tabs?: readonly ShellTab[]; children: ReactNode }) {
   // TKT-0484: when the section tabs need two lines (a narrow window), sticky bars below them must start under the real height of the tab bar.
   const tabsRef = useRef<HTMLElement | null>(null);
+  useEdgeScroll(tabsRef);
   const [tabsHeight, setTabsHeight] = useState(53);
   useEffect(() => {
     const el = tabsRef.current;
