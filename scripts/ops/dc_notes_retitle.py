@@ -32,6 +32,7 @@ def main():
         n = index.get(nid)
         if not n: skipped += 1; continue
         title = over.get(f) or re.sub(r" \(\d+\)$", "", os.path.splitext(f)[0])  # a "(1)" copy suffix is not part of the name
+        title = " ".join(title.split())  # a double space in a file name is not part of the title
         if n["title"] == title: continue
         if dry: print("would retitle", nid, "|", n["title"], "->", title); done += 1; continue
         board = call(f"/api/dcnotes?id={nid}", method="GET")
