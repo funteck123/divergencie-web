@@ -24,6 +24,7 @@ All notable changes to this project will be documented in this file. See [commit
 - Documentation page (/v2/documentation), Management only for now: the explanations taken off the pages (score trend, mistakes, leaderboard, study resources, pipeline) live there, one section per role. `docsFor(role)` is ready for each role to see only its own section later (owner request, 5 Dec 2026).
 
 ### Changed
+- Question Solver worksheet extractor: a question whose header is plain text (no grey bar), or whose bar has a typo, is no longer merged into the previous question, which handed students the wrong mark scheme. Re-extracted A Level Computer Science Ch3.1, Ch4 and Ch8 with corrected pairing and hand-counted mark totals; mark totals filled for Ch3 Hardware and parts of Ch1, Ch2, Ch4, Ch6, Ch7, Ch8 (TKT-0545).
 - Management Schedule tab: the Pending Reschedule Requests list shows the newest request first, so a new request is no longer buried under old ones (TKT-0543).
 - In-house PDF viewer: the zoomed page can be dragged with the mouse (grab hand), and the arrow, Page Up and Page Down keys scroll it (the pages were not focusable, so the keys did nothing).
 - Question Solver search is answered by the website from its own copy of the question text (16,944 questions, 3 MB file in the solver-cache bucket, built by scripts/ops/build_search_entries.mjs), so it works when the PC service is slow or off; the PC service is asked only if the website has no copy. Checked: the same 25 searches give identical result lists on both (TKT-0455 phase 2).

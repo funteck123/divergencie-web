@@ -3512,9 +3512,37 @@ BAR_REF_RE = re.compile(r"^Q\s*(\d+)\s+(\d{4}\s*-\s*[A-Za-z]+.*)$")
 BAR_QP_TOP, BAR_MS_TOP, BAR_BOTTOM = 36, 60, 802   # question pages: content from about 36 pt; answer pages: author header band above 60 pt; footers below 802 pt
 
 
+def _plain_header_candidates(doc):
+    """Question headers written as plain text, 'Q<n> <year-session>, P<paper>', with no grey bar (some questions of the owner's books are made so).
+    [{number, page, y0, ref}], the line may be split in two ('Q18' then '2011-Nov, P33')."""
+    out = []
+    for pi in range(doc.page_count):
+        lines = []
+        for blk in doc[pi].get_text("dict")["blocks"]:
+            if blk.get("type") != 0:
+                continue
+            for ln in blk["lines"]:
+                txt = "".join(sp["text"] for sp in ln["spans"]).strip()
+                if txt:
+                    lines.append((ln["bbox"], txt))
+        for i, (bb, txt) in enumerate(lines):
+            if bb[0] > 140:
+                continue  # a heading starts at the left margin; a rubric line that happens to start with Q is further right
+            if re.match(r"^Q\s*\d+\s*$", txt) and i + 1 < len(lines):
+                txt = txt + " " + lines[i + 1][1]
+            m = BAR_REF_RE.match(txt)
+            if m:
+                out.append({"number": m.group(1), "page": pi, "y0": bb[1] - 3, "header": False, "ref": m.group(2).strip()})
+    return out
+
+
 def find_bar_question_starts(doc):
-    """[{number, page, y0, header, ref}] in paper order, or [] unless there are at least 3 bars with distinct numbers."""
-    found = {}
+    """[{number, page, y0, header, ref}] in paper order, or [] unless there are at least 3 bars with distinct numbers.
+    On top of the bars (the rule above), two repairs, both only inside a book that already has its bars:
+    - a bar whose number repeats an earlier bar but with a different year-session (a typo: 'Q1' for Q12) takes the number after the bar before it;
+    - a question with no bar at all but a plain text heading 'Q<n> <year-session>, P<paper>' is added.
+    Both are accepted only when the number fits between its neighbours (bigger than the one before, smaller than the one after)."""
+    found, repeats = {}, []
     for pi in range(doc.page_count):
         page = doc[pi]
         words = None
@@ -3528,10 +3556,42 @@ def find_bar_question_starts(doc):
                 words = page.get_text("words")
             inside = [w for w in words if w[1] >= r.y0 - 1.5 and w[3] <= r.y1 + 1.5 and w[0] >= r.x0 - 2 and w[2] <= r.x1 + 2]
             m = BAR_REF_RE.match(" ".join(w[4] for w in sorted(inside, key=lambda w: w[0])))
-            if m and m.group(1) not in found:
-                found[m.group(1)] = {"number": m.group(1), "page": pi, "y0": r.y0, "header": False, "ref": m.group(2).strip()}
+            if not m:
+                continue
+            st = {"number": m.group(1), "page": pi, "y0": r.y0, "header": False, "ref": m.group(2).strip()}
+            if m.group(1) not in found:
+                found[m.group(1)] = st
+            else:
+                repeats.append(st)
     starts = sorted(found.values(), key=lambda st: (st["page"], st["y0"]))
-    return starts if len(starts) >= 3 else []
+    if len(starts) < 3:
+        return []
+    def fits(cands):
+        nonlocal starts
+        for st in sorted(cands, key=lambda c: (c["page"], c["y0"])):
+            if any(s["number"] == st["number"] for s in starts):
+                continue
+            before = [s for s in starts if (s["page"], s["y0"]) < (st["page"], st["y0"])]
+            after = [s for s in starts if (s["page"], s["y0"]) > (st["page"], st["y0"])]
+            if abs(st["y0"] - (before[-1]["y0"] if before and before[-1]["page"] == st["page"] else -999)) < 4:
+                continue  # the same place as a bar already found
+            if before and int(before[-1]["number"]) >= int(st["number"]):
+                continue
+            if after and int(after[0]["number"]) <= int(st["number"]):
+                continue
+            starts = sorted(starts + [st], key=lambda s: (s["page"], s["y0"]))
+    # a repeated number with another year-session: number it after the bar before it
+    renum = []
+    for rp in repeats:
+        first = found[rp["number"]]
+        if re.sub(r"\s+", "", rp["ref"]) == re.sub(r"\s+", "", first["ref"]):
+            continue
+        before = [s for s in starts if (s["page"], s["y0"]) < (rp["page"], rp["y0"])]
+        if before:
+            renum.append(dict(rp, number=str(int(before[-1]["number"]) + 1)))
+    fits(renum)
+    fits(_plain_header_candidates(doc))
+    return starts
 
 
 def bar_segments(starts, page_count, top, bottom=BAR_BOTTOM):
