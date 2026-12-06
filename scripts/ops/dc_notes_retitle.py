@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Sets the title of lecture notes made by dc_notes_build_images.py to the exact file name of the whiteboard export (without .png), as the owner asked (7 Dec 2026).
 
-Input: the same CSV the notes were built from; --titles map.json overrides the title for boards whose own heading differs from the file name. Rows whose file name is a generic 'Whiteboard ...' name, and rows that were skipped (duplicate, blank, ...), keep their title.
+Input: the same CSV the notes were built from; --titles map.json overrides the title for boards whose own heading differs from the file name. Rows with a generic 'Whiteboard ...' file name are changed only when the title map names them; skipped rows (duplicate, blank, ...) keep their title.
 Each note is read back (board), its name and index title changed, and posted again under the same id; subject, chapter and pictures are unchanged.
   python3 scripts/ops/dc_notes_retitle.py rows.csv [--dry-run]
 """
@@ -25,7 +25,8 @@ def main():
     done = skipped = 0
     for r in rows:
         f = r["file"]
-        if f.lower().startswith("whiteboard") or r.get("flag", "").lower().startswith(("skip", "duplicate")):
+        # a generic "Whiteboard ..." file has no name of its own: it is retitled only when the title map gives one
+        if (f.lower().startswith("whiteboard") and f not in over) or r.get("flag", "").lower().startswith(("skip", "duplicate")):
             continue
         nid = "n" + hashlib.sha1(("wbpng:" + f).encode()).hexdigest()[:12]
         n = index.get(nid)
