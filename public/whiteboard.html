@@ -1,5 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>DC Whiteboard | DivergenCIE</title><link rel="icon" href="/assets/images/logo.jpg">
 <style>
+/* Owner rule, 6 Dec 2026: no scrollbar is drawn anywhere; everything still scrolls. */
+html,body,*{scrollbar-width:none}*::-webkit-scrollbar{display:none;width:0;height:0}
 #bReport{display:none!important}#top #back{display:inline-flex;align-items:center;gap:4px;box-sizing:border-box;height:32px;padding:0 10px;border:1px solid var(--line);border-radius:4px;background:var(--pn);color:var(--acc);font-weight:600;flex:none}#top #back:hover{background:var(--hv)}
 .tb .lb{display:none}@media(max-width:1100px){.logo small,#back .lb{display:none}#st{max-width:90px}}#tools,#pages,#props,.fly{scrollbar-width:none;-ms-overflow-style:none}#tools::-webkit-scrollbar,#pages::-webkit-scrollbar,#props::-webkit-scrollbar,.fly::-webkit-scrollbar{display:none}
 #flyPin{display:none;flex-direction:column;flex-wrap:nowrap;max-width:300px;max-height:70vh;overflow-y:auto;gap:2px}#flyPin.open{display:flex}.pinh{font-weight:700;padding:2px 4px 6px}#flyPin label{display:flex;gap:8px;align-items:center;padding:3px 4px;border-radius:4px;cursor:pointer;font-size:13px}#flyPin label:hover{background:var(--hv)}#flyPin button.pinr{width:auto;height:auto;padding:5px 10px;margin-top:6px;align-self:flex-end;border-color:var(--line)}

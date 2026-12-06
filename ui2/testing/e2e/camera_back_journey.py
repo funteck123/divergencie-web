@@ -23,7 +23,7 @@ def run(width, touch):
         back.click(); pg.wait_for_url(re.compile("/v2/student$")); out["back_goes_home"] = True
         out["no_back_on_home"] = pg.get_by_role("link", name=re.compile("Back to")).count() == 0
         pg.goto(BASE + "/whiteboard.html", wait_until="networkidle")
-        cam = pg.get_by_role("button", name="Report an issue", exact=True)
+        cam = pg.locator("#fabReport")   # TKT-0539: the whiteboard has one camera, the round one at the bottom left (the header Report button is gone)
         box = cam.bounding_box(); out["wb_camera_visible"] = bool(box) and box["x"] + box["width"] <= width and box["width"] >= 28
         if SHOTS: pg.screenshot(path=f"{SHOTS}/wb_{width}.png")
         cam.click()

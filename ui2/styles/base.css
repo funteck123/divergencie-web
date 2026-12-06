@@ -1,3 +1,6 @@
+/* Owner rule, 6 Dec 2026: no scrollbar is ever drawn (page, tables, panels, lists). Everything still scrolls by wheel, trackpad, touch, drag and keys. */
+html, body, * { scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; width: 0; height: 0; }
 @keyframes u2-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 /* Specificity lift: the site's flattened Tailwind preflight (postcss cascade-layers, TKT-0262) outranks plain
    class selectors, so everything here nests under six :not(#\#) (each counts as an id). */
