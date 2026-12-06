@@ -53,3 +53,9 @@ Status: DESIGN ONLY. Nothing is built. Owner request (6 Dec 2026): several peopl
 2. Who may host: only the board owner, or any editor who clicks "Follow me"?
 3. Should the host be able to lock the board so followers cannot edit while presenting?
 4. Display names: real first name, or "Guest 1" for people on a public link?
+
+## Owner answers, 6 Dec 2026
+1. Supabase Realtime: approved. Free plan is fine to start; usually 5 people, 10 is a rare case but the design must handle it.
+2. Host: only the board owner.
+3. The host can lock the board while presenting.
+4. People on a public link must choose a name before they edit. The box starts with "Guest 1", "Guest 2"... but they must confirm or change it.

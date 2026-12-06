@@ -38,8 +38,12 @@ def main():
         out["axis_labels"] = pg.evaluate("[...document.querySelectorAll('svg text.u2-chart__tick:not(.u2-chart__month)')].map(t => t.textContent).filter(t => !t.endsWith('%') && !t.includes('solved'))")  # TKT-0504: the day numbers, odd days only
         pg.screenshot(path="snapshots/score-chart-fixed.png")
         pg.get_by_role("tab", name="Mistakes").click(); pg.wait_for_timeout(800)
-        out["mistake_bar_labels"] = pg.evaluate("[...document.querySelectorAll('.u2-mbar__label')].map(t => t.textContent)")
-        out["mistake_counts"] = pg.evaluate("[...document.querySelectorAll('.u2-mbar__n')].map(t => t.textContent)")  # written out ("11 mistakes"), no bar
+        out["mistake_bar_labels"] = pg.evaluate("[...document.querySelectorAll('.u2-mb__label')].map(t => t.textContent)")
+        out["mistake_counts"] = pg.evaluate("[...document.querySelectorAll('.u2-mb__n')].map(t => t.textContent)")  # TKT-0505: the number sits at the bar tip
+        out["mistake_bars"] = pg.evaluate("[...document.querySelectorAll('.u2-mb__bar')].map(b => [b.getAttribute('aria-label'), Math.round(b.getBoundingClientRect().height), b.classList.contains('u2-mb__bar--top')])")
+        out["mistake_cards"] = pg.evaluate("[...document.querySelectorAll('.u2-mbcard')].map(c => [c.querySelector('h3').textContent, c.querySelector('.u2-mbcard__sub').textContent, [...c.querySelectorAll('.u2-mb__tick')].map(t => t.textContent).join(',')])")
+        out["mistake_table_rows"] = pg.evaluate("document.querySelectorAll('.u2-mbtable tbody tr').length")
+        out["mistake_overflow"] = pg.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth + 1")
         out["past_paper_notes"] = [t for t in pg.locator("p.u2-muted").all_inner_texts() if "past paper" in t.lower() and "not shown" in t.lower()]
         pg.screenshot(path="snapshots/mistakes-chart-fixed.png")
         out["errors"] = s.errors[:3]
@@ -49,7 +53,9 @@ def main():
     days = [int(x) for x in out["axis_labels"]]
     assert days and all(d % 2 == 1 for d in days), out   # TKT-0504 (owner, 5 Dec 2026): a label on every other day, the odd days 1, 3, 5, 7 ...
     assert all(b - a == 2 or b < a for a, b in zip(days, days[1:])), out   # steps of two days inside a month (a smaller number is a new month)
-    assert not any("Past" in x or "chapter" in x.lower() for x in out["mistake_bar_labels"]) and len(out["past_paper_notes"]) == 0 and out["mistake_counts"] and all(c.endswith(("mistake", "mistakes")) for c in out["mistake_counts"]), out
+    assert not any("Past" in x or "chapter" in x.lower() for x in out["mistake_bar_labels"]) and len(out["past_paper_notes"]) == 0 and out["mistake_counts"] and all(c.isdigit() for c in out["mistake_counts"]), out
+    assert len(out["mistake_bars"]) == len(out["mistake_counts"]) and all(h <= 24 and ("mistake" in lab) for lab, h, _ in out["mistake_bars"]), out   # one bar per row, at most 24 px thick, each with a spoken label
+    assert 1 <= sum(1 for _, _, top in out["mistake_bars"] if top) <= 3 and len({c[2] for c in out["mistake_cards"]}) == 1 and all(" in " in c[1] for c in out["mistake_cards"]) and out["mistake_table_rows"] == len(out["mistake_bars"]) and not out["mistake_overflow"], out   # shared ticks in every card, a table with the same rows, no sideways scroll
     assert any("Motion" in x for x in out["mistake_bar_labels"]) and not out["errors"], out
     print("JOURNEY OK")
 

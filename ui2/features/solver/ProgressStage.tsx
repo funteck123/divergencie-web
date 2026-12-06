@@ -12,6 +12,7 @@ import { Field } from "@/ui2/components/Field";
 import { ApiError } from "@/ui2/queries/client";
 import { getQuestionImage, getQuestionResponses, loadProgress } from "@/ui2/queries/solver";
 import { LineChart, type Series } from "./Charts";
+import { buildBarModel } from "./mistakeBars";
 import { Feedback } from "./Feedback";
 import { SOLID_AT, splitMistakeChart, completionFor, togo, type Completion } from "./progressLogic";
 import { attemptMatches, chapterLabel, historyRows, naturalQuestionSort, pctOf, seriesByAccount, type HistoryRow } from "./solverLogic";
@@ -215,32 +216,62 @@ function Answers({ account, attemptId, paperId }: { account: string; attemptId: 
   );
 }
 
-/** TKT-0505: the Mistakes page as a ranked list. Each subject shows its chapters, most mistakes first, with the count written out ("11 mistakes"): no bar, because a bar reads as "11 out of something" (owner, 5 Dec 2026). Past papers are left out quietly. */
+/** TKT-0505 (owner picked option 3, 6 Dec 2026): one card per subject, chapters ranked, every card on ONE shared 0..max scale, so a bar means the same everywhere. Bars are CSS widths in percent (no scrollbar, names wrap, redraws at any width). Past papers are left out quietly. */
 function Mistakes({ chart, subject, setSubject, label }: { chart: Record<string, Record<string, number>>; subject: string; setSubject: (s: string) => void; label: (s: string, c: string | null) => string }) {
   const { chapters } = useMemo(() => splitMistakeChart(chart), [chart]); // TKT-0452: past papers are not chapters, so they are not rows
+  const model = useMemo(() => buildBarModel(chapters), [chapters]); // the scale and the three dark bars come from ALL subjects, even when one is picked
   const subjects = Object.keys(chart);
-  const shown = subject ? [subject] : subjects;
+  const cards = subject ? model.cards.filter((c) => c.subject === subject) : model.cards;
+  const pct = (n: number) => `${(n / model.max) * 100}%`;
+  const tableRows = cards.flatMap((c) => c.rows.map((r) => ({ subject: c.subject, chapter: label(c.subject, r.chapter), n: r.n })));
   return (
     <div className="u2-rows">
       <Field label="Subject"><Combobox value={subject} onChange={setSubject} placeholder="All subjects" options={opts(subjects)} /></Field>
-      {shown.length === 0 && <p className="u2-muted">No mistakes recorded yet. Take a Test and the chapters to work on show up here.</p>}
-      {shown.map((s) => {
-        const rows = Object.entries(chapters[s] ?? {}).sort(([a, x], [b, y]) => (y - x) || a.localeCompare(b));
-        return (
-          <section key={s} className="u2-mbars" aria-label={`Mistakes per chapter, ${s}`}>
-            <h3>{s}</h3>
-            <ol>
-              {rows.map(([c, n], k) => (
-                <li key={c} className="u2-mbar">
-                  <span className="u2-mbar__rank">{k + 1}</span>
-                  <span className="u2-mbar__label">{label(s, c)}</span>
-                  <span className="u2-mbar__n">{n} {n === 1 ? "mistake" : "mistakes"}</span>
-                </li>
-              ))}
-            </ol>
+      {cards.length === 0 && <p className="u2-muted">No mistakes recorded yet. Take a Test and the chapters to work on show up here.</p>}
+      <div className="u2-mbcards">
+        {cards.map((c) => (
+          <section key={c.subject} className="u2-mbcard" aria-label={`Mistakes per chapter, ${c.subject}`}>
+            <h3>{c.subject}</h3>
+            <p className="u2-muted u2-mbcard__sub">{c.total} {c.total === 1 ? "mistake" : "mistakes"} in {c.rows.length} {c.rows.length === 1 ? "chapter" : "chapters"}</p>
+            <div className="u2-mb">
+              {c.rows.map((r) => {
+                const name = label(c.subject, r.chapter);
+                const tip = `${c.subject}, ${name}: ${r.n} ${r.n === 1 ? "mistake" : "mistakes"}`;
+                return (
+                  <div key={r.chapter} className="u2-mb__row">
+                    <span className="u2-mb__label" title={name}>{name}</span>
+                    <div className="u2-mb__plot">
+                      {model.ticks.map((t) => <i key={t} className="u2-mb__grid" style={{ left: pct(t) }} aria-hidden="true" />)}
+                      <div className={r.top ? "u2-mb__bar u2-mb__bar--top" : "u2-mb__bar"} style={{ width: pct(r.n) }} tabIndex={0} role="img" aria-label={tip} title={tip} />
+                      <span className="u2-mb__n" style={{ left: pct(r.n) }} aria-hidden="true">{r.n}</span>
+                    </div>
+                  </div>
+                );
+              })}
+              <div className="u2-mb__row u2-mb__axis" aria-hidden="true">
+                <span />
+                <div className="u2-mb__plot">
+                  {model.ticks.map((t) => <span key={t} className="u2-mb__tick" style={{ left: pct(t) }}>{t}</span>)}
+                </div>
+              </div>
+              <p className="u2-mb__title u2-muted" aria-hidden="true">Questions you got wrong</p>
+            </div>
           </section>
-        );
-      })}
+        ))}
+      </div>
+      {tableRows.length > 0 && (
+        <details className="u2-mbtable">
+          <summary>Show as a table</summary>
+          <DataTable
+            caption="Mistakes per chapter" rows={tableRows} rowKey={(r) => `${r.subject}|${r.chapter}`} emptyText="No mistakes recorded yet."
+            columns={[
+              { id: "s", header: "Subject", cell: (r) => r.subject },
+              { id: "c", header: "Chapter", cell: (r) => r.chapter },
+              { id: "n", header: "Mistakes", width: 110, numeric: true, cell: (r) => r.n },
+            ]}
+          />
+        </details>
+      )}
     </div>
   );
 }

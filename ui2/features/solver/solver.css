@@ -157,12 +157,24 @@
   .u2-solution summary { cursor: pointer; font-size: var(--u2-text-sm); color: var(--u2-color-text-muted); }
   .u2-solution img { max-width: 100%; height: auto; margin-top: var(--u2-space-2); border: 1px solid var(--u2-color-border); border-radius: var(--u2-radius); }
 
-  /* TKT-0505: Mistakes, a ranked list instead of a bar chart with slanted labels */
-  .u2-mbars h3 { margin: 0 0 var(--u2-space-1); }
-  .u2-mbars ol { list-style: none; margin: var(--u2-space-2) 0 0; padding: 0; display: grid; gap: var(--u2-space-2); }
-  .u2-mbar { display: grid; grid-template-columns: var(--u2-space-6) minmax(0, 1fr) auto; align-items: center; gap: var(--u2-space-3); padding: var(--u2-space-2) var(--u2-space-3); background: var(--u2-color-surface); border: 1px solid var(--u2-color-border); border-radius: var(--u2-radius-md); }
-  .u2-mbar__rank { color: var(--u2-color-text-muted); font-variant-numeric: tabular-nums; }
-  .u2-mbar__label { overflow-wrap: anywhere; }
-  .u2-mbar__n { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  /* TKT-0505: Mistakes, a ranked card per subject on one shared scale. Bars are percent widths of the plot, so nothing scrolls. */
+  .u2-mbcards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: var(--u2-space-3); align-items: start; }
+  .u2-mbcard { background: var(--u2-color-surface); border: 1px solid var(--u2-color-border); border-radius: var(--u2-radius-md); padding: var(--u2-space-3); min-width: 0; }
+  .u2-mbcard h3 { margin: 0; }
+  .u2-mbcard__sub { margin: 0 0 var(--u2-space-2); font-size: var(--u2-text-sm); }
+  .u2-mb__row { display: grid; grid-template-columns: minmax(5rem, 38%) minmax(0, 1fr); gap: var(--u2-space-2); align-items: center; min-height: 2rem; }
+  .u2-mb__label { text-align: right; overflow-wrap: anywhere; font-size: var(--u2-text-sm); }
+  .u2-mb__plot { position: relative; height: 2rem; margin-right: var(--u2-space-6); }
+  .u2-mb__grid { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px solid var(--u2-color-border); }
+  .u2-mb__bar { position: absolute; left: 0; top: 4px; height: calc(100% - 8px); max-height: 1.5rem; min-width: 2px; background: var(--u2-color-chart-soft); border-radius: 0 var(--u2-space-1) var(--u2-space-1) 0; }
+  .u2-mb__bar--top { background: var(--u2-color-brand); }
+  .u2-mb__bar:hover, .u2-mb__bar:focus-visible { filter: brightness(0.85); }
+  .u2-mb__n { position: absolute; top: 50%; transform: translateY(-50%); margin-left: var(--u2-space-2); font-weight: 700; font-variant-numeric: tabular-nums; font-size: var(--u2-text-sm); }
+  .u2-mb__axis { min-height: 1.25rem; }
+  .u2-mb__axis .u2-mb__plot { height: 1.25rem; }
+  .u2-mb__tick { position: absolute; top: 0; transform: translateX(-50%); font-size: var(--u2-text-2xs); color: var(--u2-color-text-muted); font-variant-numeric: tabular-nums; }
+  .u2-mb__title { margin: 0; text-align: center; font-size: var(--u2-text-2xs); }
+  .u2-mbtable { margin-top: var(--u2-space-2); }
+  .u2-mbtable summary { cursor: pointer; font-size: var(--u2-text-sm); color: var(--u2-color-text-muted); }
 
 }

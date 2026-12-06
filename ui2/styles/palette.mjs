@@ -62,6 +62,7 @@ export const TOKENS = {
   // brand actions
   "color-brand": BRAND.navy,
   "color-brand-hover": mix(BRAND.navy, "#0A1A2B", 0.35),
+  "color-chart-soft": mix(BRAND.navy, BRAND.white, 0.4), // lighter navy for the secondary bars of a bar chart, 3.56:1 on white
   "color-on-brand": BRAND.white,
   "color-accent": BRAND.gold, // primary call to action fill
   "color-accent-hover": mix(BRAND.gold, BRAND.navy, 0.12),
@@ -197,4 +198,6 @@ export const REQUIRED_PAIRS = [
   ["color-border-strong", "color-bg", 3, "input border (non-text)"],
   ["color-border-strong", "color-bg-subtle", 3, "input border on subtle (non-text)"],
   ["color-focus", "color-bg", 3, "focus ring (non-text)"],
+  ["color-chart-soft", "color-bg", 3, "secondary chart bars on white (non-text)"],
+  ["color-chart-soft", "color-surface", 3, "secondary chart bars on a card (non-text)"],
 ];
