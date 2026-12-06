@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Sets the title of lecture notes made by dc_notes_build_images.py to the exact file name of the whiteboard export (without .png), as the owner asked (7 Dec 2026).
 
-Input: the same CSV the notes were built from. Rows whose file name is a generic 'Whiteboard ...' name, and rows that were skipped (duplicate, blank, ...), keep their title.
+Input: the same CSV the notes were built from; --titles map.json overrides the title for boards whose own heading differs from the file name. Rows whose file name is a generic 'Whiteboard ...' name, and rows that were skipped (duplicate, blank, ...), keep their title.
 Each note is read back (board), its name and index title changed, and posted again under the same id; subject, chapter and pictures are unchanged.
   python3 scripts/ops/dc_notes_retitle.py rows.csv [--dry-run]
 """
-import csv, hashlib, json, os, sys, time, urllib.request
+import csv, hashlib, json, os, re, sys, time, urllib.request
 
 BASE = "https://www.divergencie.co.uk"
 KEY = json.load(open(os.path.expanduser("~/.dcp1/config.json")))["token"]
@@ -19,6 +19,8 @@ def call(path, data=None, method="POST"):
 def main():
     rows = list(csv.DictReader(open(sys.argv[1], encoding="utf8")))
     dry = "--dry-run" in sys.argv
+    # --titles map.json: {file name: the exact title written inside the picture}; it wins over the file name
+    over = json.load(open(sys.argv[sys.argv.index("--titles") + 1], encoding="utf8")) if "--titles" in sys.argv else {}
     index = {n["id"]: n for n in call("/api/dcnotes", method="GET")["notes"]}
     done = skipped = 0
     for r in rows:
@@ -28,7 +30,7 @@ def main():
         nid = "n" + hashlib.sha1(("wbpng:" + f).encode()).hexdigest()[:12]
         n = index.get(nid)
         if not n: skipped += 1; continue
-        title = os.path.splitext(f)[0]
+        title = over.get(f) or re.sub(r" \(\d+\)$", "", os.path.splitext(f)[0])  # a "(1)" copy suffix is not part of the name
         if n["title"] == title: continue
         if dry: print("would retitle", nid, "|", n["title"], "->", title); done += 1; continue
         board = call(f"/api/dcnotes?id={nid}", method="GET")
