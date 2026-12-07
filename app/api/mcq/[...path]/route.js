@@ -240,6 +240,7 @@ export async function GET(req, { params }) {
   if (subPath === "library" && upstream.ok) {
     // Management sees the full, unfiltered library -- everyone else only
     // sees subjects they're actually enrolled in.
+    await saved.remember(body); // TKT-0546: kept for the next outage
     const marked = await saved.mark(body); // TKT-0420: papers with a saved copy carry cached: true
     if (session.userType !== "Management") {
       const allowedKeys = await enrolledSubjectKeys(session.userId);

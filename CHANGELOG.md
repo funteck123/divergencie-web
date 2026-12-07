@@ -24,6 +24,7 @@ All notable changes to this project will be documented in this file. See [commit
 - Documentation page (/v2/documentation), Management only for now: the explanations taken off the pages (score trend, mistakes, leaderboard, study resources, pipeline) live there, one section per role. `docsFor(role)` is ready for each role to see only its own section later (owner request, 5 Dec 2026).
 
 ### Changed
+- Question Solver: while the service is down or restarting, the picker keeps the last full list of papers, so topical worksheets and their chapter filter no longer vanish (TKT-0546, TKT-0547).
 - Lecture-note retitle script collapses double spaces in a title.
 - Lecture notes from the 2022 whiteboard exports are titled in the same format as the rest: subject code, chapter, number in date order, date.
 - Lecture-note retitle script takes a title map for boards whose own heading differs from the file name, and drops a "(1)" copy suffix.
