@@ -54,6 +54,13 @@ def main():
         r["readyToPost"], r["processedAt"], r["processingNote"] = "yes", time.strftime("%Y-%m-%d"), "original file, no trimming (owner 9 Dec 2026)"
     if pick and not dry:
         yr.save(ds, rows, js, items)
+        # the JSON copy of the dataset must carry the same ready fields (youtube_upload_ready.save only copies the YouTube fields back)
+        keys = ("processedVideoPath", "processedMd5", "processedYouTubeTitle", "processedYouTubeDescription", "processedDurationMin", "processedSizeMB", "readyToPost", "processedAt", "processingNote")
+        byfile = {yr.row_key(r): r for r in pick}
+        for it in items:
+            src = byfile.get(os.path.basename(it.get("filePath") or it.get("localPaths") or ""))
+            if src: it.update({k: src[k] for k in keys})
+        json.dump(js, open(ds + ".json", "w", encoding="utf8"), indent=1)
     print(len(pick), "rows", "would be marked" if dry else "marked ready")
 
 
