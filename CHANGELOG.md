@@ -27,6 +27,7 @@ All notable changes to this project will be documented in this file. See [commit
 - Documentation page (/v2/documentation), Management only for now: the explanations taken off the pages (score trend, mistakes, leaderboard, study resources, pipeline) live there, one section per role. `docsFor(role)` is ready for each role to see only its own section later (owner request, 5 Dec 2026).
 
 ### Changed
+- Recording upload tooling: scripts/ops/raw_ready.py marks original, unprocessed recordings as ready, so the daily upload posts them with the right title and no cutting (owner, 9 Dec 2026).
 - Question Solver: while the service is down or restarting, the picker keeps the last full list of papers, so topical worksheets and their chapter filter no longer vanish (TKT-0546, TKT-0547).
 - Lecture-note retitle script collapses double spaces in a title.
 - Lecture notes from the 2022 whiteboard exports are titled in the same format as the rest: subject code, chapter, number in date order, date.
