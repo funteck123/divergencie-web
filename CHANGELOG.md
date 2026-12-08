@@ -8,6 +8,9 @@ All notable changes to this project will be documented in this file. See [commit
 - The classic UI is discontinued (owner decision, 5 Dec 2026): no new features there, every classic dashboard shows a notice, and the rule is written in README.md, AGENTS.md and docs/classic-ui-discontinued.md. Nothing is deleted yet and no end date is set. Last classic addition: the "DC Study Resources" button (TKT-0509).
 
 ### Added
+- DC Whiteboard: right-click on an empty board offers "Add text box": a text object at the click, open for typing (TKT-0550).
+- Syllabus viewer: an "Incomplete" topic tag, first in the row, saved and exported like the others (TKT-0549).
+- DC Whiteboard: Ctrl+Shift+V (Cmd+Shift+V) pastes the clipboard as plain text, never as a link card or table; Ctrl+V is unchanged. The right-click item "Paste as plain text" now does the same (TKT-0548).
 - In-house PDF viewer: an Annotate tool group (Pan is the default; Pen, Highlighter, Eraser, 3 colours, 3 widths, Undo, Clear page). Strokes are saved in the browser per document and stay on the same spot when you zoom. Download with annotations is not built.
 - Management tab "Lecture notes": how many notes are uploaded, which syllabus chapters of every subject have notes and which have none, a by-subject summary and the full list of notes, like the Recordings dashboard (owner request, 6 Dec 2026).
 - DC Whiteboard, phase 1 of matching Microsoft Whiteboard (adds, replaces nothing; TKT-0535): pen presets on Alt+W then 1, 2 or 3, double arrow on Alt+Shift+A, a ruler on Alt+R, Alt+B turns a stroke into a shape, Unlock all, alt text for images, Ctrl+click multi-select, arrow keys pan and Shift+Up or Down zoom with nothing selected, a "Show Templates when I start a new board" setting and a default grid style, "Show for new whiteboards" and "Start with blank canvas" in the Templates dialog. Gap list and the owner's answers: docs/plans/tkt-0535-*.md.

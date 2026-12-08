@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { chapterOf, exportHtml, flattenTagged, groupByLevel, imageSrc, leaderboardScope, parseContentBlocks, parseTagStore, runningTotals, withTag, type SyllabusMeta, type TopicNode , enrolledOnly } from "./syllabusLogic";
+import { contrastRatio } from "@/ui2/lib/contrast";
+import { TOKENS } from "@/ui2/styles/palette.mjs";
+import { TAG_OPTIONS, chapterOf, exportHtml, flattenTagged, groupByLevel, imageSrc, leaderboardScope, parseContentBlocks, parseTagStore, runningTotals, withTag, type SyllabusMeta, type TopicNode , enrolledOnly } from "./syllabusLogic";
 
 const list: SyllabusMeta[] = [
   { filename: "a.json", subject: "Physics", level: "IGCSE", code: "0625", cycle: "2026" },
@@ -86,4 +88,28 @@ describe("enrolled booklets (TKT-0474)", () => {
   const list = [{ code: "9618" }, { code: "0625" }, { code: "0580" }];
   it("keeps only the enrolled subjects", () => expect(enrolledOnly(list, ["9618"])).toEqual([{ code: "9618" }]));
   it("shows everything when nothing matches", () => expect(enrolledOnly(list, [])).toEqual(list));
+});
+
+describe("the Incomplete tag (TKT-0549)", () => {
+  const incomplete = TAG_OPTIONS[0];
+  it("is first, before Completed, and the other tags keep their order", () => {
+    expect(TAG_OPTIONS.map((o) => o.key)).toEqual(["incomplete", "completed", "revise", "memorised", "doubt", "practice", "critical"]);
+    expect(incomplete.label).toBe("Incomplete");
+  });
+  it("takes its colour from the token, and white text on it is readable", () => {
+    expect(incomplete.color).toBe(TOKENS["color-charcoal"]);
+    expect(contrastRatio(incomplete.color, "#FFFFFF")).toBeGreaterThanOrEqual(4.5);
+    expect(new Set(TAG_OPTIONS.map((o) => o.color)).size).toBe(TAG_OPTIONS.length);
+  });
+  it("is set and cleared like the others and leaves saved tags alone", () => {
+    const saved = parseTagStore(JSON.stringify({ "a.json": { "0": { revise: true, completed: true } } }));
+    const on = withTag(saved, "a.json", "0", "incomplete", true);
+    expect(on["a.json"]?.["0"]).toEqual({ revise: true, completed: true, incomplete: true });
+    expect(withTag(on, "a.json", "0", "incomplete", false)).toEqual(saved);
+  });
+  it("gets its own section, first, in the exported report", () => {
+    const html = exportHtml({ subject: "Physics", code: "0625" }, "a.json", [{ title: "Motion", tags: { incomplete: true, revise: true } }], "today");
+    expect(html.indexOf(">Incomplete ")).toBeGreaterThan(-1);
+    expect(html.indexOf(">Incomplete ")).toBeLessThan(html.indexOf(">Revise "));
+  });
 });

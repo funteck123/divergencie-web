@@ -9,7 +9,7 @@ import { fileURLToPath } from "url";
 const ROOTS = ["ui2", "app/v2"];
 /** Whole files that may hold raw values, and why. */
 export const ALLOW_FILES = {
-  "ui2/features/syllabus/syllabusLogic.ts": "the exported report is a standalone HTML file with no theme variables, and the six tag colours are data colours",
+  "ui2/features/syllabus/syllabusLogic.ts": "the exported report is a standalone HTML file with no theme variables, and the topic tag colours are data colours",
   "ui2/lib/contrast.ts": "the two text colours the contrast helper chooses between",
   "ui2/styles/tokens.css": "generated: where tokens are defined",
   "ui2/styles/palette.mjs": "where tokens are defined",

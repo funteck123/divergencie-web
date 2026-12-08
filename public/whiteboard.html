@@ -913,6 +913,13 @@ function tableFromRows(rows,at){rows=rows.slice(0,200).map(r=>r.slice(0,50));con
  const sz=14;rows.forEach((r,i)=>{let need=32;r.forEach((v,j)=>{need=Math.max(need,wrapLines(v,fontOf(t,sz),t.cw[j]-12).length*sz*1.25+10)});t.rh[i]=need});tblFix(t);t.x=p[0]-t.w/2;t.y=p[1]-t.h/2;return place(t)}
 function looksTabular(t){if(t.indexOf("\t")>=0&&t.indexOf("\n")>=0||t.indexOf("\t")>=0)return"\t";const L=t.trim().split(/\r?\n/);if(L.length>=2){const n=L[0].split(",").length;if(n>=2&&L.every(l=>l.split(",").length===n))return","}return null}
 function handleText(t,at){t=t.trim();if(!t)return;if(isURL(t)){addEmbed(t,at);return}const d=looksTabular(t);if(d){tableFromRows(parseCSV(t,d),at);return}const p=at||centerAt(0),o={id:uid(),t:"text",c:S.color,size:S.size,ff:S.ff,x:p[0],y:p[1],w:20,h:30,s:t.slice(0,5000),au:true};fixText(o);place(o)}
+/* Ctrl+Shift+V (TKT-0548): the clipboard as one text object, never a link card, video or table. */
+function addPlainText(t,at){t=(t||"").trim();if(!t){toast("No text on the clipboard");return}const p=at||centerAt(0),o={id:uid(),t:"text",c:S.color,size:S.size,ff:S.ff,x:p[0],y:p[1],w:20,h:30,s:t.slice(0,5000),au:true};fixText(o);place(o)}
+let plainWanted=0,plainTimer=0;
+function takePlain(){const w=plainWanted&&Date.now()-plainWanted<1000;plainWanted=0;clearTimeout(plainTimer);return!!w}
+function readPlain(at){const no=()=>toast("The browser did not allow reading the clipboard");if(!navigator.clipboard||!navigator.clipboard.readText){no();return}navigator.clipboard.readText().then(t=>addPlainText(t,at)).catch(no)}
+/* The shortcut only marks the wish: the browser's own paste event then arrives with the text. Where it does not (some browsers), the clipboard is read instead. */
+function wantPlain(){clearTimeout(plainTimer);plainWanted=Date.now();plainTimer=setTimeout(()=>{if(takePlain())readPlain()},300)}
 function tblOp(op){const o=selObjs()[0];if(!o||o.t!=="table")return;const tc=tblCell&&tblCell.id===o.id?tblCell:{r:o.rh.length-1,k:o.cw.length-1};
  if(op==="addrow"){o.rh.splice(tc.r+1,0,32);o.cells.splice(tc.r+1,0,new Array(o.cw.length).fill(""))}
  else if(op==="addcol"){o.cw.splice(tc.k+1,0,120);o.cells.forEach(r=>r.splice(tc.k+1,0,""))}
@@ -988,8 +995,10 @@ function arrItems(){const n=sel.length;return[{label:"Bring to front",ic:"front"
  {label:"Distribute horizontally",ic:"dh",fn:()=>distSel("h")},{label:"Distribute vertically",ic:"dh",fn:()=>distSel("v")},{label:"Tidy up into a grid",ic:"tidy",fn:tidySel},"-",
  {label:"Flip horizontal",ic:"flip",key:"Shift+H",fn:()=>flipSel("h")},{label:"Flip vertical",ic:"flip",key:"Shift+V",fn:()=>flipSel("v")},{label:"Rotate 90°",ic:"rotate",fn:rotate90}]}
 /* Right-click shows what can be done where you clicked (TKT-0469): on empty board no greyed-out object actions. */
-function ctxMenu(x,y){const paste={label:"Paste",key:"Ctrl+V",fn:()=>pasteClip()},pasteText={label:"Paste as text from clipboard…",fn:()=>navigator.clipboard&&navigator.clipboard.readText?navigator.clipboard.readText().then(t=>handleText(t,s2w(x,y-48))).catch(()=>toast("Use Ctrl+V to paste")):toast("Use Ctrl+V to paste")};
- if(!sel.length){showMenu($("menuCtx"),[paste,pasteText,"-",{label:"Select all",key:"Ctrl+A",fn:selectAll},{label:"Zoom to fit",key:"Shift+1",fn:fit},{label:"Zoom to 100%",key:"Shift+0",fn:zoom100},...(objs.some(o=>o.lock)?[{label:"Unlock all",fn:unlockAll}]:[])],x,y);return}
+/* TKT-0550: right-click on empty board, Add text box: the same text object the Text tool makes, opened for typing at the click. */
+function addTextAt(at){const o={id:uid(),t:"text",c:S.color,size:S.size,ff:S.ff,b:S.b,i:S.i,x:at[0],y:at[1],w:20,h:30,s:"",au:true,al:"left"};add(o);sel=[o.id];pendEdit(o)}
+function ctxMenu(x,y){const paste={label:"Paste",key:"Ctrl+V",fn:()=>pasteClip()},pasteText={label:"Paste as plain text",key:"Ctrl+Shift+V",fn:()=>readPlain(s2w(x,y-48))};
+ if(!sel.length){showMenu($("menuCtx"),[{label:"Add text box",ic:"text",fn:()=>addTextAt(s2w(x,y-48))},"-",paste,pasteText,"-",{label:"Select all",key:"Ctrl+A",fn:selectAll},{label:"Zoom to fit",key:"Shift+1",fn:fit},{label:"Zoom to 100%",key:"Shift+0",fn:zoom100},...(objs.some(o=>o.lock)?[{label:"Unlock all",fn:unlockAll}]:[])],x,y);return}
  showMenu($("menuCtx"),[{label:"Cut",key:"Ctrl+X",fn:()=>{copySel();delSel()}},{label:"Copy",key:"Ctrl+C",fn:copySel},paste,{label:"Duplicate",key:"Ctrl+D",fn:dupSel},{label:"Download",fn:downloadSel},{label:"Delete",key:"Del",fn:delSel},"-",{label:"Bring to front",fn:()=>zOrder("front")},{label:"Send to back",fn:()=>zOrder("back")},{label:"Lock / unlock",fn:lockSel},...(sel.length>1?[{label:"Group",fn:groupSel}]:[]),...(selObjs().some(o=>o.grp)?[{label:"Ungroup",fn:ungroupSel}]:[])],x,y)}
 /* ============ commands, palette, help ============ */
 const CMDS=[];function C(id,name,keys,fn,grp,pass){CMDS.push({id,name,keys:keys?[].concat(keys):[],fn,grp:grp||"Actions",pass})}
@@ -998,6 +1007,7 @@ TOOLGROUPS.forEach(g=>{if(g==="-")return;g.forEach(t=>C("tool-"+t[0],"Tool: "+t[
 function togg(k,msg){S[k]=!S[k];savePrefs();if(k==="sketch")changed();if(k==="map")applyMap();if(k==="dark")applyTheme();props();draw();toast(msg+(S[k]?" on":" off"))}
 C("undo","Undo","ctrl+z",undo,"Edit");C("redo","Redo",["ctrl+shift+z","ctrl+y"],redo,"Edit");
 C("copy","Copy","ctrl+c",()=>{copySel()},"Edit",true);C("cut","Cut","ctrl+x",()=>{if(copySel())delSel()},"Edit",true);C("paste","Paste (Ctrl+V uses the browser paste event)",null,()=>pasteClip(),"Edit");
+C("paste-plain","Paste as plain text (no link card)","ctrl+shift+v",wantPlain,"Edit",true);
 C("dup","Duplicate","ctrl+d",dupSel,"Edit");C("selall","Select all","ctrl+a",selectAll,"Edit");C("del","Delete selection",["delete","backspace"],delSel,"Edit");
 C("group","Group","ctrl+g",groupSel,"Arrange");C("ungroup","Ungroup","ctrl+shift+g",ungroupSel,"Arrange");C("lock","Lock / unlock","ctrl+shift+l",lockSel,"Arrange");
 C("front","Bring to front","ctrl+shift+]",()=>zOrder("front"),"Arrange");C("fwd","Bring forward","ctrl+]",()=>zOrder("fwd"),"Arrange");C("bwd","Send backward","ctrl+[",()=>zOrder("bwd"),"Arrange");C("back","Send to back","ctrl+shift+[",()=>zOrder("back"),"Arrange");
@@ -1152,6 +1162,7 @@ document.addEventListener("keyup",e=>{if(e.key===" "){space=false;cv.style.curso
 document.addEventListener("copy",e=>{if(editing||!sel.length||(e.target&&(e.target.tagName==="INPUT"||e.target.isContentEditable)))return;copySel();try{e.clipboardData.setData("application/x-dcwb","1");e.clipboardData.setData("text/plain",selObjs().map(textOf).filter(Boolean).join("\n")||"DC Whiteboard objects");e.preventDefault()}catch(x){}});
 document.addEventListener("cut",e=>{if(editing||!sel.length||(e.target&&(e.target.tagName==="INPUT"||e.target.isContentEditable)))return;copySel();try{e.clipboardData.setData("application/x-dcwb","1");e.clipboardData.setData("text/plain",selObjs().map(textOf).filter(Boolean).join("\n"));e.preventDefault()}catch(x){}delSel()});
 document.addEventListener("paste",e=>{if(editing||(e.target&&(e.target.tagName==="INPUT"||e.target.tagName==="TEXTAREA"||e.target.isContentEditable)))return;const cd=e.clipboardData;if(!cd)return;e.preventDefault();
+ if(takePlain()){const pt=cd.getData("text/plain");addPlainText(cd.getData("application/x-dcwb")&&pt==="DC Whiteboard objects"?"":pt);return}
  const files=[].slice.call(cd.files||[]);if(files.length){addFiles(files);return}
  if(cd.getData("application/x-dcwb")){pasteClip();return}
  const t=cd.getData("text/plain");if(t&&t.trim()){const html=cd.getData("text/html");handleText(t);return}

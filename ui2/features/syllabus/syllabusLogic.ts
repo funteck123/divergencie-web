@@ -18,6 +18,7 @@ export interface SyllabusLeaderboard { overall: BoardEntry[]; bySubject: Record<
 
 // Literal hex on purpose: these colours are also written into the exported file, which has no theme variables.
 export const TAG_OPTIONS = [
+  { key: "incomplete", label: "Incomplete", color: "#5C5248" }, // TKT-0549: the value of the colour token color-charcoal
   { key: "completed", label: "Completed", color: "#1f9d55" },
   { key: "revise", label: "Revise", color: "#4a9fd4" },
   { key: "memorised", label: "Memorised", color: "#0e9aa7" },
