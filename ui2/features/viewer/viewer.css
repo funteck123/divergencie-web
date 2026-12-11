@@ -39,3 +39,6 @@
   .u2-pdfv__progress { width: 260px; max-width: 100%; }
   @media (max-width: 420px) { .u2-pdfv__zoom { display: none; } }
 }
+
+/* TKT-0544: the note shown when a copy with the marks could not be made */
+.u2-pdfv__savenote { margin: 0; padding: var(--u2-space-2) var(--u2-space-4); background: var(--u2-color-surface); color: var(--u2-color-error); font-size: var(--u2-text-sm); }

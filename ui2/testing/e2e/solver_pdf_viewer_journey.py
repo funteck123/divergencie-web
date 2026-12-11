@@ -202,6 +202,19 @@ def annotate_checks(label, ctx_args, touch, shot):
         a2 = page.evaluate(ALPHA, ["canvas[data-annot=ink]", sk["pts"][0], sk["pts"][1]]); out["ink_alpha_at_first_point_after_zoom"] = a2; assert a2 > 0, out
         page.evaluate("document.querySelector('.u2-pdfv__scroll').scrollTop = 0; document.querySelector('.u2-pdfv__scroll').scrollLeft = 0"); page.wait_for_timeout(300)
         page.screenshot(path=shot)
+        # TKT-0544: the file saved WITH the marks has the stroke drawn into page 1 (and no other page), the text is still there, and the plain Save still gives the untouched original
+        import fitz
+        with page.expect_download(timeout=30000) as g1: page.get_by_role("button", name="Save a copy with my marks drawn in").click()
+        d1 = g1.value; out["marked_file_name"] = d1.suggested_filename
+        marked = fitz.open(d1.path()); out["marked_pages"] = marked.page_count
+        out["marked_drawings_page1"] = len(marked[0].get_drawings()); out["marked_drawings_page2"] = len(marked[1].get_drawings()); out["marked_text_page1"] = "Fake ZNotes page 1" in marked[0].get_text()
+        assert out["marked_pages"] == 30 and out["marked_drawings_page1"] > 0 and out["marked_drawings_page2"] == 0 and out["marked_text_page1"] and "with my marks" in out["marked_file_name"], out
+        # where the ink lands: the first point of the stroke is where the pointer was, as a fraction of the page
+        pg = marked[0]; xs = [pt.x for dr in pg.get_drawings() for it in dr["items"] for pt in ([it[1], it[2]] if it[0] == "l" else [])]
+        out["marked_ink_left_fraction"] = round(min(xs) / pg.rect.width, 3) if xs else None
+        assert out["marked_ink_left_fraction"] is not None and abs(out["marked_ink_left_fraction"] - sk["pts"][0]) < 0.03, out
+        with page.expect_download(timeout=30000) as g2: page.get_by_role("button", name=re.compile(r"^Save .*\.pdf$")).click()
+        plain = fitz.open(g2.value.path()); out["plain_drawings_page1"] = len(plain[0].get_drawings()); assert out["plain_drawings_page1"] == 0, out
         # reload: reopen the file, the strokes are back
         page.reload(wait_until="networkidle"); reopen(page); page.wait_for_timeout(800)
         assert count_strokes(page) == 2, "strokes lost on reload: %s" % count_strokes(page)

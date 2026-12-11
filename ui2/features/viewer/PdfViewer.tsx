@@ -8,9 +8,10 @@ import { ReportIssueDialog } from "@/ui2/components/ReportIssue";
 import { captureScreen, SKIP_ATTRIBUTE } from "@/ui2/lib/captureScreen";
 import { collectTicketMeta } from "@/ui2/lib/ticketMeta";
 import { pdfFileName } from "@/ui2/features/solver/solverLogic";
+import { annotatePdf } from "./exportPdf";
 import { fetchFile, saveFile } from "./fetchFile";
 import { AnnotLayer, type Pen } from "./AnnotLayer";
-import { annReduce, COLOURS, docKey, loadAnnotations, saveAnnotations, WIDTHS, type Annotations, type AnnState, type InkColour, type InkWidth, type Stroke, type Tool } from "./annotLogic";
+import { annReduce, COLOUR_TOKEN, COLOURS, countStrokes, docKey, loadAnnotations, saveAnnotations, WIDTHS, type Annotations, type AnnState, type InkColour, type InkWidth, type Stroke, type Tool } from "./annotLogic";
 import { clampPage, clampScale, downloadLabel, fitWidthScale, loadErrorMessage, openingScale, pageLabel, pagesToRender, stepScale } from "./viewerLogic";
 import "./viewer.css";
 
@@ -159,6 +160,8 @@ function Inner({ url, title, onClose }: { url: string; title: string; onClose: (
   const [bytes, setBytes] = useState<Uint8Array<ArrayBuffer> | null>(null);
   const [report, setReport] = useState<{ key: number; shot: string | null; meta: Record<string, unknown> } | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [savingMarks, setSavingMarks] = useState(false);
+  const [saveNote, setSaveNote] = useState<string | null>(null);
   const [scale, setScale] = useState(1);
   const [firstSize, setFirstSize] = useState({ w: 612, h: 792 });
   const [total, setTotal] = useState<number | null>(null);
@@ -290,6 +293,23 @@ function Inner({ url, title, onClose }: { url: string; title: string; onClose: (
     setReport((r) => ({ key: (r?.key ?? 0) + 1, shot, meta }));
   }
   const name = pdfFileName(title);
+  const markCount = countStrokes(marks);
+  /** TKT-0544: the file with the pen, highlighter and ink drawn into it. The original file is never changed. */
+  async function saveWithMarks() {
+    if (!bytes || savingMarks) return;
+    setSavingMarks(true);
+    setSaveNote(null);
+    try {
+      const from = scroller.current ?? document.body; // the colour tokens live on the app's own scope, as in the drawing layer
+      const css = getComputedStyle(from);
+      const out = await annotatePdf(bytes, marks, (c) => css.getPropertyValue(COLOUR_TOKEN[c]).trim() || css.color);
+      await saveFile(out, name.replace(/\.pdf$/i, "") + " (with my marks).pdf");
+    } catch {
+      setSaveNote("Could not add your marks to the file. Use Save for the original.");
+    } finally {
+      setSavingMarks(false);
+    }
+  }
 
   return (
     <>
@@ -303,7 +323,11 @@ function Inner({ url, title, onClose }: { url: string; title: string; onClose: (
           </svg>
         </button>
         <Button size="sm" variant="primary" disabled={!bytes} disabledReason="Still downloading." aria-label={`Save ${name}`} onClick={() => bytes && void saveFile(bytes, name)}>Save</Button>
+        {markCount > 0 && (
+          <Button size="sm" variant="secondary" onDark disabled={!bytes || savingMarks} disabledReason={savingMarks ? "Adding your marks." : "Still downloading."} aria-label="Save a copy with my marks drawn in" onClick={() => void saveWithMarks()}>{savingMarks ? "Saving…" : "Save with marks"}</Button>
+        )}
       </div>
+      {saveNote && <p className="u2-pdfv__savenote" role="alert">{saveNote}</p>}
       <div className="u2-pdfv__tools" role="toolbar" aria-label="Viewer controls">
         <form
           className="u2-pdfv__goto"

@@ -22,6 +22,8 @@ export const WIDTHS: readonly InkWidth[] = [1, 2, 3];
 export const COLOUR_TOKEN: Record<InkColour, string> = { navy: "--u2-color-brand", red: "--u2-color-error", gold: "--u2-color-warning" };
 /** Line width in page points (the size at 100 per cent zoom); the highlighter is four times wider. */
 const BASE_WIDTH: Record<InkWidth, number> = { 1: 1.5, 2: 3, 3: 6 };
+/** The same widths, for code outside this file (the PDF export). */
+export const BASE_WIDTH_PT = BASE_WIDTH;
 export const HIGHLIGHT_ALPHA = 0.4;
 /** The eraser reaches this far from its centre, as a fraction of the page width. */
 export const ERASER_RADIUS = 0.018;
