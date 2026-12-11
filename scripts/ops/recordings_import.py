@@ -31,6 +31,8 @@ def record(r, full_lessons=None):
     m2 = re.match(r"^((?:Pure Mathematics|Probability and Statistics|Statistics|Mechanics) \d): (.+)$", lesson)
     if m2:
         component, lesson = m2[1], m2[2]
+    # TKT-0559: the class name the teacher wrote on the board is the ground truth; when it is known it is the whole title (code, topic, number, date, batch)
+    if r.get("teacherTitle"): lesson = r["teacherTitle"]
     return {
         "YouTubeId": r["youtubeId"], "Title": lesson, "Level": r["level"], "Subject": r["subject"].replace(r["subjectCode"], "").strip(),
         "SubjectCode": r["subjectCode"], "Component": component, "ChapterNo": chapter_no, "ChapterName": chapter_name,
