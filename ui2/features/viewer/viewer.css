@@ -26,6 +26,12 @@
   .u2-pdfv__msg { margin: auto; max-width: 420px; text-align: center; display: grid; gap: var(--u2-space-3); justify-items: center; }
   .u2-pdfv__progress { width: 260px; max-width: 100%; }
   @media (max-width: 420px) { .u2-pdfv__zoom { display: none; } }
+  /* TKT-0544: on a phone the file title gets its own full-width line (two lines at most), and the buttons sit on one row below it. */
+  .u2-pdfv__bar [aria-label^="Save a copy"] { border: 1px solid var(--u2-color-on-brand); }
+  @media (max-width: 640px) {
+    .u2-pdfv__bar { flex-wrap: wrap; row-gap: var(--u2-space-1); }
+    .u2-pdfv__title { order: -1; flex: 1 0 100%; }
+  }
 }
 
 /* TKT-0544: the note shown when a copy with the marks could not be made */

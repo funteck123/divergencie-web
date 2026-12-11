@@ -102,6 +102,7 @@ All notable changes to this project will be documented in this file. See [commit
 - Dashboard resource buttons all carry the DC name: DC Timesheet, DC Progress Tracker, DC Syllabus Viewer, DC Recording Library, DC Work Folder (TKT-0466).
 
 ### Fixed
+- PDF viewer on a phone: the file title now has its own full-width line and "Save with marks" has an outline, so the title is no longer squeezed (TKT-0544).
 - The score trend is drawn on a calendar with a label on every other day (1, 3, 5, 7 ...), month names under the first label of each month, the % labels kept in their own column, and a sideways scroll that starts at the newest attempts (owner, 5 Dec 2026, TKT-0504). The Mistakes bars are plain rounded bars, not lens shapes. The 'No open slots for this service yet.' line is gone from Pending Requests.
 - /api/schedule and /api/services read fxRates as well (TKT-0479): when the daily schedule slots had to be saved, the table-only read refused the exchange-rate cache with an error (Sentry WEB-18) and, if allowed through, would have emptied it.
 - The dashboard no longer leaves an empty gap above My Info: the grey box that held the place for Notifications while they loaded is gone (owner, 4 Dec 2026).
