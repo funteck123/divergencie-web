@@ -13,7 +13,7 @@ def main():
             state["library_calls"] += 1
             return (502, {"error": "Question Solver did not answer properly"}) if state["down"] else (200, library)
         if p.startswith("/api/mcq/subject-meta"): return (502, {"error": "down"}) if state["down"] else (200, {})
-        if p.startswith("/api/mcq/paper-titles"): return 200, {"titles": {"qp1": "1 Motion Q"}, "subjects": {}}
+        if p.startswith("/api/solver-titles"): return 200, {"titles": {"qp1": "1 Motion Q"}, "subjects": {}}
         if p.startswith("/api/mcq/yearly-library"): return 200, {}
         if p.startswith("/api/mcq/progress"): return 200, {"attempts": []}
     with Session(user=stu, state={}) as s:

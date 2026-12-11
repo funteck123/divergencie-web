@@ -8,6 +8,7 @@ import { boardKeyOf, levelAllows, levelsFor, mergeLevels, subjectKeyOf } from "@
 import { PAPER_LISTS, libraryHas, paperAsked, paperList } from "@/lib/solverYearlyAccess";
 import { searchLocal } from "@/lib/solverSearch";
 import { getSharedGrading, websiteGradeReply, websiteStructuredReply } from "@/lib/solverGrading";
+import { subjectMeta } from "@/lib/solverGradingMeta";
 import { DC_BOARD, DC_SUBJECT, isDcId, loadDcPaper, withDcLibrary } from "@/lib/dcPapers";
 
 // TKT-0455: the website grades topical answers itself (one AI call can take a minute), so the function may run up to five minutes.
@@ -155,6 +156,9 @@ export async function GET(req, { params }) {
     const found = await searchLocal(q.get("q"), { board: q.get("board"), subject: q.get("subject") }).catch(() => null);
     if (found) return NextResponse.json(await narrowSearch(session, found.results));
   }
+
+  // TKT-0455: the subject list is a fixed table, so the website answers it without the PC.
+  if ((await params).path.join("/") === "subject-meta") return NextResponse.json(subjectMeta());
 
   // TKT-0455: how the website's own grader is doing (per server instance). ?source=pc asks the PC service instead.
   if ((await params).path.join("/") === "grading-health" && new URL(req.url).searchParams.get("source") !== "pc") {

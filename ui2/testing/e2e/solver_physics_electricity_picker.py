@@ -18,7 +18,7 @@ def main():
         if p.startswith("/api/mcq/library"): return 200, library
         if p.startswith("/api/mcq/yearly-library"): return 200, {}
         if p.startswith("/api/mcq/subject-meta"): return 200, {"IGCSE": {"Physics": {}}}
-        if p.startswith("/api/mcq/paper-titles"): return 200, {"titles": {}, "subjects": {}}
+        if p.startswith("/api/solver-titles"): return 200, {"titles": {}, "subjects": {}}
     with Session(user=stu, state={}) as s:
         s.on(r"^/api/mcq", h)
         s.goto("/v2/question-solver")

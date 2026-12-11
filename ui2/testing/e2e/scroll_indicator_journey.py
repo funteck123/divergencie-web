@@ -13,7 +13,7 @@ def main():
     def h(m, p, b, st):
         if p.startswith("/api/mcq/library"): return 200, {}
         if p.startswith("/api/mcq/subject-meta"): return 200, {}
-        if p.startswith("/api/mcq/paper-titles"): return 200, {"titles": {}, "subjects": {}}
+        if p.startswith("/api/solver-titles"): return 200, {"titles": {}, "subjects": {}}
         if p.startswith("/api/mcq/yearly-library"): return 200, {}
         return 200, {}
     with Session(user=stu, state={}, width=1100, height=700) as s:

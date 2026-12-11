@@ -14,7 +14,7 @@ def main():
     def h(m, p, b, st):
         if p.startswith("/api/mcq/library"): return 200, {"CIE": {"Physics": {"Paper 2 MCQ": [{"qpId": "qp1", "msId": "ms1", "title": "1 Motion Q"}]}}}
         if p.startswith("/api/mcq/subject-meta"): return 200, {}
-        if p.startswith("/api/mcq/paper-titles"): return 200, {"titles": {"qp1": "1 Motion Q"}, "subjects": {}}
+        if p.startswith("/api/solver-titles"): return 200, {"titles": {"qp1": "1 Motion Q"}, "subjects": {}}
         if p.startswith("/api/mcq/yearly-library"): return 200, {}
         if p.startswith("/api/mcq/mistakes/chart"): return 200, {"chart": {}}
         if p.startswith("/api/mcq/progress"): return 200, {"attempts": attempts}

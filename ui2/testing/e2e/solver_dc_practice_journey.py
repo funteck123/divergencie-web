@@ -16,7 +16,7 @@ def main():
     def h(m, p, b, st):
         if p.startswith("/api/mcq/fetch-and-digitize"):
             key = b.get("qpId"); cache.setdefault(key, live("/api/mcq/fetch-and-digitize", b)); return 200, cache[key]
-        if m == "GET" and re.match(r"/api/mcq/(library|subject-meta|paper-titles|yearly-library)", p): return 200, live(p)
+        if m == "GET" and re.match(r"/api/(mcq/(library|subject-meta|yearly-library)|solver-titles)", p): return 200, live(p)
         if p.startswith("/api/mcq/attempts"): return 200, {"attempt": {"id": "att-test"}}
         if p.startswith("/api/mcq/mistakes"): return 200, {"ok": True} if m == "POST" else {"mistakes": []}
         if p.startswith("/api/mcq/progress"): return 200, {"attempts": []}

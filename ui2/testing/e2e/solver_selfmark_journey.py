@@ -22,7 +22,7 @@ def main():
     def h(m, p, b, st):
         if p.startswith("/api/mcq/library"): return 200, library
         if p.startswith("/api/mcq/subject-meta"): return 200, {"CIE": {"Physics": {"mcqComponent": "Paper 2 MCQ"}}}
-        if p.startswith("/api/mcq/paper-titles"): return 200, {"titles": {"qp4": "1 Motion Q"}, "subjects": {}}
+        if p.startswith("/api/solver-titles"): return 200, {"titles": {"qp4": "1 Motion Q"}, "subjects": {}}
         if p.startswith("/api/mcq/yearly-library"): return 200, {}
         if p.startswith("/api/mcq/digitize-structured"): return 200, {"questions": [{"questionNumber": "1", "image": IMG}, {"questionNumber": "2", "image": IMG}], "answers": [{"questionNumber": "1", "image": IMG_MS}, {"questionNumber": "2", "image": IMG_MS}]}
         if p.startswith("/api/mcq/grade-structured-question"): return (502, {"error": "Question Solver is busy"}) if fail["on"] else (200, {**graded, "jobId": "j1"})

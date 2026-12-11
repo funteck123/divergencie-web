@@ -18,7 +18,7 @@ export async function loadLibraryBundle(hasAccount: boolean): Promise<LibraryBun
   const [library, meta, titles, yearly, solved] = await Promise.all([
     apiFetch<Library>("/api/mcq/library"),
     apiFetch<SubjectMeta>("/api/mcq/subject-meta").catch(() => ({}) as SubjectMeta),
-    hasAccount ? apiFetch<TitlesReply>("/api/mcq/paper-titles").catch((): TitlesReply => ({})) : Promise.resolve<TitlesReply>({}),
+    hasAccount ? apiFetch<TitlesReply>("/api/solver-titles").catch((): TitlesReply => ({})) : Promise.resolve<TitlesReply>({}),
     apiFetch<YearlyLibrary>("/api/mcq/yearly-library").catch(() => ({}) as YearlyLibrary),
     apiFetch<SolvedLibrary>("/api/mcq/solved-library").catch(() => ({}) as SolvedLibrary), // an older service has no solved library: the picker just has no Solved choice
   ]);

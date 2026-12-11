@@ -31,7 +31,7 @@ def handle(route):
     if path.startswith("/api/mcq/library"): body = {"IGCSE": {"Physics": {COMP: []}}}
     elif path.startswith("/api/mcq/yearly-library"): body = {"IGCSE": {"Physics": {COMP: [PAPER]}}}
     elif path.startswith("/api/mcq/subject-meta"): body = {"IGCSE": {"Physics": {}}}
-    elif path.startswith("/api/mcq/paper-titles"): body = {"titles": {}, "subjects": {}}
+    elif path.startswith("/api/solver-titles"): body = {"titles": {}, "subjects": {}}
     return route.fulfill(status=200, content_type="application/json", body=json.dumps(body))
 def check(label, ctx_args):
     with sync_playwright() as pw:

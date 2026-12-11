@@ -17,7 +17,7 @@ def handler(method, path, body, st):
     if path.startswith("/api/mcq/yearly-library"): return 200, YEARLY
     if path.startswith("/api/mcq/library"): return 200, LIBRARY
     if path.startswith("/api/mcq/subject-meta"): return 200, {}
-    if path.startswith("/api/mcq/paper-titles"): return 200, {"titles": {}, "subjects": {}}
+    if path.startswith("/api/solver-titles"): return 200, {"titles": {}, "subjects": {}}
     if path.startswith("/api/mcq/progress"): return 200, {"attempts": []}
     return None
 

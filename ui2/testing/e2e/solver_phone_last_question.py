@@ -13,7 +13,7 @@ qs = [{"questionNumber": str(i), "image": IMG, "optionLetters": list("ABCD"), "c
 def h(m, p, b, st):
     if p.startswith("/api/mcq/library"): return 200, library
     if p.startswith("/api/mcq/subject-meta"): return 200, {}
-    if p.startswith("/api/mcq/paper-titles"): return 200, {"titles": {"qp1": "Energy Work Power"}, "subjects": {}}
+    if p.startswith("/api/solver-titles"): return 200, {"titles": {"qp1": "Energy Work Power"}, "subjects": {}}
     if p.startswith("/api/mcq/yearly-library"): return 200, {}
     if p.startswith("/api/mcq/fetch-and-digitize"): return 200, {"questions": qs}
     if p.startswith("/api/mcq/progress"): return 200, {"attempts": []}
