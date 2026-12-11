@@ -14,27 +14,15 @@
   .u2-pdfv__page canvas { display: block; }
   .u2-pdfv__scroll:focus-visible { outline-offset: -3px; }
   /* Mouse pan: a grab hand over a page that is wider than the window (set by the pointer handler), a closed hand while dragging. Never in a draw tool. */
-  .u2-pdfv__scroll[data-pan="1"]:not([data-tool="pen"], [data-tool="highlighter"], [data-tool="eraser"]) { cursor: grab; }
-  .u2-pdfv__scroll[data-panning="1"]:not([data-tool="pen"], [data-tool="highlighter"], [data-tool="eraser"]) { cursor: grabbing; user-select: none; }
+  .u2-pdfv__scroll[data-pan="1"][data-tool="pan"] { cursor: grab; }
+  .u2-pdfv__scroll[data-panning="1"][data-tool="pan"] { cursor: grabbing; user-select: none; }
   /* The drawing layer sits exactly on the page. It lets every pointer through (scroll, pan, pinch) until a draw tool is on; only then does it take them. */
-  .u2-pdfv__page canvas.u2-pdfv__annot { position: absolute; inset: 0; pointer-events: none; touch-action: auto; }
-  .u2-pdfv__page canvas.u2-pdfv__annot--high { mix-blend-mode: multiply; opacity: 0.4; }
-  .u2-pdfv__page canvas.u2-pdfv__annot--on { pointer-events: auto; touch-action: none; cursor: crosshair; }
-  .u2-pdfv__page canvas.u2-pdfv__annot--on[data-tool="eraser"] { cursor: cell; }
-  .u2-pdfv__annotbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--u2-space-2); padding: var(--u2-space-1) var(--u2-space-2); background: var(--u2-color-surface); border-bottom: 1px solid var(--u2-color-border); }
+  .u2-pdfv__annotbar { display: flex; justify-content: center; padding: var(--u2-space-1) var(--u2-space-2); background: var(--u2-color-surface); border-bottom: 1px solid var(--u2-color-border); }
+  /* The marks sit exactly on the page and let every pointer through (scroll, pan, pinch) until a draw tool is on (the toolkit sets that on its canvas). */
+  .u2-pdfv__layer { position: absolute; left: 0; top: 0; pointer-events: none; }
   .u2-pdfv__tool { flex: none; display: grid; place-items: center; width: var(--u2-control-h); height: var(--u2-control-h); padding: 0; background: var(--u2-color-surface); color: var(--u2-color-text); border: 1px solid var(--u2-color-border-strong); border-radius: var(--u2-radius); cursor: pointer; }
   .u2-pdfv__tool[aria-pressed="true"] { background: var(--u2-color-brand); color: var(--u2-color-on-brand); border-color: var(--u2-color-brand); }
   .u2-pdfv__tool:disabled { opacity: 0.45; cursor: not-allowed; }
-  .u2-pdfv__sep { flex: none; align-self: stretch; width: 1px; background: var(--u2-color-border); }
-  .u2-pdfv__swatch { flex: none; width: var(--u2-control-h-sm); height: var(--u2-control-h-sm); padding: 0; border: 2px solid var(--u2-color-bg); border-radius: var(--u2-radius-round); cursor: pointer; box-shadow: 0 0 0 1px var(--u2-color-border-strong); }
-  .u2-pdfv__swatch--navy { background: var(--u2-color-brand); }
-  .u2-pdfv__swatch--red { background: var(--u2-color-error); }
-  .u2-pdfv__swatch--gold { background: var(--u2-color-warning); }
-  .u2-pdfv__swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--u2-color-brand); }
-  .u2-pdfv__nib { display: block; width: 18px; background: currentColor; border-radius: var(--u2-radius); }
-  .u2-pdfv__nib--1 { height: 2px; }
-  .u2-pdfv__nib--2 { height: 4px; }
-  .u2-pdfv__nib--3 { height: 7px; }
   .u2-pdfv__msg { margin: auto; max-width: 420px; text-align: center; display: grid; gap: var(--u2-space-3); justify-items: center; }
   .u2-pdfv__progress { width: 260px; max-width: 100%; }
   @media (max-width: 420px) { .u2-pdfv__zoom { display: none; } }

@@ -155,87 +155,164 @@ def draw(page, cdp, pts, touch):
     for p in pts[1:]: cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": p[0], "y": p[1]}]}); page.wait_for_timeout(15)
     cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
     page.wait_for_timeout(120)
-STORED = "() => { const k = Object.keys(localStorage).find(k => k.startsWith('u2pdfv-ann:')); return k ? JSON.parse(localStorage.getItem(k)) : null }"
-def count_strokes(page): return page.evaluate("(" + STORED + ")()") and sum(len(v) for v in page.evaluate("(" + STORED + ")()")["pages"].values()) or 0
+# TKT-0561: the viewer draws with the shared annotation toolkit. The saved marks live under u2annot:pdfv:<old key>; marks from before the toolkit sit under the old key.
+STORED = "() => { const k = Object.keys(localStorage).find(k => k.startsWith('u2annot:pdfv:')); return k ? JSON.parse(localStorage.getItem(k)) : null }"
+def stored_doc(page): return page.evaluate("(" + STORED + ")()")
+def count_strokes(page):
+    d = stored_doc(page); return sum(len(v) for v in d["scopes"].values()) if d else 0
+P1 = '.u2-pdfv__page[data-page="1"] .u2-annot__canvas'
+def marks_on_page1(page): return int(page.locator(P1).get_attribute("data-marks"))
 ALPHA = """([sel, fx, fy]) => { const c = document.querySelector(sel); if (!c) return -1; const ctx = c.getContext('2d'); const x = Math.round(fx * c.width), y = Math.round(fy * c.height);
  let best = 0; for (let dx = -4; dx <= 4; dx++) for (let dy = -4; dy <= 4; dy++) best = Math.max(best, ctx.getImageData(Math.max(0, x + dx), Math.max(0, y + dy), 1, 1).data[3]); return best }"""
 COLOUR = """([sel, fx, fy]) => { const c = document.querySelector(sel), d = c.getContext('2d').getImageData(Math.round(fx * c.width), Math.round(fy * c.height), 1, 1).data; return [d[0], d[1], d[2], d[3]] }"""
+NOTE = "Typed note 123"
+def fnv_key(url, title):
+    h = 0x811c9dc5
+    for ch in f"{url}\n{title}":
+        h ^= ord(ch); h = (h * 0x01000193) & 0xFFFFFFFF
+    return "u2pdfv-ann:%08x" % h
 def annotate_checks(label, ctx_args, touch, shot):
+    import fitz
     out = {"label": label}
     with sync_playwright() as pw:
-        b, ctx, page = open_viewer(pw, pw.devices["Pixel 7"] if touch else ctx_args); reopen(page)
+        b, ctx, page = open_viewer(pw, pw.devices["Pixel 7"] if touch else ctx_args)
+        urls = []; page.on("request", lambda rq: urls.append(rq.url) if "yearly-pdf" in rq.url else None)
+        reopen(page)
         cdp = ctx.new_cdp_session(page) if touch else None
+        errs = []; page.on("pageerror", lambda e: errs.append(str(e)[:200]))
+        page.locator(P1).wait_for(state="attached")
+        assert page.locator(P1).get_attribute("data-on") == "false", "the page must scroll and zoom, not draw, until Annotate is on"
+        assert page.locator(P1).evaluate("e => getComputedStyle(e).pointerEvents") == "none"
         page.get_by_role("button", name="Annotate").click()
-        assert page.get_by_role("button", name="Pan and scroll").get_attribute("aria-pressed") == "true", "Pan must be the default tool"
-        assert page.locator("canvas[data-annot]").count() == 0, "no drawing layer while nothing is drawn"
-        for _ in range(3): page.get_by_role("button", name="Zoom in").click(); page.wait_for_timeout(250)
+        bar = page.get_by_role("toolbar", name="Annotate tools")
+        assert bar.get_by_role("button", name="Pen").get_attribute("aria-pressed") == "true", "Pen is the default tool"
+        assert page.locator(P1).get_attribute("data-on") == "true"
+        sizes = bar.locator(".u2-annot__btn").evaluate_all("els => els.map(e => { const r = e.getBoundingClientRect(); return Math.min(r.width, r.height); })")
+        out["min_button_px"] = round(min(sizes))
+        if touch: assert min(sizes) >= 44, sizes
+        out["toolbar_px_tall"] = round(bar.bounding_box()["height"])
+        for _ in range(1 if touch else 3): page.get_by_role("button", name="Zoom in").click(); page.wait_for_timeout(250)  # on the phone one step, so the whole page width stays on screen to draw on
         page.wait_for_timeout(500)
-        # reading is never blocked: the wheel still scrolls with Pan on
+        # reading is never blocked: with Pan chosen the wheel scrolls and nothing draws
+        bar.get_by_role("button", name="Pan and scroll").click()
+        assert page.locator(P1).get_attribute("data-on") == "false"
         y0 = page.evaluate("document.querySelector('.u2-pdfv__scroll').scrollTop"); page.mouse.move(300, 400) if not touch else None
         if not touch: page.mouse.wheel(0, 200); page.wait_for_timeout(300)
         out["wheel_scrolls_in_pan_mode"] = (page.evaluate("document.querySelector('.u2-pdfv__scroll').scrollTop") > y0) if not touch else None
         page.evaluate("document.querySelector('.u2-pdfv__scroll').scrollTop = 0; document.querySelector('.u2-pdfv__scroll').scrollLeft = 0"); page.wait_for_timeout(300)
-        page.get_by_role("button", name="Pen").click()
         r = page.evaluate("(() => { const r = document.querySelector('.u2-pdfv__page[data-page=\"1\"]').getBoundingClientRect(); return {l: r.left, t: r.top, w: r.width, h: r.height} })()")
-        pts = [(r["l"] + 80 + i * 14, r["t"] + 120 + (i % 5) * 6) for i in range(12)]
-        draw(page, cdp, pts, touch); page.wait_for_timeout(500)
-        out["touch_action_while_drawing"] = page.evaluate("getComputedStyle(document.querySelector('canvas[data-annot=ink]')).touchAction")
-        assert out["touch_action_while_drawing"] == "none", out
-        st = page.evaluate("(" + STORED + ")()"); assert st and st["pages"]["1"], "stroke not stored: %s" % st
-        sk = st["pages"]["1"][0]; fx0, fy0 = (pts[0][0] - r["l"]) / r["w"], (pts[0][1] - r["t"]) / r["h"]
-        out["stroke_first_point_fraction_vs_pointer"] = [round(sk["pts"][0], 4), round(fx0, 4), round(sk["pts"][1], 4), round(fy0, 4)]
-        assert abs(sk["pts"][0] - fx0) < 0.003 and abs(sk["pts"][1] - fy0) < 0.003, out
-        a1 = page.evaluate(ALPHA, ["canvas[data-annot=ink]", sk["pts"][0], sk["pts"][1]]); out["ink_alpha_at_first_point"] = a1; assert a1 > 0, out
-        # the stroke is drawn in the colour of its token (navy), not black: compare with the colour of the navy swatch
-        px = page.evaluate(COLOUR, ["canvas[data-annot=ink]", sk["pts"][0], sk["pts"][1]]); sw = page.evaluate("getComputedStyle(document.querySelector('.u2-pdfv__swatch--navy')).backgroundColor")
-        out["ink_pixel_vs_navy_swatch"] = [px, sw]; assert sw == "rgb(%d, %d, %d)" % tuple(px[:3]), out
-        page.get_by_role("button", name="Highlighter").click()
-        draw(page, cdp, [(r["l"] + 80 + i * 20, r["t"] + 220) for i in range(8)], touch); page.wait_for_timeout(500)
-        out["highlight_blend"] = page.evaluate("getComputedStyle(document.querySelector('canvas[data-annot=highlighter]')).mixBlendMode"); assert out["highlight_blend"] == "multiply", out
-        assert count_strokes(page) == 2, count_strokes(page)
-        # zoom: the same stroke stays on the same spot of the page
-        for _ in range(2): page.get_by_role("button", name="Zoom in").click(); page.wait_for_timeout(300)
+        def at(fx, fy): return (r["l"] + fx * r["w"], r["t"] + fy * r["h"])
+        bar.get_by_role("button", name="Pen").click()
+        pen_pts = [(0.12 + i * 0.02, 0.07 + (i % 4) * 0.004) for i in range(10)]
+        draw(page, cdp, [at(*p) for p in pen_pts], touch); page.wait_for_timeout(400)
+        assert page.locator(P1).evaluate("e => getComputedStyle(e).touchAction") == "none"
+        st = stored_doc(page); assert st and st["scopes"]["1"], "stroke not stored: %s" % st
+        sk = st["scopes"]["1"][0]; out["pen_first_point_vs_pointer"] = [round(sk["pts"][0]["x"], 4), pen_pts[0][0], round(sk["pts"][0]["y"], 4), pen_pts[0][1]]
+        assert abs(sk["pts"][0]["x"] - pen_pts[0][0]) < 0.003 and abs(sk["pts"][0]["y"] - pen_pts[0][1]) < 0.003, out
+        px = page.evaluate(COLOUR, [P1, sk["pts"][0]["x"], sk["pts"][0]["y"]])
+        navy = page.evaluate("getComputedStyle(document.querySelector('.u2-annot__dot--navy')).backgroundColor")
+        out["ink_pixel_vs_navy_dot"] = [px, navy]; assert px[3] > 0 and navy == "rgb(%d, %d, %d)" % tuple(px[:3]), out
+        bar.get_by_role("button", name="Highlighter").click()
+        draw(page, cdp, [at(0.12 + i * 0.03, 0.12) for i in range(8)], touch); page.wait_for_timeout(300)
+        bar.get_by_role("button", name="Box").click()
+        draw(page, cdp, [at(0.15, 0.16), at(0.3, 0.19), at(0.45, 0.22)], touch); page.wait_for_timeout(300)
+        bar.get_by_role("button", name="Arrow").click()
+        draw(page, cdp, [at(0.55, 0.16), at(0.7, 0.19), at(0.85, 0.22)], touch); page.wait_for_timeout(300)
+        bar.get_by_role("button", name="Colour Red").click()
+        bar.get_by_role("button", name="Text").click()
+        draw(page, cdp, [at(0.5, 0.27)], touch)
+        ta = page.get_by_label("Text on the page")
+        try: ta.wait_for(timeout=8000)
+        except Exception: page.screenshot(path=shot.replace(".png", "-FAIL.png")); raise
+        ta.fill(NOTE)
+        out["text_px"] = ta.evaluate("e => getComputedStyle(e).fontSize")
+        # Escape ends typing; it does not close the file
+        page.keyboard.press("Escape"); page.wait_for_timeout(300)
+        assert page.get_by_role("dialog").count() == 1, "Escape while typing must not close the viewer"
+        assert page.get_by_label("Text on the page").count() == 0
+        n = count_strokes(page); out["marks_after_five_kinds"] = n; assert n == 5, n
+        kinds = sorted(m["kind"] for m in stored_doc(page)["scopes"]["1"]); out["kinds"] = kinds; assert kinds == ["arrow", "box", "highlight", "pen", "text"], kinds
+        # zoom: the layer stays exactly on the page and the pen mark stays on the same spot
+        for _ in range(1 if touch else 2): page.get_by_role("button", name="Zoom in").click(); page.wait_for_timeout(300)
         page.wait_for_timeout(700)
-        r2 = page.evaluate("(() => { const r = document.querySelector('.u2-pdfv__page[data-page=\"1\"]').getBoundingClientRect(), c = document.querySelector('canvas[data-annot=ink]').getBoundingClientRect(); return {w: r.width, cw: c.width, ch: c.height, h: r.height, dl: c.left - r.left, dt: c.top - r.top} })()")
+        r2 = page.evaluate("(() => { const r = document.querySelector('.u2-pdfv__page[data-page=\"1\"]').getBoundingClientRect(), c = document.querySelector('.u2-pdfv__page[data-page=\"1\"] .u2-annot__canvas').getBoundingClientRect(); return {w: r.width, cw: c.width, ch: c.height, h: r.height, dl: c.left - r.left, dt: c.top - r.top} })()")
         out["after_zoom_page_vs_layer_px"] = [round(r2["w"]), round(r2["cw"]), round(r2["h"]), round(r2["ch"])]
         assert r2["w"] > r["w"] and abs(r2["cw"] - r2["w"]) <= 1 and abs(r2["ch"] - r2["h"]) <= 1 and abs(r2["dl"]) <= 1 and abs(r2["dt"]) <= 1, out
-        a2 = page.evaluate(ALPHA, ["canvas[data-annot=ink]", sk["pts"][0], sk["pts"][1]]); out["ink_alpha_at_first_point_after_zoom"] = a2; assert a2 > 0, out
+        a2 = page.evaluate(ALPHA, [P1, sk["pts"][0]["x"], sk["pts"][0]["y"]]); out["ink_alpha_after_zoom"] = a2; assert a2 > 0, out
         page.evaluate("document.querySelector('.u2-pdfv__scroll').scrollTop = 0; document.querySelector('.u2-pdfv__scroll').scrollLeft = 0"); page.wait_for_timeout(300)
         page.screenshot(path=shot)
-        # TKT-0544: the file saved WITH the marks has the stroke drawn into page 1 (and no other page), the text is still there, and the plain Save still gives the untouched original
-        import fitz
+        # TKT-0544: the file saved WITH the marks has all five kinds drawn into page 1 (and no other page), the page text is still there, and the plain Save gives the untouched original
         with page.expect_download(timeout=30000) as g1: page.get_by_role("button", name="Save a copy with my marks drawn in").click()
         d1 = g1.value; out["marked_file_name"] = d1.suggested_filename
         marked = fitz.open(d1.path()); out["marked_pages"] = marked.page_count
-        out["marked_drawings_page1"] = len(marked[0].get_drawings()); out["marked_drawings_page2"] = len(marked[1].get_drawings()); out["marked_text_page1"] = "Fake ZNotes page 1" in marked[0].get_text()
-        assert out["marked_pages"] == 30 and out["marked_drawings_page1"] > 0 and out["marked_drawings_page2"] == 0 and out["marked_text_page1"] and "with my marks" in out["marked_file_name"], out
-        # where the ink lands: the first point of the stroke is where the pointer was, as a fraction of the page
-        pg = marked[0]; xs = [pt.x for dr in pg.get_drawings() for it in dr["items"] for pt in ([it[1], it[2]] if it[0] == "l" else [])]
-        out["marked_ink_left_fraction"] = round(min(xs) / pg.rect.width, 3) if xs else None
-        assert out["marked_ink_left_fraction"] is not None and abs(out["marked_ink_left_fraction"] - sk["pts"][0]) < 0.03, out
+        pg = marked[0]; W, H = pg.rect.width, pg.rect.height
+        pg.get_pixmap(dpi=110, clip=fitz.Rect(0, 0, W, H * 0.45)).save(shot.replace(".png", "-marked-file.png"))  # the saved file as a viewer shows it, to look at
+        out["marked_drawings_page1"] = len(pg.get_drawings()); out["marked_drawings_page2"] = len(marked[1].get_drawings())
+        assert out["marked_pages"] == 30 and out["marked_drawings_page1"] > 0 and out["marked_drawings_page2"] == 0 and "with my marks" in out["marked_file_name"], out
+        text = pg.get_text(); out["page_text_kept"] = "Fake ZNotes page 1" in text; out["typed_text_in_file"] = NOTE in text
+        assert out["page_text_kept"] and out["typed_text_in_file"], (out, text[:200])
+        hit = pg.search_for(NOTE); assert hit, "typed text not found by search"
+        tx, ty = hit[0].x0 / W, hit[0].y0 / H; out["typed_text_at"] = [round(tx, 3), round(ty, 3)]
+        assert abs(tx - 0.5) < 0.04 and 0.27 <= ty < 0.33, out  # the box starts at (0.5, 0.27); the text sits a little inside it
+        segs = []; alphas = []
+        for dr in pg.get_drawings():
+            alphas.append(dr.get("stroke_opacity") if dr.get("stroke_opacity") is not None else dr.get("fill_opacity"))
+            for it in dr["items"]:
+                if it[0] == "l": segs.append((it[1].x / W, it[1].y / H, it[2].x / W, it[2].y / H))
+        near = lambda x, y, ex, ey: abs(x - ex) < 0.02 and abs(y - ey) < 0.02
+        out["pen_left_x"] = round(min(min(a[0], a[2]) for a in segs), 3); assert abs(out["pen_left_x"] - pen_pts[0][0]) < 0.03, out
+        out["box_corner_found"] = any(near(a[0], a[1], 0.15, 0.16) or near(a[2], a[3], 0.15, 0.16) for a in segs); assert out["box_corner_found"], segs
+        out["arrow_tip_found"] = any(near(a[2], a[3], 0.85, 0.22) or near(a[0], a[1], 0.85, 0.22) for a in segs); assert out["arrow_tip_found"], segs
+        out["highlight_see_through"] = any(a is not None and 0.3 < a < 0.5 for a in alphas); assert out["highlight_see_through"], alphas
         with page.expect_download(timeout=30000) as g2: page.get_by_role("button", name=re.compile(r"^Save .*\.pdf$")).click()
-        plain = fitz.open(g2.value.path()); out["plain_drawings_page1"] = len(plain[0].get_drawings()); assert out["plain_drawings_page1"] == 0, out
-        # reload: reopen the file, the strokes are back
-        page.reload(wait_until="networkidle"); reopen(page); page.wait_for_timeout(800)
-        assert count_strokes(page) == 2, "strokes lost on reload: %s" % count_strokes(page)
-        a3 = page.evaluate(ALPHA, ["canvas[data-annot=ink]", sk["pts"][0], sk["pts"][1]]); out["ink_alpha_after_reload"] = a3; assert a3 > 0, out
-        # erase: the eraser takes the pen stroke off, Undo brings it back
-        page.get_by_role("button", name="Annotate").click(); page.get_by_role("button", name="Eraser").click()
+        plain = fitz.open(g2.value.path()); out["plain_drawings_page1"] = len(plain[0].get_drawings()); assert out["plain_drawings_page1"] == 0 and NOTE not in plain[0].get_text(), out
+        # reload: reopen the file, the marks are back (and drawn: the pen pixel is there)
+        page.reload(wait_until="networkidle"); reopen(page); page.wait_for_timeout(900)
+        assert count_strokes(page) == 5, "marks lost on reload: %s" % count_strokes(page)
+        out["marks_on_page1_after_reload"] = marks_on_page1(page); assert out["marks_on_page1_after_reload"] == 5
+        a3 = page.evaluate(ALPHA, [P1, sk["pts"][0]["x"], sk["pts"][0]["y"]]); out["ink_alpha_after_reload"] = a3; assert a3 > 0, out
+        # erase takes the pen mark off, Undo and Ctrl+Z bring it back
+        page.get_by_role("button", name="Annotate").click(); bar = page.get_by_role("toolbar", name="Annotate tools"); bar.get_by_role("button", name="Eraser").click()
         r3 = page.evaluate("(() => { const r = document.querySelector('.u2-pdfv__page[data-page=\"1\"]').getBoundingClientRect(); return {l: r.left, t: r.top, w: r.width, h: r.height} })()")
-        sweep = [(r3["l"] + sk["pts"][i] * r3["w"], r3["t"] + sk["pts"][i + 1] * r3["h"]) for i in range(0, len(sk["pts"]), 2)]
+        sweep = [(r3["l"] + p["x"] * r3["w"], r3["t"] + p["y"] * r3["h"]) for p in sk["pts"]]
         draw(page, cdp, sweep, touch); page.wait_for_timeout(500)
-        out["strokes_after_erase"] = count_strokes(page); assert out["strokes_after_erase"] == 1, out
-        page.get_by_role("button", name="Undo").click(); page.wait_for_timeout(500)
-        assert count_strokes(page) == 2, "undo did not bring the stroke back: %s" % count_strokes(page)
-        page.get_by_role("button", name="Clear this page").click(); page.wait_for_timeout(600)
-        out["strokes_after_clear"] = count_strokes(page); assert out["strokes_after_clear"] == 0, out
-        assert page.evaluate("Object.keys(localStorage).filter(k => k.startsWith('u2pdfv-ann:')).length") == 0, "an empty set should leave nothing stored"
+        out["marks_after_erase"] = count_strokes(page); assert out["marks_after_erase"] == 4, out
+        bar.get_by_role("button", name="Undo").click(); page.wait_for_timeout(500)
+        assert count_strokes(page) == 5, "undo did not bring the mark back: %s" % count_strokes(page)
+        if not touch:
+            draw(page, cdp, sweep, touch); page.wait_for_timeout(400); assert count_strokes(page) == 4
+            page.keyboard.press("Control+z"); page.wait_for_timeout(400); out["ctrl_z_restores"] = count_strokes(page) == 5; assert out["ctrl_z_restores"]
+        bar.get_by_role("button", name="Clear this page").click(); page.wait_for_timeout(600)
+        out["marks_after_clear"] = count_strokes(page); assert out["marks_after_clear"] == 0, out
         out["docOverflow"] = page.evaluate(MEASURE)["docOverflow"]; assert out["docOverflow"] <= 0, out
+        out["errors"] = errs[:2]; assert not errs, errs
+        b.close()
+    return out
+
+def old_marks_checks(label, ctx_args, touch):
+    """Marks drawn in the viewer before the toolkit (old key, old format) show again, and stay gone once cleared."""
+    out = {"label": label}
+    with sync_playwright() as pw:
+        b, ctx, page = open_viewer(pw, pw.devices["Pixel 7"] if touch else ctx_args)
+        urls = []; page.on("request", lambda rq: urls.append(rq.url) if "yearly-pdf" in rq.url else None)
+        reopen(page); page.wait_for_timeout(500)
+        title = page.get_by_role("dialog").get_by_role("heading").first.inner_text()
+        pdf_url = urls[0].split(BASE.split("//")[1], 1)[1]
+        old_key = fnv_key(pdf_url, title); out["old_key"] = old_key
+        old = {"v": 1, "pages": {"1": [{"id": 7, "kind": "pen", "colour": "red", "width": 2, "pts": [0.2, 0.2, 0.3, 0.25, 0.4, 0.2]}, {"id": 8, "kind": "highlighter", "colour": "navy", "width": 1, "pts": [0.2, 0.3, 0.6, 0.3]}]}}
+        page.evaluate("([k, v]) => localStorage.setItem(k, v)", [old_key, json.dumps(old)])
+        page.reload(wait_until="networkidle"); reopen(page); page.wait_for_timeout(900)
+        out["old_marks_shown"] = marks_on_page1(page); assert out["old_marks_shown"] == 2, out
+        a = page.evaluate(ALPHA, [P1, 0.2, 0.2]); out["old_pen_pixel_alpha"] = a; assert a > 0, out
+        assert page.evaluate("(k) => localStorage.getItem(k) !== null", old_key), "the old entry must be left as it was"
+        page.get_by_role("button", name="Annotate").click(); page.get_by_role("button", name="Clear this page").click(); page.wait_for_timeout(600)
+        page.reload(wait_until="networkidle"); reopen(page); page.wait_for_timeout(900)
+        out["old_marks_after_clear_and_reload"] = marks_on_page1(page); assert out["old_marks_after_clear_and_reload"] == 0, out
         b.close()
     return out
 
 def scroll_main():
-    snap = "/home/funteck/projects/dc_p1/divergencie-claude/v6/divergencie/snapshots"
+    snap = "/home/funteck/projects/dc_p1/divergencie-claude/v6/divergencie/data/ops-work/agents/annot-shots"
     allf = []
     for label, args, touch in (("desktop 1280", {"viewport": {"width": 1280, "height": 800}}, False), ("phone (Pixel 7)", None, True)):
         o, fails = scroll_checks(label, args, touch); print("SCROLL", label, json.dumps(o)); allf += [label + ": " + f for f in fails]
@@ -244,6 +321,7 @@ def scroll_main():
     if os.environ.get("U2_SCROLL_ONLY"): return
     for label, args, touch, shot in (("desktop 1280", {"viewport": {"width": 1280, "height": 800}}, False, snap + "/pdf-viewer-annotate-desktop.png"), ("phone (Pixel 7)", None, True, snap + "/pdf-viewer-annotate-phone.png")):
         print("ANNOTATE", label, json.dumps(annotate_checks(label, args, touch, shot)))
+        print("OLD MARKS", label, json.dumps(old_marks_checks(label, args, touch)))
 def main():
     with sync_playwright() as pw: pixel = pw.devices["Pixel 7"]
     for label, args in (("phone (Pixel 7)", pixel), ("desktop 1280", {"viewport": {"width": 1280, "height": 800}})):
