@@ -17,6 +17,9 @@ export const STUDENT_STEPS: TourStep[] = [
   { target: '[data-tour="report"]', title: "Something wrong?", text: "Report it from here. You can add a screenshot and draw on it. Our replies are under My tickets." },
 ];
 
+/** TKT-0553: the owner asked to hide the "How to use" button and the tour invitation on the student dashboard for now. Set this to true to bring both back. */
+export const SHOW_HOW_TO = false;
+
 const key = (userId: string) => `u2.tour.seen:${userId}`;
 
 /**
@@ -42,10 +45,10 @@ export function StudentGuide({ userId, action }: { userId: string; action?: Reac
         <h1>My Dashboard</h1>
         <span className="u2-toolbar__new u2-titlebar-actions">
           {action}
-          <Button size="sm" variant="secondary" data-guide-open onClick={start}>How to use</Button>
+          {SHOW_HOW_TO && <Button size="sm" variant="secondary" data-guide-open onClick={start}>How to use</Button>}
         </span>
       </div>
-      {invite && (
+      {SHOW_HOW_TO && invite && (
         <section className="u2-box u2-tour__invite" aria-label="New here">
           <p><strong className="u2-strong">New here?</strong> Take a one minute tour of your page.</p>
           <Button size="sm" variant="primary" onClick={start}>Start tour</Button>

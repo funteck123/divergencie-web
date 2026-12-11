@@ -5,9 +5,10 @@ import { parseAsString, useQueryState } from "nuqs";
 import { formatDate } from "@/lib/formatDate";
 import { Badge } from "@/ui2/components/Badge";
 import { Button } from "@/ui2/components/Button";
+import { Combobox } from "@/ui2/components/Combobox";
 import { Skeleton } from "@/ui2/components/Skeleton";
 import { useRecordings, useSetWatched, useWatched, type RecordingRecord } from "@/ui2/queries/recordings";
-import { coursesOf, durationLabel, embedUrl, filterRecordings, groupByChapter, neighbours, reachedWatched, watchedCount, type ChapterGroup } from "./recordingsLogic";
+import { coursesInLevel, coursesOf, levelsOf, durationLabel, embedUrl, filterRecordings, groupByChapter, neighbours, reachedWatched, watchedCount, type ChapterGroup } from "./recordingsLogic";
 import "@/ui2/features/accounts/accounts.css";
 import "./recordings.css";
 
@@ -32,6 +33,7 @@ export function RecordingLibrary() {
   const all = useMemo(() => data ?? [], [data]);
   const courses = useMemo(() => coursesOf(all), [all]);
   const course = courses.find((c) => c.key === courseParam) ?? (picked ? courses.find((c) => filterRecordings(all, { q: "", course: c.key }).some((r) => r.RecordingID === picked)) : undefined) ?? courses[0];
+  const levels = useMemo(() => levelsOf(courses), [courses]);
   const courseRows = useMemo(() => filterRecordings(all, { q: "", course: course?.key ?? "" }), [all, course?.key]);
   const groups = useMemo(() => groupByChapter(courseRows), [courseRows]);
   const lesson = courseRows.find((r) => r.RecordingID === picked);
@@ -71,12 +73,15 @@ export function RecordingLibrary() {
     <div className="u2-rec">
       <div className="u2-rec__top">
         {courses.length > 1 ? (
-          <div className="u2-seg" role="group" aria-label="Course">
-            {courses.map((c) => (
-              <button key={c.key} type="button" className="u2-seg__btn" aria-pressed={course.key === c.key} data-on={course.key === c.key} onClick={() => { goCourse(); void setCourse(c.key); }}>
-                {c.label}
-              </button>
-            ))}
+          <div className="u2-rec__pickers">
+            {levels.length > 1 && (
+              <div className="u2-rec__pick">
+                <Combobox aria-label="Curriculum" value={course.level || "Other"} options={levels.map((l) => ({ value: l, label: l }))} onChange={(l) => { const first = coursesInLevel(courses, l)[0]; if (first) { goCourse(); void setCourse(first.key); } }} />
+              </div>
+            )}
+            <div className="u2-rec__pick u2-rec__pick--subject">
+              <Combobox aria-label="Subject" value={course.key} options={coursesInLevel(courses, course.level || "Other").map((c) => ({ value: c.key, label: c.short }))} onChange={(k) => { goCourse(); void setCourse(k); }} />
+            </div>
           </div>
         ) : (
           <strong className="u2-strong">{course.label}</strong>

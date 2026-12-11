@@ -16,6 +16,12 @@ def run(width, height, touch):
         s.goto("/v2/student")
         pg = s.page
         how = pg.get_by_role("button", name="How to use")
+        pg.get_by_role("heading", name="My Info").wait_for(timeout=180000)
+        pg.wait_for_timeout(800)
+        if how.count() == 0:  # TKT-0553: SHOW_HOW_TO is false in StudentGuide.tsx, so the button and the invitation are hidden; the tour below runs when it is true
+            out["hidden"] = {"how": 0, "invite": pg.get_by_role("region", name="New here").count(), "start": pg.get_by_role("button", name="Start tour").count(), "not_now": pg.get_by_role("button", name="Not now").count()}
+            out["hscroll"] = s.hscroll(); out["errors"] = s.errors[:3]
+            return out
         how.wait_for(timeout=180000)
         out["invite_first"] = pg.get_by_role("region", name="New here").count()
         out["opens_by_itself"] = pg.get_by_role("dialog").count()
@@ -55,6 +61,9 @@ if __name__ == "__main__":
     for width, height, touch in [(1280, 800, False), (390, 844, True), (360, 640, True)]:
         o = run(width, height, touch)
         print(width, height, o)
+        if "hidden" in o:
+            if o["hidden"] != {"how": 0, "invite": 0, "start": 0, "not_now": 0} or o["hscroll"] or o["errors"]: failed.append((width, height))
+            continue
         ok = (o["invite_first"] == 1 and o["opens_by_itself"] == 0 and len(o["steps"]) == 8 and not o["bad"] and o["closed"] and o["invite_again"] == 0
               and o["arrow"] == "My Info" and o["escape_closes"] and o["focus_back"] == "How to use" and not o["writes"] and not o["hscroll"] and not o["errors"])
         if not ok: failed.append((width, height))

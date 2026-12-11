@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { RecordingRecord } from "@/ui2/queries/recordings";
-import { courseKeyOf, courseLabel, coursesOf, durationLabel, embedUrl, filterRecordings, groupByChapter, neighbours , reachedWatched } from "./recordingsLogic";
+import { courseKeyOf, courseLabel, courseShort, coursesInLevel, coursesOf, levelsOf, durationLabel, embedUrl, filterRecordings, groupByChapter, neighbours , reachedWatched } from "./recordingsLogic";
 
 const r = (o: Partial<RecordingRecord>): RecordingRecord => ({ RecordingID: "a", YouTubeId: "aaaaaaaaaaa", Title: "Quadratics 3", Level: "A Level", Subject: "Mathematics", SubjectCode: "9709", Component: "Pure Mathematics 1", ChapterNo: 1, ChapterName: "Quadratics", Date: "2023-03-06", Batch: "B8", DurationMin: 33.3, ...o });
 const pure = (id: string, title: string, chNo: number, ch: string, date: string) => r({ RecordingID: id, Title: title, ChapterNo: chNo, ChapterName: ch, Date: date });
@@ -59,4 +59,19 @@ describe("one chapter per name (TKT-0467)", () => {
     expect(reachedWatched(5, 0)).toBe(false);
     expect(reachedWatched(undefined, 100)).toBe(false);
   });
+});
+
+describe("curriculum and subject dropdowns (TKT-0552)", () => {
+  const mixed = [...rows, r({ RecordingID: "9", Level: "IGCSE", Subject: "Physics", SubjectCode: "0625", Component: "" }), r({ RecordingID: "10", Level: "IGCSE", Subject: "Biology", SubjectCode: "0610", Component: "" })];
+  it("names a subject with its code, and its component when it has one", () => {
+    expect(courseShort(mixed.find((x) => x.RecordingID === "9")!)).toBe("Physics 0625");
+    expect(courseShort(rows[0]!)).toBe("Mathematics 9709 · Pure Mathematics 1");
+  });
+  it("lists the curricula with IGCSE first, and one curriculum's subjects", () => {
+    const courses = coursesOf(mixed);
+    expect(levelsOf(courses)).toEqual(["IGCSE", "A Level"]);
+    expect(coursesInLevel(courses, "IGCSE").map((c) => c.short).sort()).toEqual(["Biology 0610", "Physics 0625"]);
+    expect(coursesInLevel(courses, "A Level").length).toBe(3);
+  });
+  it("a student with one curriculum has one level", () => expect(levelsOf(coursesOf(rows))).toEqual(["A Level"]));
 });

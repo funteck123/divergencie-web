@@ -169,7 +169,7 @@ export function ResourcesCard({ services, user, showExternalTools = false }: { s
           <Link className="u2-pill" href="/v2/documentation">Documentation</Link>
         )}
         {showExternalTools && (
-          <Link className="u2-pill" href="/v2/recordings">DC Recording Library</Link>
+          <Link className="u2-pill" href="/v2/recordings">Recordings</Link>
         )}
         <a className="u2-pill" href="/whiteboard.html">DC Whiteboard</a>
       </div>

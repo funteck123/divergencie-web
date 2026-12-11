@@ -16,11 +16,14 @@ RECS = [
     rec(4, "Representation of data 2", "Mathematics", "9709", STATS, 1, "Representation of data", "2023-03-16", 71.8),
     rec(5, "Physical quantities and units 1", "Physics", "9702", "", 1, "Physical quantities and units", "2022-11-15", 62.0),
     rec(6, "Waves Practice 2", "Physics", "9702", "", 7, "Waves", "2023-02-24", 45.5),
+    {**rec(7, "Nuclear Physics 3", "Physics", "0625", "", 5, "Nuclear physics", "2022-10-17", 81.0, "B14"), "Level": "IGCSE"},
 ]
 
 STUB = """<html><body>player stub<script>
 addEventListener('message', e => { if (String(e.data).includes('listening') && location.href.includes('vid00000002')) parent.postMessage(JSON.stringify({event:'infoDelivery', info:{currentTime: 90, duration: 100}}), '*'); });
 </script></body></html>"""
+
+def T(loc): return loc.inner_text().replace("\n▾", "").strip()
 
 def run(width, out, label):
     base = P.handler_for(USER, "student"); marks = {}
@@ -40,7 +43,22 @@ def run(width, out, label):
         r = {}
         s.goto("/v2/recordings")
         pg.get_by_role("heading", name="Recording Library").wait_for(timeout=60000)
-        pg.get_by_role("button", name=re.compile("Pure Mathematics 1")).first.click()
+        cur, sub = pg.get_by_role("combobox", name="Curriculum"), pg.get_by_role("combobox", name="Subject")
+        sub.wait_for(timeout=60000)
+        r["dropdowns"] = (cur.count(), sub.count(), pg.locator(".u2-seg__btn").count())  # TKT-0552: two dropdowns, no row of buttons
+        r["subject_has_code"] = "9709" in T(sub)
+        # keyboard: open with Enter, type to narrow, Enter picks (IGCSE Physics 0625 is in the other curriculum)
+        cur.focus(); pg.keyboard.press("Enter"); pg.get_by_role("option", name="IGCSE").click()
+        pg.locator(".u2-rec__railhead").wait_for()
+        r["igcse_subject"] = T(sub); r["igcse_url"] = "course=" in pg.url
+        r["igcse_chapters"] = pg.locator(".u2-rec__railitem").all_inner_texts()
+        r["igcse_options"] = (sub.click(), pg.get_by_role("option").all_inner_texts())[1]; pg.keyboard.press("Escape")
+        pg.goto(pg.url.split("?")[0] + "?course=9702%7C"); sub.wait_for(timeout=60000)  # deep link
+        r["deep_link"] = (T(sub), T(cur), pg.locator(".u2-rec__railitem").all_inner_texts())
+        pg.goto(pg.url.split("?")[0] + "?course=0625%7C"); sub.wait_for(timeout=60000)
+        r["deep_link_igcse"] = (T(sub), T(cur))
+        cur.click(); pg.get_by_role("option", name="A Level").click(); pg.locator(".u2-rec__railhead").wait_for()
+        sub.click(); pg.get_by_role("option", name=re.compile("Pure Mathematics 1")).click()
         pg.locator(".u2-rec__units").wait_for()
         r["units"] = pg.locator(".u2-rec__unitname").all_inner_texts()
         r["squares"] = pg.locator(".u2-rec__units .u2-rec__square").count()
@@ -81,7 +99,9 @@ def main():
     print(json.dumps(out, indent=1, ensure_ascii=False))
     bad = []
     for k, r in out.items():
-        ok = (r["squares"] == 3 and r["no_player_on_course_page"] and r["chapter_page"] == (2, True) and r["lesson"] == ("Quadratics 3", True) and r["prev_disabled_at_first"] and r["button_saves"]
+        ok = (r["dropdowns"] == (1, 1, 0) and r["subject_has_code"] and r["igcse_subject"] == "Physics 0625" and r["igcse_url"] and any("Nuclear physics" in t for t in r["igcse_chapters"]) and r["igcse_options"] == ["Physics 0625"]
+              and r["deep_link"][0] == "Physics 9702" and r["deep_link"][1] == "A Level" and any("Waves" in t for t in r["deep_link"][2]) and r["deep_link_igcse"] == ("Physics 0625", "IGCSE")
+              and r["squares"] == 3 and r["no_player_on_course_page"] and r["chapter_page"] == (2, True) and r["lesson"] == ("Quadratics 3", True) and r["prev_disabled_at_first"] and r["button_saves"]
               and r["next"] == "Quadratics 4" and r["eighty_percent_saves"] and r["back_goes_to_previous_lesson"] == "Quadratics 3" and r["back_again_is_chapter_page"] and r["course_squares_watched"] == 2
               and r["search_items"] == 1 and r["no_match"] == 1 and not r["hscroll"] and not r["errors"])
         if not ok: bad.append(k)

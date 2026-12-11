@@ -35,6 +35,13 @@ def run(width, touch):
         pg.keyboard.press("Control+z"); out["after_ctrl_z"] = canvas.get_attribute("data-strokes")
         out["ink"] = canvas.evaluate("c => { const d = c.getContext('2d').getImageData(0,0,c.width,c.height).data; let n=0; for (let i=3;i<d.length;i+=4) if (d[i]) n++; return n }") > 200
         if SHOTS: pg.screenshot(path=f"{SHOTS}/syl_{width}.png")
+        # TKT-0555/0556: the eraser takes away only the mark it touches, and Undo brings it back
+        bar.get_by_role("button", name="Eraser").click()
+        pg.mouse.move(b["x"] + 100, b["y"] + 30); pg.mouse.down(); pg.mouse.move(b["x"] + 110, b["y"] + 30, steps=3); pg.mouse.up()
+        out["after_erase"] = canvas.get_attribute("data-strokes")
+        bar.get_by_role("button", name="Undo").click(); out["after_undo_erase"] = canvas.get_attribute("data-strokes")
+        pg.mouse.move(b["x"] + 100, b["y"] + 400); pg.mouse.down(); pg.mouse.move(b["x"] + 120, b["y"] + 400, steps=3); pg.mouse.up()
+        out["erase_empty_keeps"] = canvas.get_attribute("data-strokes")
         bar.get_by_role("button", name="Done drawing").click()
         pg.reload(); pg.get_by_role("button", name=re.compile("Physics")).click(timeout=60000)
         canvas = pg.get_by_label("Your marks on Physics content overview")
@@ -52,6 +59,6 @@ if __name__ == "__main__":
     bad = []
     for width, touch in [(1282, False), (390, True)]:
         o = run(width, touch); print(width, o)
-        if not (o["passive_when_off"] and o["drawn"] == "3" and o["after_ctrl_z"] == "2" and o["ink"] and o["kept_after_reload"] == "2" and o["other_picture_clean"] == "0" and o["cleared"] == "0" and not o["errors"] and not o["hscroll"]): bad.append(width)
+        if not (o["passive_when_off"] and o["drawn"] == "3" and o["after_ctrl_z"] == "2" and o["after_erase"] == "1" and o["after_undo_erase"] == "2" and o["erase_empty_keeps"] == "2" and o["ink"] and o["kept_after_reload"] == "2" and o["other_picture_clean"] == "0" and o["cleared"] == "0" and not o["errors"] and not o["hscroll"]): bad.append(width)
     print("PASS" if not bad else f"FAIL {bad}")
     sys.exit(1 if bad else 0)

@@ -4,7 +4,10 @@
   .u2-rec { display: grid; gap: var(--u2-space-4); }
   .u2-rec .u2-seg { flex-wrap: wrap; overflow: visible; gap: var(--u2-space-2); }
   .u2-rec .u2-seg__btn { height: auto; min-height: var(--u2-control-h); padding-block: var(--u2-space-2); text-align: left; white-space: normal; flex-shrink: 1; max-width: 100%; }
-  .u2-rec__top { display: grid; gap: var(--u2-space-3); justify-items: start; }
+  .u2-rec__pickers { display: flex; flex-wrap: wrap; gap: var(--u2-space-3); max-width: 100%; }
+  .u2-rec__pick { width: 200px; max-width: 100%; }
+  .u2-rec__pick--subject { width: 400px; }
+  .u2-rec__top { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--u2-space-3); justify-items: start; }
   .u2-rec__course { display: grid; grid-template-columns: minmax(220px, 300px) minmax(0, 1fr); gap: var(--u2-space-6); align-items: start; }
   .u2-rec__rail { display: grid; background: var(--u2-color-surface); border: 1px solid var(--u2-color-border); border-radius: var(--u2-radius); max-height: calc(100vh - var(--u2-bar-height) - var(--u2-space-8)); overflow-y: auto; position: sticky; top: calc(var(--u2-sticky-top, var(--u2-bar-height)) + var(--u2-space-3)); }
   .u2-rec__railhead, .u2-rec__railitem { display: grid; gap: 2px; width: 100%; padding: var(--u2-space-3) var(--u2-space-4); text-align: left; font: inherit; color: var(--u2-color-text); background: none; border: 0; border-bottom: 1px solid var(--u2-color-border); border-left: 4px solid transparent; cursor: pointer; }

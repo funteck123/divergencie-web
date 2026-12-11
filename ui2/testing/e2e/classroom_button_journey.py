@@ -39,7 +39,7 @@ if __name__ == "__main__":
             if role == "Staff":
                 ok = o["count"] == 0 and not o["errors"]
             else:
-                placed = (o["height"] == o["how_height"] and o["same_row"] and o["left_of_how"]) if role == "Student" else (o["height"] >= (44 if width < 640 else 28) and o["above_info"] and o["first_screen"])  # TKT-0510: the teacher's button is in the title bar like the student's
+                placed = (o["height"] == o["how_height"] and o["same_row"] and o["left_of_how"]) if (role == "Student" and "how_height" in o) else (o["height"] >= (44 if width < 640 else 28) and o["above_info"] and o["first_screen"])  # TKT-0510: the teacher's button is in the title bar like the student's
                 ok = (o["count"] == 1 and placed and o["above_info"] and o["first_screen"] and o.get("above_invite", True) and o["target"] == "_blank" and "noopener" in o["rel"]
                       and o["href"].endswith("/j/82245071438") and not o["errors"] and not o["hscroll"])
             if not ok: bad.append((role, width))

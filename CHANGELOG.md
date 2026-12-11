@@ -8,6 +8,8 @@ All notable changes to this project will be documented in this file. See [commit
 - The classic UI is discontinued (owner decision, 5 Dec 2026): no new features there, every classic dashboard shows a notice, and the rule is written in README.md, AGENTS.md and docs/classic-ui-discontinued.md. Nothing is deleted yet and no end date is set. Last classic addition: the "DC Study Resources" button (TKT-0509).
 
 ### Added
+- Syllabus viewer: an Eraser in the drawing tools removes only the mark you touch, and Undo brings erased marks back (TKT-0555, TKT-0556).
+- DC Whiteboard: holding the right mouse button and dragging pans the board; a plain right-click still opens the menu (TKT-0557).
 - DC Whiteboard: when a person has several boards, opening the whiteboard shows a gallery of them (search, New board, open, duplicate, delete, board previews filled in as boards are saved); also reachable from the Boards drawer and the command palette (TKT-0558).
 - DC Whiteboard: right-click on an empty board offers "Add text box": a text object at the click, open for typing (TKT-0550).
 - Syllabus viewer: an "Incomplete" topic tag, first in the row, saved and exported like the others (TKT-0549).

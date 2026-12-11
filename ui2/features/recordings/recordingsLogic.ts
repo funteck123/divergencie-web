@@ -4,6 +4,9 @@ import type { RecordingRecord } from "@/ui2/queries/recordings";
 export interface CourseOption {
   key: string;
   label: string;
+  /** The curriculum, "IGCSE" or "A Level" (TKT-0552), and the name the Subject dropdown shows: "Physics 0625". */
+  level: string;
+  short: string;
   count: number;
 }
 export interface ChapterGroup {
@@ -20,13 +23,25 @@ export const courseKeyOf = (r: Pick<RecordingRecord, "SubjectCode" | "Component"
 export const courseLabel = (r: Pick<RecordingRecord, "Level" | "Subject" | "SubjectCode" | "Component">) =>
   `${[r.Level, r.Subject, r.SubjectCode].filter(Boolean).join(" ")}${r.Component ? ` · ${r.Component}` : ""}`;
 
+/** "Physics 0625", with the component when a subject has several ("Mathematics 9709 · Pure Mathematics 1"). */
+export const courseShort = (r: Pick<RecordingRecord, "Subject" | "SubjectCode" | "Component">) =>
+  `${[r.Subject, r.SubjectCode].filter(Boolean).join(" ")}${r.Component ? ` · ${r.Component}` : ""}`;
+
+const LEVEL_ORDER = ["IGCSE", "A Level"];
+/** The curricula a person has courses in, IGCSE first. */
+export function levelsOf(courses: readonly CourseOption[]): string[] {
+  const set = [...new Set(courses.map((c) => c.level || "Other"))];
+  return set.sort((a, b) => (LEVEL_ORDER.indexOf(a) + 1 || 99) - (LEVEL_ORDER.indexOf(b) + 1 || 99) || a.localeCompare(b));
+}
+export const coursesInLevel = (courses: readonly CourseOption[], level: string) => courses.filter((c) => (c.level || "Other") === level);
+
 export function coursesOf(rows: readonly RecordingRecord[]): CourseOption[] {
   const m = new Map<string, CourseOption>();
   for (const r of rows) {
     const k = courseKeyOf(r);
     const cur = m.get(k);
     if (cur) cur.count++;
-    else m.set(k, { key: k, label: courseLabel(r), count: 1 });
+    else m.set(k, { key: k, label: courseLabel(r), level: r.Level || "", short: courseShort(r), count: 1 });
   }
   return [...m.values()].sort((a, b) => a.label.localeCompare(b.label));
 }
