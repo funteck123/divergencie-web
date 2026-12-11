@@ -8,6 +8,7 @@ All notable changes to this project will be documented in this file. See [commit
 - The classic UI is discontinued (owner decision, 5 Dec 2026): no new features there, every classic dashboard shows a notice, and the rule is written in README.md, AGENTS.md and docs/classic-ui-discontinued.md. Nothing is deleted yet and no end date is set. Last classic addition: the "DC Study Resources" button (TKT-0509).
 
 ### Added
+- `scripts/ops/structured_bundle_sync.py`: bundles each topical theory/practical paper (question and mark-scheme pictures, WebP) into one file in a private Hugging Face dataset, so the pictures and grading can work with the PC off. Resumable (TKT-0455).
 - Shared annotation toolkit in `ui2/components/annotate/` (pen, highlighter, box, arrow, text box, eraser, undo, saved marks; reads the old syllabus and PDF viewer marks). Not wired into any view yet (TKT-0561, TKT-0562).
 - Question Solver saved copies: `solver_cache_sync.py --from-database` can save worksheets that are only in the digitised database; the 45 A Level Chemistry MCQ worksheets are now saved (TKT-0455). The 9 A Level Biology worksheets with missing questions are left out until fixed.
 - PDF viewer: a new button, Save with marks, saves a copy of the file with your pen, highlighter and ink drawn into the pages (the text stays selectable; the plain Save still gives the untouched original) (TKT-0544).
