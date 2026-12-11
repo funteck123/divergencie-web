@@ -58,6 +58,16 @@ select{background:var(--pn);border:1px solid var(--line);border-radius:4px;paddi
 #undo{position:fixed;left:12px;bottom:12px;display:flex;z-index:20}#undo button{border:0;background:none;width:38px;height:32px;padding:0}
 #pages{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:2px;padding:3px;z-index:20;max-width:46vw;overflow-x:auto}
 #pages button{border:0;background:none;padding:4px 12px;border-radius:6px;white-space:nowrap}#pages button.on{background:var(--on);color:var(--acc)}
+
+/* TKT-0558: opening gallery of the person's boards */
+#gal{position:fixed;inset:48px 0 0 0;z-index:70;background:var(--bg);display:none;flex-direction:column}body.gal #gal{display:flex}
+#gal .gh{display:flex;gap:10px;align-items:center;padding:12px 16px;background:var(--pn);border-bottom:1px solid var(--line);flex-wrap:wrap}#gal h2{margin:0;font:500 18px Roboto,Arial;flex:1;min-width:160px}
+#gal input{padding:8px 10px;border:1px solid var(--line);border-radius:6px;font:14px Roboto,Arial;min-width:180px}#gal .gh button{padding:8px 14px;border:1px solid var(--line);border-radius:6px;background:var(--pn);font:500 14px Roboto,Arial;cursor:pointer}#gal .gh button.p{background:var(--acc);color:#fff;border-color:var(--acc)}
+#gal .gg{padding:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;overflow:auto;flex:1;align-content:start}
+#gal .gc{background:var(--pn);border:1px solid var(--line);border-radius:8px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column}#gal .gc:hover{box-shadow:var(--sh)}#gal .gc.on{border-color:var(--blue)}
+#gal .gt{height:130px;background:var(--hv);display:flex;align-items:center;justify-content:center;color:var(--mut);font:500 13px Roboto,Arial;overflow:hidden}#gal .gt img{width:100%;height:100%;object-fit:contain;background:#fff}
+#gal .gi{padding:8px 10px;display:flex;gap:6px;align-items:center}#gal .gi .n{flex:1;min-width:0}#gal .gi b{display:block;font:500 14px Roboto,Arial;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#gal .gi small{color:var(--mut);font-size:11px}#gal .gi button{border:0;background:none;color:var(--mut);padding:4px;cursor:pointer}
+#gal .ge{padding:24px;color:var(--mut)}
 #mm{position:fixed;right:12px;bottom:56px;width:168px;height:112px;z-index:19;display:none;cursor:pointer;overflow:hidden}
 #mm canvas{width:100%;height:100%;display:block}
 #side{position:fixed;left:0;top:48px;bottom:0;width:300px;background:var(--pn);border-right:1px solid var(--line);z-index:40;padding:12px;overflow:auto;transform:translateX(-100%);transition:transform .15s}
@@ -193,7 +203,7 @@ body.shr #bBoards,body.shr #bTpl,body.shr #bNew,body.shr #bImp,body.shr #side{di
 <div id="pages" class="pn" role="tablist" aria-label="Pages"></div>
 <div id="mm" class="pn" aria-label="Minimap"><canvas id="mmc"></canvas></div>
 <div id="zoom" class="pn"><button id="bMap" title="Toggle minimap (Shift+M)"><svg class="ic"><use href="#i-map"/></svg></button><button id="zo" title="Zoom out (-)"><svg class="ic"><use href="#i-minus"/></svg></button><span id="zl" title="Reset to 100% (Shift+0)">100%</span><button id="zi" title="Zoom in (+)"><svg class="ic"><use href="#i-plus"/></svg></button><button id="zf" title="Zoom to fit (Shift+1)"><svg class="ic"><use href="#i-fit"/></svg></button></div>
-<div id="side"><h3>Boards</h3><div class="row"><button id="bNew" class="p">New board</button><button id="bTpl">Templates</button><button id="bImp">Import .json</button></div><div id="blist"></div>
+<div id="side"><h3>Boards <button id="bGal" style="float:right;font-size:12px;padding:2px 8px">Gallery</button></h3><div class="row"><button id="bNew" class="p">New board</button><button id="bTpl">Templates</button><button id="bImp">Import .json</button></div><div id="blist"></div>
 <p style="color:var(--mut);font-size:12px">Boards autosave in this browser and are saved to your DivergenCIE account, so they survive clearing the browser and open on any device you sign in on. Files over 4 MB stay in this browser.</p></div>
 <div id="ed" contenteditable="true" role="textbox" aria-label="Edit text"></div><div id="toast" role="status"></div><div id="live" aria-live="polite"></div>
 <div id="find" class="pn"><input id="fq" type="search" placeholder="Find text on board" aria-label="Find text on board"><span id="fc" style="color:var(--mut);font-size:12px;min-width:40px">0/0</span><button id="fp" title="Previous match" aria-label="Previous match">&#8593;</button><button id="fn" title="Next match" aria-label="Next match">&#8595;</button><button id="fx" title="Close search" aria-label="Close search"><svg class="ic"><use href="#i-close"/></svg></button></div>
@@ -202,6 +212,7 @@ body.shr #bBoards,body.shr #bTpl,body.shr #bNew,body.shr #bImp,body.shr #side{di
 <div id="modal" class="modal" role="dialog" aria-modal="true"><div class="box" id="mbox"></div></div>
 <img id="printImg" alt="Board print preview">
 <input type="file" id="fimg" accept="image/*,video/*,audio/*,application/pdf,.pdf" multiple hidden><input type="file" id="fjson" accept=".json,application/json" hidden><input type="file" id="fcsv" accept=".csv,.tsv,text/csv,text/plain" hidden>
+<div id="gal" role="dialog" aria-label="Your whiteboards"><div class="gh"><h2>Your whiteboards</h2><input id="galQ" type="search" placeholder="Search boards" aria-label="Search boards"><button id="galNew" class="p">New board</button><button id="galClose">Back to the board</button></div><div class="gg" id="galG"></div></div>
 <script>
 const ME=(()=>{try{return JSON.parse(localStorage.getItem("dcp1_user")||"null")}catch(e){return null}})();
 /* TKT-0533: ?share=<token> opens one shared board; an "anyone" link needs no login, so a signed-out person is not sent away (the share boot decides) */
@@ -456,7 +467,7 @@ let saving=null;
 function persist(force){if(!board||!ready||(!dirty&&!force))return Promise.resolve();clearTimeout(saveT);const b=pack();dirty=false;
  return idbPut(b).catch(()=>{}).then(()=>fetch("/api/wb/save?id="+encodeURIComponent(b.id)+SQ,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)})).then(r=>{
   if(r.status===409){const bf=Object.assign({},b,{force:true});return fetch("/api/wb/save?id="+encodeURIComponent(b.id)+SQ,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(bf)}).then(r2=>{if(!r2.ok)throw 0;lastSync=Date.now();say("Saved to your account (smaller board) "+new Date().toLocaleTimeString());toast("Saved the smaller board. The bigger copy is kept as a backup in your account.")})}
-  if(!r.ok)throw 0;lastSync=Date.now();say("Saved to your account "+new Date().toLocaleTimeString());if(force)toast("Saved to your account")}).catch(()=>{say("Saved in this browser only (not saved to your account yet)");if(force)toast("Not saved to your account yet: kept in this browser")})}
+  if(!r.ok)throw 0;lastSync=Date.now();say("Saved to your account "+new Date().toLocaleTimeString());saveThumb();if(force)toast("Saved to your account")}).catch(()=>{say("Saved in this browser only (not saved to your account yet)");if(force)toast("Not saved to your account yet: kept in this browser")})}
 function migrate(o){
  if(o.t==="rect"||o.t==="ellipse"){o.k=o.t;o.t="shape"}
  else if(o.t==="line"||o.t==="arrow"){o.hb=o.t==="arrow"?"arrow":"none";o.ha="none";o.cs="straight";o.t="conn"}
@@ -1026,7 +1037,7 @@ C("save","Save to hub now","ctrl+s",()=>{finishEdit();persist(true)},"Board");C(
 C("export","Export image…",null,()=>openExport(),"Board");C("png","Download PNG (all)",null,()=>doExport("all",{scale:2}),"Board");C("pngsel","Download PNG of selection",null,()=>doExport("sel",{scale:2}),"Board");C("svg","Download SVG",null,()=>doExport("all",{fmt:"svg"}),"Board");
 C("copypng","Copy as PNG",null,copyPNG,"Board");C("pdf","Download PDF (portrait, 1200 dpi)",null,()=>doPdf("portrait"),"Board");C("pdfl","Download PDF (landscape, 1200 dpi)",null,()=>doPdf("landscape"),"Board");C("print","Print…",null,doPrint,"Board");C("json","Download .json (with media)",null,async()=>{dl(await exportJSON(true),bname()+".dcwb.json")},"Board");C("savefile","Save .json file as…",null,saveFileAs,"Board");C("openfile","Open .json file…",null,openFileDlg,"Board");
 C("csv","Import CSV as table…",null,()=>$("fcsv").click(),"Board");C("newpage","Add page",null,addPage,"Pages");C("nextpage","Next page","alt+arrowright",()=>switchPage(Math.min(pages.length-1,curPg+1)),"Pages");C("prevpage","Previous page","alt+arrowleft",()=>switchPage(Math.max(0,curPg-1)),"Pages");
-C("boards","Boards drawer",null,()=>$("bBoards").click(),"Board");C("newboard","New board",null,()=>persist(false).then(newBoard).then(renderList),"Board");C("link","Add link to selection",null,()=>{if(sel.length)$("props").querySelector('[data-a="link"]').click()},"Edit");
+C("gallery","Open the gallery of boards",null,()=>openGallery(),"Board");C("boards","Boards drawer",null,()=>$("bBoards").click(),"Board");C("newboard","New board",null,()=>persist(false).then(newBoard).then(renderList),"Board");C("link","Add link to selection",null,()=>{if(sel.length)$("props").querySelector('[data-a="link"]').click()},"Edit");
 C("esc","Cancel / deselect","escape",()=>{dropPending();if(drag)cancelDrag();else if(cropId){cropId=null;props();draw()}else if(ovAct)setAct(null);else if(tool!=="select")setTool("select");else{sel=[];props();draw()}},"Edit");
 C("enter","Edit text of selection","enter",()=>{const o=selObjs()[0];if(o&&sel.length===1&&/^(text|note|shape|conn|frame)$/.test(o.t))startEdit(o)},"Edit");
 /* ===== Phase 1 additions (TKT-0535): Microsoft-style keys that replace nothing ===== */
@@ -1175,7 +1186,7 @@ $("fjson").onchange=function(){const f=this.files[0];this.value="";if(!f)return;
 /* ============ chrome wiring + boot ============ */
 function applyTheme(){document.body.classList.toggle("dark",!!S.dark);draw()}
 $("bUndo").onclick=undo;$("bRedo").onclick=redo;$("bSave").onclick=()=>{finishEdit();persist(true)};
-$("bBoards").onclick=()=>{document.body.classList.toggle("sb");if(document.body.classList.contains("sb"))renderList()};
+$("bGal").onclick=()=>{document.body.classList.remove("sb");openGallery()};$("bBoards").onclick=()=>{document.body.classList.toggle("sb");if(document.body.classList.contains("sb"))renderList()};
 $("bNew").onclick=()=>persist(false).then(newBoard).then(renderList);$("bTpl").onclick=openTemplates;$("bImp").onclick=openFileDlg;
 $("bSettings").onclick=openSettings;$("zi").onclick=()=>zoomAt(1.25,CW()/2,CH()/2);$("zo").onclick=()=>zoomAt(.8,CW()/2,CH()/2);$("zf").onclick=fit;$("zl").onclick=zoom100;$("bMap").onclick=()=>togg("map","Minimap");
 $("name").oninput=()=>{dirty=true;clearTimeout(saveT);saveT=setTimeout(()=>persist(false),900)};
@@ -1187,13 +1198,28 @@ document.querySelectorAll("button").forEach(b=>{if(!b.getAttribute("aria-label")
 loadPrefs();if(!S.experimental)S.ff="sans";buildTools();applyTheme();applyMap();resize();
 function sessionBoards(){if(!SESSION)return listBoards();return fetch("/api/wb/list?session="+encodeURIComponent(SESSION)).then(r=>r.ok?r.json():[]).catch(()=>[]).then(a=>a.sort((x,y)=>y.updated-x.updated))}
 (function(){const el=document.getElementById("sess");if(SESSION&&el){el.hidden=false;el.textContent="Class session"+(STITLE?": "+STITLE:"");el.style.cssText="color:var(--mut);font-size:12px;border:1px solid var(--line);border-radius:12px;padding:2px 8px;white-space:nowrap"}})();
-(function boot(){if(SHARE){bootShared();return}let want=(location.hash||"").slice(1);try{want=want||localStorage.getItem("wb_last_"+UID)||""}catch(e){}
+
+/* ============ TKT-0558: opening gallery ============ */
+const thKey=id=>"wb_th_"+UID+"_"+id;let thT=0;
+function saveThumb(){clearTimeout(thT);thT=setTimeout(async()=>{try{if(!board||!ready||SHARE)return;const es=exportSet("all");if(!es||!es.list.length)return;const W=es.rect[2]-es.rect[0],H=es.rect[3]-es.rect[1];const sc=Math.min(1,420/Math.max(W,H,1));const bl=await exportImage("all",{scale:sc});if(!bl)return;const fr=new FileReader();fr.onload=()=>{try{localStorage.setItem(thKey(board.id),fr.result)}catch(e){}};fr.readAsDataURL(bl)}catch(e){}},4000)}
+function galCards(L,q){const g=$("galG");g.innerHTML="";const f=L.filter(b=>!q||(b.name||"").toLowerCase().includes(q));if(!f.length){g.innerHTML='<div class="ge">No boards match.</div>';return}
+ f.forEach(b=>{const d=document.createElement("div");d.className="gc"+(board&&b.id===board.id?" on":"");let th="";try{th=localStorage.getItem(thKey(b.id))||""}catch(e){}
+  d.innerHTML='<div class="gt"></div><div class="gi"><div class="n"><b></b><small></small></div><button title="Duplicate board" aria-label="Duplicate board"><svg class="ic"><use href="#i-copy"/></svg></button><button title="Delete board" aria-label="Delete board"><svg class="ic"><use href="#i-trash"/></svg></button></div>';
+  const gt=d.firstChild;if(th){const im=document.createElement("img");im.alt="";im.src=th;gt.appendChild(im)}else gt.textContent=(b.n||0)+" items";
+  d.querySelector("b").textContent=b.name||"Untitled board";d.querySelector("small").textContent=(b.n||0)+" items · "+new Date(b.updated).toLocaleDateString();
+  d.onclick=()=>openBoard(b.id).then(closeGallery);const bt=d.querySelectorAll("button");bt[0].onclick=e=>{e.stopPropagation();dup(b.id);setTimeout(refreshGallery,1200)};bt[1].onclick=e=>{e.stopPropagation();del(b.id,b.name);setTimeout(refreshGallery,1200)};g.appendChild(d)})}
+function refreshGallery(){if(!document.body.classList.contains("gal"))return;listBoards().then(L=>galCards(L,($("galQ").value||"").trim().toLowerCase()))}
+function openGallery(){document.body.classList.add("gal");$("galQ").value="";refreshGallery();setTimeout(()=>$("galQ").focus(),50)}
+function closeGallery(){document.body.classList.remove("gal")}
+$("galQ").oninput=refreshGallery;$("galClose").onclick=closeGallery;$("galNew").onclick=()=>persist(false).then(()=>newBoard()).then(()=>{closeGallery();renderList()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("gal")){closeGallery();e.stopPropagation()}},true);
+(function boot(){if(SHARE){bootShared();return}let want=(location.hash||"").slice(1);const hadHash=!!want;try{want=want||localStorage.getItem("wb_last_"+UID)||""}catch(e){}
  // TKT-0449: ?note=<id> opens a DC Note. The first time it becomes the person's own board (a copy they can write on); later visits reopen that copy.
  const NOTE=/^[A-Za-z0-9_-]{1,40}$/.test(QS.get("note")||"")?QS.get("note"):"";
  if(NOTE){let mine="";try{mine=localStorage.getItem("wb_note_"+UID+"_"+NOTE)||""}catch(e){}
   const fresh=()=>fetch("/api/dcnotes?id="+NOTE).then(r=>{if(!r.ok)throw new Error("note "+r.status);return r.json()}).then(b=>{b.id=uid()+uid();b.updated=Date.now();load(b);fit();try{localStorage.setItem("wb_note_"+UID+"_"+NOTE,b.id)}catch(e){}return persist(true)});
   (mine?fetchBoard(mine).then(b=>b?load(b):fresh()):fresh()).then(()=>{props();draw()}).catch(e=>toast("Could not open the note: "+e));return}
- sessionBoards().then(L=>{const id=SESSION?(L[0]&&L[0].id):(L.some(b=>b.id===want)?want:(L[0]&&L[0].id));if(id)return fetchBoard(id).then(b=>{if(b)load(b);else return newBoard()});return newBoard()}).then(()=>{props();draw()}).catch(e=>{toast("Could not load board: "+e)})})();
+ sessionBoards().then(L=>{const id=SESSION?(L[0]&&L[0].id):(L.some(b=>b.id===want)?want:(L[0]&&L[0].id));if(id)return fetchBoard(id).then(b=>{if(b)load(b);else return newBoard()});return newBoard()}).then(()=>{props();draw();if(!SESSION&&!hadHash)listBoards().then(L=>{if(L.length>1)openGallery()})}).catch(e=>{toast("Could not load board: "+e)})})();
 props();
 </script><script>
 // TKT camera: the same report box as the rest of the portal, shown over the board in a frame. The picture is the board as it is on screen.

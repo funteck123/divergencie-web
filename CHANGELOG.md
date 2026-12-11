@@ -8,6 +8,7 @@ All notable changes to this project will be documented in this file. See [commit
 - The classic UI is discontinued (owner decision, 5 Dec 2026): no new features there, every classic dashboard shows a notice, and the rule is written in README.md, AGENTS.md and docs/classic-ui-discontinued.md. Nothing is deleted yet and no end date is set. Last classic addition: the "DC Study Resources" button (TKT-0509).
 
 ### Added
+- DC Whiteboard: when a person has several boards, opening the whiteboard shows a gallery of them (search, New board, open, duplicate, delete, board previews filled in as boards are saved); also reachable from the Boards drawer and the command palette (TKT-0558).
 - DC Whiteboard: right-click on an empty board offers "Add text box": a text object at the click, open for typing (TKT-0550).
 - Syllabus viewer: an "Incomplete" topic tag, first in the row, saved and exported like the others (TKT-0549).
 - DC Whiteboard: Ctrl+Shift+V (Cmd+Shift+V) pastes the clipboard as plain text, never as a link card or table; Ctrl+V is unchanged. The right-click item "Paste as plain text" now does the same (TKT-0548).
