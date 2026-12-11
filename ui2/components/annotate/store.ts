@@ -118,17 +118,21 @@ export function fromPdfViewer(raw: string | null): AnnotDoc {
 export const syllabusLegacy = (oldKey: string): LegacySource => ({ key: oldKey, parse: fromSyllabus });
 export const pdfLegacy = (oldKey: string): LegacySource => ({ key: oldKey, parse: fromPdfViewer });
 
-/** Marks kept on this device. Reads the old keys only when the new key has nothing, and never changes or deletes them. */
+/**
+ * Marks kept on this device. Reads the old keys only when the new key has never been written, and never changes or deletes them.
+ * A person who clears marks leaves an empty saved document behind (once anything was saved), so old marks do not come back on the next visit.
+ */
 export class LocalAnnotStore implements AnnotStore {
+  private readonly fromLegacy = new Set<string>();
   constructor(private readonly kv: KeyValue | null = typeof window === "undefined" ? null : safeLocal()) {}
 
   async load(key: string, legacy: readonly LegacySource[] = []): Promise<AnnotDoc> {
     try {
-      const own = parseDoc(this.kv?.getItem(STORE_PREFIX + key) ?? null);
-      if (countMarks(own)) return own;
+      const raw = this.kv?.getItem(STORE_PREFIX + key) ?? null;
+      if (raw !== null && isDoc(raw)) return parseDoc(raw);
       for (const src of legacy) {
         const old = src.parse(this.kv?.getItem(src.key) ?? "");
-        if (countMarks(old)) return old;
+        if (countMarks(old)) { this.fromLegacy.add(key); return old; }
       }
     } catch { /* blocked storage: start empty */ }
     return {};
@@ -137,10 +141,17 @@ export class LocalAnnotStore implements AnnotStore {
   async save(key: string, doc: AnnotDoc): Promise<void> {
     try {
       if (!this.kv) return;
-      if (countMarks(doc) === 0) this.kv.removeItem(STORE_PREFIX + key);
-      else this.kv.setItem(STORE_PREFIX + key, serializeDoc(capToBytes(doc)));
+      const has = this.kv.getItem(STORE_PREFIX + key) !== null;
+      if (countMarks(doc) === 0 && !has && !this.fromLegacy.has(key)) return; // nothing was ever saved: keep it that way
+      // an empty document is kept as an empty document (not removed): a copy of old marks that was cleared must not let the old key show them again
+      this.kv.setItem(STORE_PREFIX + key, serializeDoc(capToBytes(doc)));
     } catch { /* storage full or blocked: drawing still works for this visit */ }
   }
+}
+
+/** Is this saved text a document of the current format (even an empty one)? */
+function isDoc(raw: string): boolean {
+  try { const d = JSON.parse(raw) as { v?: number; scopes?: unknown }; return d?.v === FORMAT && !!d.scopes && typeof d.scopes === "object"; } catch { return false; }
 }
 
 function safeLocal(): KeyValue | null {

@@ -32,8 +32,6 @@
   .u2-draw__bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--u2-space-2); position: sticky; top: var(--u2-sticky-top, 0); z-index: 2; background: var(--u2-color-bg-subtle); padding: 2px 0; }
   .u2-draw__stage { position: relative; max-width: 100%; }
   .u2-draw__stage img { display: block; }
-  .u2-draw__canvas { position: absolute; left: 0; top: 0; pointer-events: none; }
-  .u2-draw__canvas[data-on="true"] { pointer-events: auto; touch-action: none; cursor: crosshair; outline: 2px dashed var(--u2-color-brand); }
-  @media (max-width: 639px) { .u2-draw__note { display: none; } .u2-draw__bar { gap: var(--u2-space-1); } }
-  .u2-draw__dot { display: inline-block; width: 14px; height: 14px; border-radius: var(--u2-radius-round); }
+  .u2-draw__layer { position: absolute; left: 0; top: 0; pointer-events: none; }
+  @media (max-width: 639px) { .u2-draw__note { display: none; } .u2-draw__bar { gap: var(--u2-space-1); position: static; } } /* a phone's toolbar is three rows tall: it scrolls with the page instead of covering it */
 }

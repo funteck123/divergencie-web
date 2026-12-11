@@ -102,7 +102,7 @@ describe("fromPdfViewer (old annotLogic format)", () => {
 });
 
 describe("LocalAnnotStore", () => {
-  it("saves and loads under the new key; an empty document removes the entry", async () => {
+  it("saves and loads under the new key; clearing leaves an empty document, not the old marks", async () => {
     const kv = memory();
     const store = new LocalAnnotStore(kv);
     const d: AnnotDoc = { "1": [pen(1), text(2)] };
@@ -110,7 +110,8 @@ describe("LocalAnnotStore", () => {
     expect(kv.data[STORE_PREFIX + "doc"]).toBeDefined();
     expect(await store.load("doc")).toEqual(d);
     await store.save("doc", {});
-    expect(kv.data[STORE_PREFIX + "doc"]).toBeUndefined();
+    expect(await store.load("doc")).toEqual({});
+    expect(parseDoc(kv.data[STORE_PREFIX + "doc"]!)).toEqual({});
   });
   it("reads old marks when the new key is empty, in the order given, and never changes the old key", async () => {
     const oldSyl = JSON.stringify([{ tool: "pen", color: "--u2-color-error", points: [{ x: 0.1, y: 0.1 }] }]);
@@ -119,6 +120,20 @@ describe("LocalAnnotStore", () => {
     const d = await store.load("doc", [pdfLegacy("missing"), syllabusLegacy("u2.syl.draw:u:f:i")]);
     expect(d["1"]).toHaveLength(1);
     expect(kv.data["u2.syl.draw:u:f:i"]).toBe(oldSyl);
+  });
+  it("clearing marks that came from an old key does not bring them back on the next visit", async () => {
+    const oldSyl = JSON.stringify([{ tool: "pen", color: "--u2-color-error", points: [{ x: 0.1, y: 0.1 }] }]);
+    const kv = memory({ old: oldSyl });
+    const store = new LocalAnnotStore(kv);
+    expect(Object.keys(await store.load("doc", [syllabusLegacy("old")]))).toEqual(["1"]);
+    await store.save("doc", {}); // cleared
+    expect(await new LocalAnnotStore(kv).load("doc", [syllabusLegacy("old")])).toEqual({});
+    expect(kv.data.old).toBe(oldSyl);
+  });
+  it("saving an empty document for a picture that never had marks writes nothing", async () => {
+    const kv = memory();
+    await new LocalAnnotStore(kv).save("doc", {});
+    expect(Object.keys(kv.data)).toEqual([]);
   });
   it("prefers the new key over the old one", async () => {
     const kv = memory({ old: JSON.stringify([{ tool: "pen", color: "--u2-color-error", points: [{ x: 0.1, y: 0.1 }] }]) });

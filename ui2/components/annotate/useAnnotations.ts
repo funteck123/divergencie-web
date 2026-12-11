@@ -17,13 +17,16 @@ export interface UseAnnotationsOptions {
   initialTool?: Tool;
   /** Text size in css px. Pass the live --u2-text-md value (tokenPx), or leave the default of 14. */
   textSize?: number;
+  /** Ctrl/Cmd+Z undoes while true (default). A page with several annotated pictures turns it on only for the one being drawn on. */
+  undoKey?: boolean;
 }
 
 const SAVE_DELAY_MS = 250;
+const NONE: readonly Mark[] = [];
 const typing = (t: EventTarget | null) => t instanceof HTMLElement && (t.tagName === "TEXTAREA" || t.tagName === "INPUT" || t.isContentEditable);
 
 export function useAnnotations(opts: UseAnnotationsOptions) {
-  const { docKey, initialTool = DEFAULT_TOOL, textSize = DEFAULT_TEXT_SIZE } = opts;
+  const { docKey, initialTool = DEFAULT_TOOL, textSize = DEFAULT_TEXT_SIZE, undoKey = true } = opts;
   const [tool, setTool] = useState<Tool>(initialTool);
   const [colour, setColour] = useState<Colour>(DEFAULT_COLOUR);
   const [width, setWidth] = useState<Width>(DEFAULT_WIDTH);
@@ -53,24 +56,29 @@ export function useAnnotations(opts: UseAnnotationsOptions) {
     const t = window.setTimeout(() => { void store.save(docKey, state.doc); }, SAVE_DELAY_MS);
     return () => window.clearTimeout(t);
   }, [state.doc, docKey, ready, store]);
-  useEffect(() => () => {
-    const l = latest.current;
-    if (l.ready) void store.save(l.docKey, l.doc);
+  useEffect(() => {
+    const flush = () => { const l = latest.current; if (l.ready) void store.save(l.docKey, l.doc); };
+    // a closed tab, a reload or a page left for another app must not lose the last stroke that is still waiting for its timer
+    const hidden = () => { if (document.visibilityState === "hidden") flush(); };
+    window.addEventListener("pagehide", flush);
+    document.addEventListener("visibilitychange", hidden);
+    return () => { window.removeEventListener("pagehide", flush); document.removeEventListener("visibilitychange", hidden); flush(); };
   }, [store]);
 
   const undo = useCallback(() => dispatch({ type: "undo" }), []);
   useEffect(() => {
+    if (!undoKey) return;
     const key = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === "z" && !typing(e.target)) { e.preventDefault(); undo(); }
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, [undo]);
+  }, [undo, undoKey]);
 
   return {
     ready, tool, setTool, colour, setColour, width, setWidth, textSize,
     doc: state.doc,
-    marksOf: (scope: string): readonly Mark[] => state.doc[scope] ?? [],
+    marksOf: (scope: string): readonly Mark[] => state.doc[scope] ?? NONE,
     total: countMarks(state.doc),
     canUndo: state.past.length > 0,
     undo,

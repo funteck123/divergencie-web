@@ -35,7 +35,7 @@
   .u2-annot__canvas[data-tool="text"] { cursor: text; }
 
   /* The text box editor. */
-  .u2-annot__text { position: absolute; box-sizing: border-box; outline: 2px dashed var(--u2-color-brand); outline-offset: 0; }
+  .u2-annot__text { pointer-events: auto; position: absolute; box-sizing: border-box; outline: 2px dashed var(--u2-color-brand); outline-offset: 0; }
   .u2-annot__textarea:focus-visible { outline: none; box-shadow: none; }
   .u2-annot__textarea { display: block; box-sizing: border-box; width: 100%; height: 100%; margin: 0; padding: var(--u2-space-1); resize: none; overflow: hidden; border: 0; background: transparent; font-family: var(--u2-font-sans); line-height: var(--u2-leading-ui); outline: none; }
   .u2-annot__chip { position: absolute; left: 0; display: flex; gap: var(--u2-space-1); }
