@@ -1,0 +1,52 @@
+/* Specificity lift: see DESIGN_RULES.md ("CSS specificity lift"). */
+:not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#) {
+  /* The toolbar: groups wrap as whole groups, so no control is ever cut off. One row on a wide screen, wrapped groups on a phone. */
+  .u2-annot__bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--u2-space-2); padding: var(--u2-space-1) var(--u2-space-2); background: var(--u2-color-surface); border: 1px solid var(--u2-color-border); border-radius: var(--u2-radius); min-width: 0; }
+  .u2-annot__group { display: flex; flex-wrap: wrap; align-items: center; gap: var(--u2-space-1); max-width: 100%; }
+  .u2-annot__sep { flex: none; align-self: stretch; width: 1px; background: var(--u2-color-border); }
+  .u2-annot__btn { flex: none; display: grid; place-items: center; width: var(--u2-control-h); height: var(--u2-control-h); padding: 0; background: var(--u2-color-surface); color: var(--u2-color-text); border: 1px solid var(--u2-color-border-strong); border-radius: var(--u2-radius); cursor: pointer; }
+  .u2-annot__btn[aria-pressed="true"] { background: var(--u2-color-brand); color: var(--u2-color-on-brand); border-color: var(--u2-color-brand); }
+  .u2-annot__btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .u2-annot__btn--plain { border-color: transparent; }
+  .u2-annot__btn--plain[aria-pressed="true"] { background: var(--u2-color-surface); color: var(--u2-color-text); border-color: var(--u2-color-brand); box-shadow: 0 0 0 1px var(--u2-color-brand); }
+  .u2-annot__dot { display: block; width: 18px; height: 18px; border-radius: var(--u2-radius-round); box-shadow: 0 0 0 1px var(--u2-color-border-strong); }
+  .u2-annot__dot--navy { background: var(--u2-color-brand); }
+  .u2-annot__dot--red { background: var(--u2-color-error); }
+  .u2-annot__dot--gold { background: var(--u2-color-warning); }
+  .u2-annot__dot--green { background: var(--u2-color-success); }
+  .u2-annot__nib { display: block; width: 18px; background: currentColor; border-radius: var(--u2-radius); }
+  .u2-annot__nib--1 { height: 2px; }
+  .u2-annot__nib--2 { height: 4px; }
+  .u2-annot__nib--3 { height: 7px; }
+  /* On a phone the control height is 44 px by the coarse-pointer rule in base.css; a narrow window with a mouse gets the same. */
+  @media (max-width: 639px) {
+    .u2-annot__bar { gap: var(--u2-space-1); }
+    .u2-annot__btn { width: var(--u2-touch-target); height: var(--u2-touch-target); }
+    .u2-annot__sep { display: none; }
+    .u2-annot__group { gap: var(--u2-space-1); }
+  }
+  @media (pointer: coarse) { .u2-annot__btn { width: var(--u2-touch-target); height: var(--u2-touch-target); } }
+
+  /* The surface: the canvas and the text box editor sit exactly on the page, picture or answer. */
+  .u2-annot { position: relative; }
+  .u2-annot__canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; touch-action: auto; }
+  .u2-annot__canvas[data-on="true"] { pointer-events: auto; touch-action: none; cursor: crosshair; }
+  .u2-annot__canvas[data-tool="eraser"] { cursor: cell; }
+  .u2-annot__canvas[data-tool="text"] { cursor: text; }
+
+  /* The text box editor. */
+  .u2-annot__text { position: absolute; box-sizing: border-box; outline: 2px dashed var(--u2-color-brand); outline-offset: 0; }
+  .u2-annot__textarea:focus-visible { outline: none; box-shadow: none; }
+  .u2-annot__textarea { display: block; box-sizing: border-box; width: 100%; height: 100%; margin: 0; padding: var(--u2-space-1); resize: none; overflow: hidden; border: 0; background: transparent; font-family: var(--u2-font-sans); line-height: var(--u2-leading-ui); outline: none; }
+  .u2-annot__chip { position: absolute; left: 0; display: flex; gap: var(--u2-space-1); }
+  .u2-annot__chip[data-align="right"] { left: auto; right: 0; }
+  .u2-annot__chip[data-side="above"] { bottom: 100%; margin-bottom: var(--u2-space-1); }
+  .u2-annot__chip[data-side="below"] { top: 100%; margin-top: var(--u2-space-1); }
+  .u2-annot__chipbtn { display: grid; place-items: center; width: var(--u2-control-h); height: var(--u2-control-h); padding: 0; background: var(--u2-color-surface); color: var(--u2-color-text); border: 1px solid var(--u2-color-border-strong); border-radius: var(--u2-radius); cursor: pointer; touch-action: none; }
+  .u2-annot__chipbtn[data-kind="move"] { cursor: move; }
+  .u2-annot__resize { position: absolute; right: 0; bottom: 0; display: grid; place-items: end; width: var(--u2-control-h); height: var(--u2-control-h); padding: 0; background: none; border: 0; cursor: nwse-resize; touch-action: none; }
+  .u2-annot__resize::before { content: ""; width: var(--u2-space-3); height: var(--u2-space-3); background: var(--u2-color-brand); border: 2px solid var(--u2-color-surface); border-radius: var(--u2-radius); }
+  @media (max-width: 639px), (pointer: coarse) {
+    .u2-annot__chipbtn, .u2-annot__resize { width: var(--u2-touch-target); height: var(--u2-touch-target); }
+  }
+}
