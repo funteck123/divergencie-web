@@ -62,6 +62,15 @@ def choose(lib, a):
     if a.paper:
         for b, s, c, p in allp:
             if p["qpId"] in a.paper: chosen[p["qpId"]] = (b, s, c, p)
+        # TKT-0455: papers that are in the digitised database but not in the live library list (54 A Level worksheets, 11 Dec 2026)
+        # are read from database.json. They go under the same component the saved A Level worksheets use.
+        missing = [q for q in a.paper if q not in chosen]
+        if missing and a.from_database:
+            db = {e["qpId"]: e for e in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "mcq-digitizer", "full-library", "database.json")))}
+            for q in missing:
+                e = db.get(q)
+                if e: chosen[q] = (e["board"], e["subject"], "Paper 1: Multiple Choice (AS Level)", {"qpId": q, "msId": e.get("msId", ""), "title": e["title"]})
+                else: print(f"  not in database.json either: {q}")
     if a.pilot:
         for b, s, c, p in allp:
             if b == "IGCSE" and s == "Physics" and re.search(r"Ch1\.1\b", p["title"]) and worksheet_of(p["title"]) == 1: chosen[p["qpId"]] = (b, s, c, p); break
@@ -96,7 +105,7 @@ class Store:
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--pilot", action="store_true"); ap.add_argument("--two-per-chapter", action="store_true"); ap.add_argument("--all", action="store_true")
-    ap.add_argument("--paper", nargs="*"); ap.add_argument("--quality", type=int, default=45); ap.add_argument("--dry-run", action="store_true"); ap.add_argument("--create-bucket", action="store_true")
+    ap.add_argument("--paper", nargs="*"); ap.add_argument("--from-database", action="store_true", help="also take --paper ids that are only in full-library/database.json"); ap.add_argument("--quality", type=int, default=45); ap.add_argument("--dry-run", action="store_true"); ap.add_argument("--create-bucket", action="store_true")
     a = ap.parse_args()
     if not (a.pilot or a.two_per_chapter or a.all or a.paper): ap.error("choose --pilot, --two-per-chapter, --all or --paper")
     store = Store(load_env(), a.dry_run)

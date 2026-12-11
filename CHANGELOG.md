@@ -8,6 +8,7 @@ All notable changes to this project will be documented in this file. See [commit
 - The classic UI is discontinued (owner decision, 5 Dec 2026): no new features there, every classic dashboard shows a notice, and the rule is written in README.md, AGENTS.md and docs/classic-ui-discontinued.md. Nothing is deleted yet and no end date is set. Last classic addition: the "DC Study Resources" button (TKT-0509).
 
 ### Added
+- Question Solver saved copies: `solver_cache_sync.py --from-database` can save worksheets that are only in the digitised database; the 45 A Level Chemistry MCQ worksheets are now saved (TKT-0455). The 9 A Level Biology worksheets with missing questions are left out until fixed.
 - PDF viewer: a new button, Save with marks, saves a copy of the file with your pen, highlighter and ink drawn into the pages (the text stays selectable; the plain Save still gives the untouched original) (TKT-0544).
 - Recording library: five older 2022 recordings were renamed to the teacher's board name too; row 14 was left alone on the owner's word (TKT-0559). A recording takes the class name the teacher wrote on the board as its title when one is known (dataset column `teacherTitle`, 18 recordings set, TKT-0559). `scripts/ops/youtube_rename.py` renames the matching YouTube videos once the Google token has the `youtube.force-ssl` scope; `google-reauth.mjs` now asks for it.
 - Syllabus viewer: an Eraser in the drawing tools removes only the mark you touch, and Undo brings erased marks back (TKT-0555, TKT-0556).
