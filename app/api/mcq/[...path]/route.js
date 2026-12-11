@@ -7,7 +7,12 @@ import { FROM_CACHE, forcedCache, liveFailed, savedCopies } from "@/lib/solverSa
 import { boardKeyOf, levelAllows, levelsFor, mergeLevels, subjectKeyOf } from "@/lib/solverLevels";
 import { PAPER_LISTS, libraryHas, paperAsked, paperList } from "@/lib/solverYearlyAccess";
 import { searchLocal } from "@/lib/solverSearch";
+import { getSharedGrading, websiteGradeReply, websiteStructuredReply } from "@/lib/solverGrading";
 import { DC_BOARD, DC_SUBJECT, isDcId, loadDcPaper, withDcLibrary } from "@/lib/dcPapers";
+
+// TKT-0455: the website grades topical answers itself (one AI call can take a minute), so the function may run up to five minutes.
+export const runtime = "nodejs";
+export const maxDuration = 300;
 
 // Server-to-server proxy to the mcq-digitizer extraction service
 // (prototypes/mcq-digitizer/server.mjs), which stays on its own always-on
@@ -151,6 +156,11 @@ export async function GET(req, { params }) {
     if (found) return NextResponse.json(await narrowSearch(session, found.results));
   }
 
+  // TKT-0455: how the website's own grader is doing (per server instance). ?source=pc asks the PC service instead.
+  if ((await params).path.join("/") === "grading-health" && new URL(req.url).searchParams.get("source") !== "pc") {
+    return NextResponse.json(getSharedGrading().grader.healthReport());
+  }
+
   const extractionUrl = await memoExtractionUrl();
   if (!extractionUrl) {
     return NextResponse.json({ error: "MCQ extraction service URL not configured yet." }, { status: 503 });
@@ -262,6 +272,20 @@ export async function GET(req, { params }) {
   return NextResponse.json(body, { status: upstream.status });
 }
 
+/** A reply over 4.5 MB must be streamed on Vercel: send the JSON text in 256 KB pieces. */
+function streamJson(value) {
+  const text = JSON.stringify(value);
+  const enc = new TextEncoder();
+  let at = 0;
+  return new Response(new ReadableStream({
+    pull(controller) {
+      if (at >= text.length) return controller.close();
+      controller.enqueue(enc.encode(text.slice(at, at + 262144)));
+      at += 262144;
+    },
+  }), { headers: { "Content-Type": "application/json" } });
+}
+
 export async function POST(req, { params }) {
   const { session, error } = requireSession(req);
   if (error) return error;
@@ -270,6 +294,18 @@ export async function POST(req, { params }) {
     const scorePath = (await params).path.join("/");
     const mine = await scoresReply("POST", session, scorePath, "", SCORE_PATHS.POST.has(scorePath) ? await req.clone().text() : "");
     if (mine) return NextResponse.json(mine.body, { status: mine.status });
+  }
+
+  // TKT-0455: a topical paper that is in the picture dataset is graded here, so grading works with the PC off. Anything else goes to the PC below.
+  if ((await params).path.join("/") === "grade-structured-question") {
+    const mine = await websiteGradeReply(await req.clone().text());
+    if (mine) return NextResponse.json(mine.body, { status: mine.status });
+  }
+
+  // TKT-0455: loading a topical paper (question and mark scheme pictures) from the picture dataset, same reply as the PC. Not in the dataset: the PC answers below.
+  if ((await params).path.join("/") === "digitize-structured") {
+    const mine = await websiteStructuredReply(await req.clone().text());
+    if (mine) return mine.stream ? streamJson(mine.body) : NextResponse.json(mine.body, { status: mine.status });
   }
 
   const extractionUrl = await getMcqExtractionUrl();
