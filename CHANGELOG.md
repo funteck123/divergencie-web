@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file. See [commit
 ## [Unreleased]
 
 ### Fixed
+- Whiteboard: the report camera button now shows on the board gallery as well as on the drawing screen.
 - Drawing with a stylus: a palm or finger resting on the sheet no longer leaves marks or swallows the pen stroke (handwritten answers and annotations).
 - Question Solver: one student's attempt list, mistakes and saved answers can now be read only by that student, their parent, teachers and Management; score graphs and the leaderboard are unchanged. The PC service address is Management only (TKT-0563).
 - Recording stock: clips of 30 MB or less are no longer marked ready, because one such clip stopped the whole day's YouTube upload (TKT-0358).

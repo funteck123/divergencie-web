@@ -68,6 +68,8 @@ select{background:var(--pn);border:1px solid var(--line);border-radius:4px;paddi
 #gal .gt{height:130px;background:var(--hv);display:flex;align-items:center;justify-content:center;color:var(--mut);font:500 13px Roboto,Arial;overflow:hidden}#gal .gt img{width:100%;height:100%;object-fit:contain;background:#fff}
 #gal .gi{padding:8px 10px;display:flex;gap:6px;align-items:center}#gal .gi .n{flex:1;min-width:0}#gal .gi b{display:block;font:500 14px Roboto,Arial;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#gal .gi small{color:var(--mut);font-size:11px}#gal .gi button{border:0;background:none;color:var(--mut);padding:4px;cursor:pointer}
 #gal .ge{padding:24px;color:var(--mut)}
+/* The report camera stays on the gallery too: it was behind it (gallery 70, camera 60). Room below the last row so it covers no card. */
+body.gal #fabReport{z-index:75!important;bottom:12px!important}#gal .gg{padding-bottom:64px}
 #mm{position:fixed;right:12px;bottom:56px;width:168px;height:112px;z-index:19;display:none;cursor:pointer;overflow:hidden}
 #mm canvas{width:100%;height:100%;display:block}
 #side{position:fixed;left:0;top:48px;bottom:0;width:300px;background:var(--pn);border-right:1px solid var(--line);z-index:40;padding:12px;overflow:auto;transform:translateX(-100%);transition:transform .15s}

@@ -5,6 +5,14 @@ sys.path.insert(0, os.path.dirname(__file__))
 from playwright.sync_api import sync_playwright
 import whiteboard_journey as W
 
+ON_TOP = "(() => { const f = document.getElementById('fabReport'); if (!f) return false; const r = f.getBoundingClientRect(); return r.width > 30 && f.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); })()"
+
+def camera(pg, out, key):
+    for label, size in (("desktop", {"width": 1100, "height": 720}), ("phone", {"width": 390, "height": 800})):
+        pg.set_viewport_size(size); pg.wait_for_timeout(300); out[f"camera_{key}_{label}"] = pg.evaluate(ON_TOP)
+        pg.screenshot(path=f"snapshots/whiteboard-camera-{key}-{label}.png")
+    pg.set_viewport_size({"width": 1100, "height": 720}); pg.wait_for_timeout(300)
+
 def main():
     uid = f"ZZ-WB-GAL-{int(time.time())}"; out = {}
     host = W.BASE.split("://")[1].split("/")[0].split(":")[0]
@@ -26,12 +34,14 @@ def main():
             out["cards"] = pg.locator("#galG .gc").count()
             out["names"] = pg.locator("#galG .gc b").all_inner_texts()
             pg.screenshot(path="snapshots/whiteboard-gallery.png")
+            camera(pg, out, "gallery")
             pg.fill("#galQ", "alpha"); pg.wait_for_timeout(300); out["filtered"] = pg.locator("#galG .gc").count()
             pg.locator("#galG .gc").first.click()
             try: pg.wait_for_function("!document.body.classList.contains('gal')", timeout=8000)
             except Exception: pass
             out["closed_after_open"] = not pg.evaluate("document.body.classList.contains('gal')")
             out["board_name"] = pg.input_value("#name")
+            camera(pg, out, "drawing")
             pg.click("#bBoards"); pg.click("#bGal"); pg.wait_for_timeout(300)
             out["reopened"] = pg.evaluate("document.body.classList.contains('gal')")
             pg.keyboard.press("Escape"); pg.wait_for_timeout(200)
@@ -51,6 +61,7 @@ def main():
     print(out)
     assert out["alone_no_gallery"] and out["gallery_open"] and out["cards"] >= 3 and out["filtered"] == 1, out
     assert out["closed_after_open"] and out["board_name"] == "Alpha board" and out["reopened"] and out["escape_closes"], out
+    assert all(out[f"camera_{k}_{v}"] for k in ("gallery", "drawing") for v in ("desktop", "phone")), out
     assert out["new_board"] and out["named_board_skips_gallery"] and not out["errors"], out
     print("JOURNEY OK")
 main()
