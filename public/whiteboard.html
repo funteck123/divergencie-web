@@ -223,8 +223,11 @@ let SHARE_ROLE="view";
 if(!SHARE&&(!ME||!ME.UserID)){location.replace("/login")}
 const UID=(ME&&ME.UserID)||"anon";
 const QS=new URLSearchParams(location.search),SESSION=/^[A-Za-z0-9_-]{1,40}$/.test(QS.get("session")||"")?QS.get("session"):"",STITLE=(QS.get("title")||"").slice(0,100);
+// The person's own boards: dashboard -> gallery -> board. Back on a board shows the gallery, Back on the gallery leaves (owner, 14 Dec 2026).
+// A class session, a lecture note and a shared link are opened for one board, so they keep the plain Back.
+const NAV=!SHARE&&!SESSION&&!QS.get("note");
 // Back goes to the page the person came from, or to their own portal home. It never goes to the public home page, which looks signed out.
-document.addEventListener("DOMContentLoaded",function(){var b=document.getElementById("back");if(!b)return;b.addEventListener("click",function(e){e.preventDefault();var ref=document.referrer,ok=false;try{var u=new URL(ref);ok=u.origin===location.origin&&u.pathname!=="/"&&u.pathname.indexOf("whiteboard.html")<0&&u.pathname.indexOf("/login")<0}catch(x){}
+document.addEventListener("DOMContentLoaded",function(){var b=document.getElementById("back");if(!b)return;b.addEventListener("click",function(e){e.preventDefault();if(NAV&&!document.body.classList.contains("gal")){openGallery();return}var ref=document.referrer,ok=false;try{var u=new URL(ref);ok=u.origin===location.origin&&u.pathname!=="/"&&u.pathname.indexOf("whiteboard.html")<0&&u.pathname.indexOf("/login")<0}catch(x){}
  if(ok){location.href=ref;return}
  var HOME={Management:"/dashboard/management",Student:"/dashboard/student",Teacher:"/dashboard/teacher",Staff:"/dashboard/staff",Parent:"/dashboard/parent",Ambassador:"/dashboard/ambassador"};
  location.href=(ME&&ME.UiPreference==="next")?"/v2":(HOME[ME&&ME.UserType]||"/v2")})});
@@ -481,7 +484,7 @@ function load(b){ready=false;cancelEdit();board={id:b.id,imgs:b.imgs||{}};closeO
  (b.objs||[]).forEach(o=>{migrate(o);(m[o.pg]||pages[0]).objs.push(o)});
  curPg=Math.max(0,pages.findIndex(p=>p.id===b.cur));objs=pages[curPg].objs;const v=pages[curPg].view||b.view||{x:-100,y:-80,z:1};view.x=v.x;view.y=v.y;view.z=v.z||1;
  S.grid=b.grid||"dots";S.sketch=!!b.sketch;$("name").value=b.name||"Untitled board";sel=[];hist=[];fut=[];cropId=null;rebuild();pages.forEach(p=>p.objs.forEach(o=>{if(o.t==="text")fixText(o)}));
- prevSnap=snap();dirty=false;ready=true;if(!SHARE){try{localStorage.setItem("wb_last_"+UID,b.id)}catch(e){}}history.replaceState(null,"","#"+b.id);btns();renderTabs();props();draw()}
+ prevSnap=snap();dirty=false;ready=true;if(!SHARE){try{localStorage.setItem("wb_last_"+UID,b.id)}catch(e){}}if(!(history.state&&history.state.wb==="gal"))history.replaceState(history.state,"","#"+b.id);btns();renderTabs();props();draw()}
 function newBoard(tpl,quiet){const b={id:uid()+uid(),name:SESSION&&!tpl?(STITLE||"Class session"):"Untitled board",objs:[],imgs:{},view:{x:-100,y:-80,z:1},grid:S.defGrid||"dots",updated:Date.now()};if(tpl){b.name=tpl.name;b.objs=tpl.build();b.pages=[{id:"p1",name:"Page 1"}]}load(b);if(tpl)fit();if(!tpl&&!quiet&&S.tplNew&&!SESSION)setTimeout(openTemplates,0);return persist(true)}
 function listBoards(){return Promise.all([idbAll().catch(()=>[]),fetch("/api/wb/list").then(r=>r.json()).catch(()=>[])]).then(a=>{const m={};a[0].forEach(b=>{m[b.id]={id:b.id,name:b.name,updated:b.updated,n:(b.objs||[]).length}});(a[1]||[]).forEach(b=>{if(!m[b.id]||m[b.id].updated<b.updated)m[b.id]={id:b.id,name:b.name,updated:b.updated,n:b.n}});return Object.keys(m).map(k=>m[k]).sort((x,y)=>y.updated-x.updated)})}
 function fetchBoard(id){return idbGet(id).catch(()=>null).then(l=>fetch("/api/wb/get?id="+encodeURIComponent(id)).then(r=>r.ok?r.json():null).catch(()=>null).then(s=>l&&(!s||l.updated>=s.updated)?l:s))}
@@ -1211,8 +1214,11 @@ function galCards(L,q){const g=$("galG");g.innerHTML="";const f=L.filter(b=>!q||
   d.querySelector("b").textContent=b.name||"Untitled board";d.querySelector("small").textContent=(b.n||0)+" items · "+new Date(b.updated).toLocaleDateString();
   d.onclick=()=>openBoard(b.id).then(closeGallery);const bt=d.querySelectorAll("button");bt[0].onclick=e=>{e.stopPropagation();dup(b.id);setTimeout(refreshGallery,1200)};bt[1].onclick=e=>{e.stopPropagation();del(b.id,b.name);setTimeout(refreshGallery,1200)};g.appendChild(d)})}
 function refreshGallery(){if(!document.body.classList.contains("gal"))return;listBoards().then(L=>galCards(L,($("galQ").value||"").trim().toLowerCase()))}
-function openGallery(){document.body.classList.add("gal");$("galQ").value="";refreshGallery();setTimeout(()=>$("galQ").focus(),50)}
-function closeGallery(){document.body.classList.remove("gal")}
+function showGallery(){document.body.classList.add("gal");$("galQ").value="";refreshGallery();setTimeout(()=>$("galQ").focus(),50)}
+const galState=()=>history.replaceState({wb:"gal"},"",location.pathname+location.search),boardState=()=>history.pushState({wb:"board"},"","#"+board.id);
+function openGallery(){if(NAV){if(history.state&&history.state.wb==="board"){history.back();return}if(!history.state||history.state.wb!=="gal")history.pushState({wb:"gal"},"",location.pathname+location.search)}showGallery()}
+function closeGallery(){document.body.classList.remove("gal");if(NAV&&board&&history.state&&history.state.wb==="gal")boardState()}
+addEventListener("popstate",e=>{if(!NAV||!e.state)return;if(e.state.wb==="gal"){persist(false).then(showGallery,showGallery);return}document.body.classList.remove("gal");const id=location.hash.slice(1);if(id&&board&&id!==board.id)openBoard(id)});
 $("galQ").oninput=refreshGallery;$("galClose").onclick=closeGallery;$("galNew").onclick=()=>persist(false).then(()=>newBoard()).then(()=>{closeGallery();renderList()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("gal")){closeGallery();e.stopPropagation()}},true);
 (function boot(){if(SHARE){bootShared();return}let want=(location.hash||"").slice(1);const hadHash=!!want;try{want=want||localStorage.getItem("wb_last_"+UID)||""}catch(e){}
@@ -1221,7 +1227,9 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.class
  if(NOTE){let mine="";try{mine=localStorage.getItem("wb_note_"+UID+"_"+NOTE)||""}catch(e){}
   const fresh=()=>fetch("/api/dcnotes?id="+NOTE).then(r=>{if(!r.ok)throw new Error("note "+r.status);return r.json()}).then(b=>{b.id=uid()+uid();b.updated=Date.now();load(b);fit();try{localStorage.setItem("wb_note_"+UID+"_"+NOTE,b.id)}catch(e){}return persist(true)});
   (mine?fetchBoard(mine).then(b=>b?load(b):fresh()):fresh()).then(()=>{props();draw()}).catch(e=>toast("Could not open the note: "+e));return}
- sessionBoards().then(L=>{const id=SESSION?(L[0]&&L[0].id):(L.some(b=>b.id===want)?want:(L[0]&&L[0].id));if(id)return fetchBoard(id).then(b=>{if(b)load(b);else return newBoard()});return newBoard()}).then(()=>{props();draw();if(!SESSION&&!hadHash)listBoards().then(L=>{if(L.length>1)openGallery()})}).catch(e=>{toast("Could not load board: "+e)})})();
+ let had=false;sessionBoards().then(L=>{had=L.length>0;const id=SESSION?(L[0]&&L[0].id):(L.some(b=>b.id===want)?want:(L[0]&&L[0].id));if(id)return fetchBoard(id).then(b=>{if(b)load(b);else return newBoard()});return newBoard()}).then(()=>{props();draw();if(!NAV||(history.state&&history.state.wb==="board"))return;
+  if(history.state&&history.state.wb==="gal"){showGallery();return}
+  galState();if(!hadHash&&had){showGallery();return}boardState()}).catch(e=>{toast("Could not load board: "+e)})})();
 props();
 </script><script>
 // TKT camera: the same report box as the rest of the portal, shown over the board in a frame. The picture is the board as it is on screen.

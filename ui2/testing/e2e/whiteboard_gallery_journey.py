@@ -35,7 +35,10 @@ def main():
             out["names"] = pg.locator("#galG .gc b").all_inner_texts()
             pg.screenshot(path="snapshots/whiteboard-gallery.png")
             camera(pg, out, "gallery")
-            pg.fill("#galQ", "alpha"); pg.wait_for_timeout(300); out["filtered"] = pg.locator("#galG .gc").count()
+            pg.fill("#galQ", "alpha")
+            try: pg.wait_for_function("document.querySelectorAll('#galG .gc').length === 1", timeout=15000)
+            except Exception: pass
+            out["filtered"] = pg.locator("#galG .gc").count()
             pg.locator("#galG .gc").first.click()
             try: pg.wait_for_function("!document.body.classList.contains('gal')", timeout=8000)
             except Exception: pass

@@ -29,6 +29,7 @@ def main():
                 c.add_init_script("localStorage.setItem('dcp1_user', JSON.stringify({UserID:'%s',UserType:'Student',Name:'WB Test',UiPreference:'next'}))" % uid)
                 pg = c.new_page(); pg.on("pageerror", lambda e: errors.append(str(e)))
                 pg.goto(W.BASE + "/whiteboard.html", wait_until="networkidle"); pg.wait_for_function("typeof ready !== 'undefined' && ready === true", timeout=60000)
+                pg.wait_for_timeout(600); pg.evaluate("closeGallery()")  # a returning person lands on the gallery; the bars measured here are the board's
                 pg.evaluate("S.map = true; applyMap()")
                 for i in range(4): pg.evaluate("CMDS.find(c => c.id === 'newpage').fn()")
                 pg.wait_for_timeout(200)
