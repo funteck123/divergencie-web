@@ -8,6 +8,7 @@ import { boardKeyOf, levelAllows, levelsFor, mergeLevels, subjectKeyOf } from "@
 import { PAPER_LISTS, libraryHas, paperAsked, paperList } from "@/lib/solverYearlyAccess";
 import { searchLocal } from "@/lib/solverSearch";
 import { refusedPassThrough } from "@/lib/solverViewers";
+import { CLOUD_FILE_ROUTES, fileStore } from "@/lib/solverFiles";
 import { getSharedGrading, websiteGradeReply, websiteStructuredReply } from "@/lib/solverGrading";
 import { subjectMeta } from "@/lib/solverGradingMeta";
 import { DC_BOARD, DC_SUBJECT, isDcId, loadDcPaper, withDcLibrary } from "@/lib/dcPapers";
@@ -119,6 +120,28 @@ async function paperRefusal(session, extractionUrl, asked) {
   return NextResponse.json({ error: "This paper is not part of your courses." }, { status: 403 });
 }
 
+// TKT-0455: past-paper and solved-paper lists and files from the private dataset (lib/solverFiles.js), narrowed by the same enrollment rule. null = ask the PC.
+async function cloudPapers(req, session, subPath) {
+  const search = new URL(req.url).search;
+  const mine = async (list) => (session.userType === "Management" ? list : filterLibraryByEnrollment(list, await enrolledSubjectKeys(session.userId)));
+  if (PAPER_LISTS.includes(subPath)) {
+    const list = await fileStore.list(subPath);
+    return list ? NextResponse.json(await mine(list)) : null;
+  }
+  if (!CLOUD_FILE_ROUTES.has(subPath)) return null;
+  const asked = paperAsked(subPath, search);
+  const list = asked?.id ? await fileStore.list(asked.list) : null;
+  if (!list || !libraryHas(list, asked.id)) return null;
+  if (!libraryHas(await mine(list), asked.id)) return NextResponse.json({ error: "This paper is not part of your courses." }, { status: 403 });
+  const path = await fileStore.fileFor(subPath, asked.id, new URLSearchParams(search).get("kind"));
+  const file = path ? await fileStore.open(path, subPath === "yearly-audio" ? req.headers.get("range") : null) : null;
+  if (!file) return null;
+  if (file.url) return new NextResponse(null, { status: 302, headers: { Location: file.url, "Cache-Control": "private, no-store" } });
+  const headers = { "Content-Type": subPath === "yearly-audio" ? "audio/mpeg" : "application/pdf", "Cache-Control": "private, no-store" };
+  for (const h of ["content-length", "content-range", "accept-ranges"]) if (file.res.headers.get(h) && !file.res.headers.get("content-encoding")) headers[h] = file.res.headers.get(h);
+  return new NextResponse(file.res.body, { status: file.res.status, headers });
+}
+
 // TKT-0445: only a teacher or Management may list self-marked papers and save a check.
 const isChecker = (session) => session.userType === "Teacher" || session.userType === "Management";
 
@@ -164,6 +187,11 @@ export async function GET(req, { params }) {
   // TKT-0455: how the website's own grader is doing (per server instance). ?source=pc asks the PC service instead.
   if ((await params).path.join("/") === "grading-health" && new URL(req.url).searchParams.get("source") !== "pc") {
     return NextResponse.json(getSharedGrading().grader.healthReport());
+  }
+
+  {
+    const cloud = await cloudPapers(req, session, (await params).path.join("/"));
+    if (cloud) return cloud;
   }
 
   const extractionUrl = await memoExtractionUrl();
