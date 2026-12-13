@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file. See [commit
 ## [Unreleased]
 
 ### Fixed
+- Whiteboard: the board gallery now appears at once, with no flash of a board first. It no longer shows a board name, save status, board buttons or "Back to the board", and picking the board you came from returns to it as you left it.
 - Whiteboard: opening it from the dashboard shows the board gallery first. Back on a board returns to the gallery, and Back again leaves, with both the page button and the browser's.
 - Whiteboard: the report camera button now shows on the board gallery as well as on the drawing screen.
 - Drawing with a stylus: a palm or finger resting on the sheet no longer leaves marks or swallows the pen stroke (handwritten answers and annotations).

@@ -43,6 +43,18 @@ def main():
             out["reload_stays_on_board"] = not gal() and "#" in pg.url
             pg.click("#back"); out["after_reload_back_to_gallery"] = on_gallery()
             pg.go_back(); out["then_dashboard"] = left()
+            # TKT-0565 / TKT-0566: the gallery is the first thing drawn, with no board chrome, and the board comes back as it was left
+            c.add_init_script("window.__first = null; new MutationObserver(function (m, o) { if (document.getElementById('gal') && document.body) { requestAnimationFrame(function () { if (window.__first === null) window.__first = document.body.classList.contains('gal') }); o.disconnect() } }).observe(document, {childList: true, subtree: true})")
+            def slow(route): time.sleep(1.5); route.continue_()
+            pg.route("**/api/wb/list", slow)
+            pg.goto(W.BASE + "/whiteboard.html", wait_until="domcontentloaded"); pg.wait_for_function("window.__first !== null")
+            out["gallery_first_frame"] = pg.evaluate("window.__first")
+            pg.wait_for_function(ready, timeout=60000); pg.wait_for_timeout(2000); pg.unroute("**/api/wb/list")
+            out["no_board_chrome"] = all(not pg.locator(sel).is_visible() for sel in ("#name", "#st", "#bSave", "#bBoards")) and pg.locator("text=Back to the board").count() == 0 and pg.locator("#back").is_visible()
+            open_card(); pg.evaluate("view.x = 1234; view.y = 567; view.z = 1.75; draw()"); pg.click("#back"); on_gallery()
+            pg.evaluate("() => { window.__loads = 0; const l = load; load = b => { window.__loads++; return l(b) } }")
+            pg.locator("#galG .gc.on").click(); pg.wait_for_function("!document.body.classList.contains('gal')")
+            out["same_board_no_reload"] = pg.evaluate("window.__loads === 0 && view.x === 1234 && view.z === 1.75")
             out["errors"] = errors[:3]
             br.close()
     finally:

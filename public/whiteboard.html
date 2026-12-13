@@ -61,6 +61,8 @@ select{background:var(--pn);border:1px solid var(--line);border-radius:4px;paddi
 
 /* TKT-0558: opening gallery of the person's boards */
 #gal{position:fixed;inset:48px 0 0 0;z-index:70;background:var(--bg);display:none;flex-direction:column}body.gal #gal{display:flex}
+/* TKT-0566: on the gallery no single board is open, so its name, save status and buttons are not shown. */
+body.gal #name,body.gal #st,body.gal #sess,body.gal #top .tb{display:none!important}
 #gal .gh{display:flex;gap:10px;align-items:center;padding:12px 16px;background:var(--pn);border-bottom:1px solid var(--line);flex-wrap:wrap}#gal h2{margin:0;font:500 18px Roboto,Arial;flex:1;min-width:160px}
 #gal input{padding:8px 10px;border:1px solid var(--line);border-radius:6px;font:14px Roboto,Arial;min-width:180px}#gal .gh button{padding:8px 14px;border:1px solid var(--line);border-radius:6px;background:var(--pn);font:500 14px Roboto,Arial;cursor:pointer}#gal .gh button.p{background:var(--acc);color:#fff;border-color:var(--acc)}
 #gal .gg{padding:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;overflow:auto;flex:1;align-content:start}
@@ -214,7 +216,7 @@ body.shr #bBoards,body.shr #bTpl,body.shr #bNew,body.shr #bImp,body.shr #side{di
 <div id="modal" class="modal" role="dialog" aria-modal="true"><div class="box" id="mbox"></div></div>
 <img id="printImg" alt="Board print preview">
 <input type="file" id="fimg" accept="image/*,video/*,audio/*,application/pdf,.pdf" multiple hidden><input type="file" id="fjson" accept=".json,application/json" hidden><input type="file" id="fcsv" accept=".csv,.tsv,text/csv,text/plain" hidden>
-<div id="gal" role="dialog" aria-label="Your whiteboards"><div class="gh"><h2>Your whiteboards</h2><input id="galQ" type="search" placeholder="Search boards" aria-label="Search boards"><button id="galNew" class="p">New board</button><button id="galClose">Back to the board</button></div><div class="gg" id="galG"></div></div>
+<div id="gal" role="dialog" aria-label="Your whiteboards"><div class="gh"><h2>Your whiteboards</h2><input id="galQ" type="search" placeholder="Search boards" aria-label="Search boards"><button id="galNew" class="p">New board</button></div><div class="gg" id="galG"></div></div>
 <script>
 const ME=(()=>{try{return JSON.parse(localStorage.getItem("dcp1_user")||"null")}catch(e){return null}})();
 /* TKT-0533: ?share=<token> opens one shared board; an "anyone" link needs no login, so a signed-out person is not sent away (the share boot decides) */
@@ -1212,24 +1214,31 @@ function galCards(L,q){const g=$("galG");g.innerHTML="";const f=L.filter(b=>!q||
   d.innerHTML='<div class="gt"></div><div class="gi"><div class="n"><b></b><small></small></div><button title="Duplicate board" aria-label="Duplicate board"><svg class="ic"><use href="#i-copy"/></svg></button><button title="Delete board" aria-label="Delete board"><svg class="ic"><use href="#i-trash"/></svg></button></div>';
   const gt=d.firstChild;if(th){const im=document.createElement("img");im.alt="";im.src=th;gt.appendChild(im)}else gt.textContent=(b.n||0)+" items";
   d.querySelector("b").textContent=b.name||"Untitled board";d.querySelector("small").textContent=(b.n||0)+" items · "+new Date(b.updated).toLocaleDateString();
-  d.onclick=()=>openBoard(b.id).then(closeGallery);const bt=d.querySelectorAll("button");bt[0].onclick=e=>{e.stopPropagation();dup(b.id);setTimeout(refreshGallery,1200)};bt[1].onclick=e=>{e.stopPropagation();del(b.id,b.name);setTimeout(refreshGallery,1200)};g.appendChild(d)})}
+  d.onclick=()=>pickBoard(b.id);const bt=d.querySelectorAll("button");bt[0].onclick=e=>{e.stopPropagation();dup(b.id);setTimeout(refreshGallery,1200)};bt[1].onclick=e=>{e.stopPropagation();del(b.id,b.name);setTimeout(refreshGallery,1200)};g.appendChild(d)})}
 function refreshGallery(){if(!document.body.classList.contains("gal"))return;listBoards().then(L=>galCards(L,($("galQ").value||"").trim().toLowerCase()))}
-function showGallery(){document.body.classList.add("gal");$("galQ").value="";refreshGallery();setTimeout(()=>$("galQ").focus(),50)}
+let picked=false; // a card or New board was chosen while the start-up board was still loading
+// The board already in memory is shown as it was left (same place, same zoom) with nothing to load.
+function pickBoard(id){picked=true;if(board&&ready&&board.id===id){closeGallery();return Promise.resolve()}return openBoard(id).then(closeGallery)}
+function localCards(){const g=$("galG");if(g.querySelector(".gc"))return;g.innerHTML='<div class="ge">Loading your boards…</div>';idbAll().then(a=>{if(a.length&&!g.querySelector(".gc"))galCards(a.map(b=>({id:b.id,name:b.name,updated:b.updated,n:(b.objs||[]).length})).sort((x,y)=>y.updated-x.updated),"")}).catch(()=>{})}
+function showGallery(){document.body.classList.add("gal");$("galQ").value="";localCards();refreshGallery();setTimeout(()=>$("galQ").focus(),50)}
 const galState=()=>history.replaceState({wb:"gal"},"",location.pathname+location.search),boardState=()=>history.pushState({wb:"board"},"","#"+board.id);
 function openGallery(){if(NAV){if(history.state&&history.state.wb==="board"){history.back();return}if(!history.state||history.state.wb!=="gal")history.pushState({wb:"gal"},"",location.pathname+location.search)}showGallery()}
 function closeGallery(){document.body.classList.remove("gal");if(NAV&&board&&history.state&&history.state.wb==="gal")boardState()}
 addEventListener("popstate",e=>{if(!NAV||!e.state)return;if(e.state.wb==="gal"){persist(false).then(showGallery,showGallery);return}document.body.classList.remove("gal");const id=location.hash.slice(1);if(id&&board&&id!==board.id)openBoard(id)});
-$("galQ").oninput=refreshGallery;$("galClose").onclick=closeGallery;$("galNew").onclick=()=>persist(false).then(()=>newBoard()).then(()=>{closeGallery();renderList()});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("gal")){closeGallery();e.stopPropagation()}},true);
+$("galQ").oninput=refreshGallery;$("galNew").onclick=()=>(picked=true,persist(false)).then(()=>newBoard()).then(()=>{closeGallery();renderList()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("gal")){if(ready)closeGallery();e.stopPropagation()}},true);
 (function boot(){if(SHARE){bootShared();return}let want=(location.hash||"").slice(1);const hadHash=!!want;try{want=want||localStorage.getItem("wb_last_"+UID)||""}catch(e){}
  // TKT-0449: ?note=<id> opens a DC Note. The first time it becomes the person's own board (a copy they can write on); later visits reopen that copy.
  const NOTE=/^[A-Za-z0-9_-]{1,40}$/.test(QS.get("note")||"")?QS.get("note"):"";
  if(NOTE){let mine="";try{mine=localStorage.getItem("wb_note_"+UID+"_"+NOTE)||""}catch(e){}
   const fresh=()=>fetch("/api/dcnotes?id="+NOTE).then(r=>{if(!r.ok)throw new Error("note "+r.status);return r.json()}).then(b=>{b.id=uid()+uid();b.updated=Date.now();load(b);fit();try{localStorage.setItem("wb_note_"+UID+"_"+NOTE,b.id)}catch(e){}return persist(true)});
   (mine?fetchBoard(mine).then(b=>b?load(b):fresh()):fresh()).then(()=>{props();draw()}).catch(e=>toast("Could not open the note: "+e));return}
- let had=false;sessionBoards().then(L=>{had=L.length>0;const id=SESSION?(L[0]&&L[0].id):(L.some(b=>b.id===want)?want:(L[0]&&L[0].id));if(id)return fetchBoard(id).then(b=>{if(b)load(b);else return newBoard()});return newBoard()}).then(()=>{props();draw();if(!NAV||(history.state&&history.state.wb==="board"))return;
-  if(history.state&&history.state.wb==="gal"){showGallery();return}
-  galState();if(!hadHash&&had){showGallery();return}boardState()}).catch(e=>{toast("Could not load board: "+e)})})();
+ // Someone who has used a board here gets the gallery straight away; on a new device it goes up as soon as the list shows there are boards.
+ const toGal=NAV&&(history.state?history.state.wb==="gal":!hadHash),putUp=()=>{galState();showGallery()};
+ if(toGal&&(want||history.state))putUp();
+ let had=false;sessionBoards().then(L=>{had=L.length>0;if(toGal&&had&&!document.body.classList.contains("gal"))putUp();const id=SESSION?(L[0]&&L[0].id):(L.some(b=>b.id===want)?want:(L[0]&&L[0].id));if(picked)return;if(id)return fetchBoard(id).then(b=>{if(picked)return;if(b)load(b);else return newBoard()});const made=newBoard();closeGallery();return made}).then(()=>{if(picked)return;props();draw();if(!NAV||(history.state&&history.state.wb==="board"))return;
+  if(history.state&&history.state.wb==="gal"){if(!had)closeGallery();return} // a first visit has nothing to choose from
+  galState();boardState()}).catch(e=>{toast("Could not load board: "+e)})})();
 props();
 </script><script>
 // TKT camera: the same report box as the rest of the portal, shown over the board in a frame. The picture is the board as it is on screen.
