@@ -8,7 +8,7 @@ import { DataTable, type Column } from "@/ui2/components/DataTable";
 import { Field, TextArea, TextInput } from "@/ui2/components/Field";
 import { Skeleton } from "@/ui2/components/Skeleton";
 import { ApiError } from "@/ui2/queries/client";
-import { getQuestionImage, getQuestionResponses, loadSelfMarked, saveTeacherCheck } from "@/ui2/queries/solver";
+import { getQuestionImage, getQuestionResponses, handwritingUrl, loadSelfMarked, saveTeacherCheck } from "@/ui2/queries/solver";
 import { checkSelfMark } from "./selfMarkLogic";
 import { buildCheckBody, initialEdits, latestCheck, selfRows, totalsOf, type CheckEdit } from "./teacherCheckLogic";
 import type { SelfMarkedItem } from "./solverTypes";
@@ -105,7 +105,9 @@ function CheckOne({ item, title, onBack }: { item: SelfMarkedItem; title: string
             </div>
             <div>
               <span className="u2-muted">Student&apos;s answer</span>
-              <pre className="u2-selfmark__answer">{x.answer.trim() || "No answer written."}</pre>
+              {/* eslint-disable-next-line @next/next/no-img-element -- the student's own drawing, served only to them and their teachers */}
+              {x.image && <img className="u2-hw__img" src={handwritingUrl(x.image)} alt={`Handwritten answer to question ${x.q}`} loading="lazy" />}
+              {(x.answer.trim() || !x.image) && <pre className="u2-selfmark__answer">{x.answer.trim() || "No answer written."}</pre>}
             </div>
             <p><strong>Student gave {x.awarded} / {x.available}.</strong> {x.note ? <span>Comment: {x.note}</span> : <span className="u2-muted">No comment.</span>}</p>
             {prev && <p className="u2-muted">Earlier check: {prev.awarded} / {prev.available}. {prev.remark}</p>}

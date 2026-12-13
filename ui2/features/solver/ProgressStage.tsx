@@ -10,7 +10,8 @@ import { Combobox } from "@/ui2/components/Combobox";
 import { DataTable, type Column } from "@/ui2/components/DataTable";
 import { Field } from "@/ui2/components/Field";
 import { ApiError } from "@/ui2/queries/client";
-import { getQuestionImage, getQuestionResponses, loadProgress } from "@/ui2/queries/solver";
+import { SELF_PREFIX } from "./teacherCheckLogic";
+import { getQuestionImage, getQuestionResponses, handwritingUrl, loadProgress } from "@/ui2/queries/solver";
 import { LineChart, type Series } from "./Charts";
 import { buildBarModel } from "./mistakeBars";
 import { Feedback } from "./Feedback";
@@ -185,7 +186,7 @@ function Answers({ account, attemptId, paperId }: { account: string; attemptId: 
           <div key={n} role="listitem" className="u2-ans__item">
             <div className="u2-ans__row">
               <strong>{n}</strong>
-              <span className="u2-ans__val">{written ? <span className="u2-muted">{r.student_answer ? "Written answer (see feedback)" : "—"}</span> : r.student_answer || "—"}{r.flagged && <span title="You flagged this question while answering"> 🚩</span>}</span>
+              <span className="u2-ans__val">{written ? <span className="u2-muted">{r.student_answer_image ? "Handwritten answer (see feedback)" : r.student_answer ? "Written answer (see feedback)" : "—"}</span> : r.student_answer || "—"}{r.flagged && <span title="You flagged this question while answering"> 🚩</span>}</span>
               <span className="u2-ans__val">{written ? "—" : r.correct_answer || "—"}</span>
               <Badge kind={v.kind}>{v.text}</Badge>
               <span className="u2-rowactions u2-push">
@@ -206,7 +207,7 @@ function Answers({ account, attemptId, paperId }: { account: string; attemptId: 
             {written && (
               <details className="u2-ans__more">
                 <summary>Feedback</summary>
-                <Feedback answer={r.student_answer} correctAnswer={r.correct_answer ?? undefined} lineFeedback={r.line_feedback} markBreakdown={r.mark_breakdown} styleChecklist={r.style_checklist} fullMarkAnswer={r.full_mark_answer} />
+                <Feedback answer={r.student_answer} answerImage={r.student_answer_image ? handwritingUrl(r.student_answer_image) : undefined} answerLabel={r.remark?.startsWith(SELF_PREFIX) ? "Your typed answer" : undefined} correctAnswer={r.correct_answer ?? undefined} lineFeedback={r.line_feedback} markBreakdown={r.mark_breakdown} styleChecklist={r.style_checklist} fullMarkAnswer={r.full_mark_answer} />
               </details>
             )}
           </div>

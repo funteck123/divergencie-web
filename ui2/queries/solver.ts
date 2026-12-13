@@ -85,6 +85,10 @@ export async function postAttempt(a: { accountId: string; accountName: string; m
 /** Saving mistakes never blocks the result screen: a failure is swallowed, as in classic. */
 export const postMistakes = (b: { accountId: string; accountName: string; subject: string; chapter: string | null; paperId: string; results: unknown[]; attemptId: string | null }) =>
   b.results.length === 0 ? Promise.resolve() : apiFetch("/api/mcq/mistakes", { method: "POST", body: b }).then(() => undefined, () => undefined);
+/** TKT-0563: keeps the picture of one handwritten answer. null when it could not be saved: the marks are saved all the same. */
+export const saveHandwriting = (b: { accountId: string; paperId: string; questionNumber: string; attemptId: string | null; image: string }) =>
+  apiFetch<{ path: string }>("/api/solver-handwriting", { method: "POST", body: b, retry: true }).then((r) => r.path, () => null);
+export const handwritingUrl = (path: string) => `/api/solver-handwriting?path=${encodeURIComponent(path)}`;
 export const getMistakes = (account: string, subject: string) =>
   apiFetch<{ mistakes?: { paperId: string; subject: string; chapter: string | null; questionNumber: string | number }[] }>(`/api/mcq/mistakes?account=${encodeURIComponent(account)}&subject=${encodeURIComponent(subject)}`);
 

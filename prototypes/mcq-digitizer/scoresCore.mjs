@@ -10,6 +10,7 @@
 // than failing.
 // Shared by the Question Solver service (scores.mjs adds its own env loading) and by the website (lib/solverScores.js), TKT-0455.
 // It has no file or env access of its own: the caller gives it a database client with setScoresClient().
+import { ownsHandwritingPath } from "../../lib/solverHandwritingPaths.mjs";
 import { mistakeBucket } from "./paperLabel.mjs";
 
 const TABLE = "mcq_attempts";
@@ -325,6 +326,8 @@ export async function recordQuestionResults({ accountId, accountName, subject, c
         style_checklist: Array.isArray(r.styleChecklist) ? r.styleChecklist : null,
         low_confidence: Boolean(r.lowConfidence),
         flagged: Boolean(r.flagged),
+        // TKT-0563: only a path inside this account's own folder is kept, so a row can never point at someone else's drawing.
+        student_answer_image: ownsHandwritingPath(accountId, r.studentAnswerImage) ? r.studentAnswerImage : null,
         // MCQ's own correction: line_feedback (structured Test mode) already
         // carries a correctAlternative per wrong step, but a plain MCQ result
         // never had anywhere to show what the actually-correct letter was --
@@ -344,7 +347,7 @@ export async function getQuestionResponsesForAttempt(accountId, attemptId) {
   const c = requireClient();
   const { data, error } = await c
     .from(RESPONSES_TABLE)
-    .select("question_number, student_answer, marks_awarded, marks_available, remark, line_feedback, mark_breakdown, full_mark_answer, style_checklist, low_confidence, flagged, correct_answer")
+    .select("question_number, student_answer, marks_awarded, marks_available, remark, line_feedback, mark_breakdown, full_mark_answer, style_checklist, low_confidence, flagged, correct_answer, student_answer_image")
     .eq("account_id", accountId)
     .eq("attempt_id", attemptId)
     .order("question_number", { ascending: true });

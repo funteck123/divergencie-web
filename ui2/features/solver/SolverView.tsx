@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type Rea
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/ui2/components/Button";
 import type { SessionUser } from "@/ui2/components/RequireUser";
-import { digitizeUpload, fetchAndDigitize, getMistakes, getPaper, gradeStructured, loadMyAttempts, loadStructured, postAttempt, postMistakes, yearlyDigitizeMcq } from "@/ui2/queries/solver";
+import { digitizeUpload, fetchAndDigitize, getMistakes, getPaper, gradeStructured, loadMyAttempts, loadStructured, postAttempt, postMistakes, saveHandwriting, yearlyDigitizeMcq } from "@/ui2/queries/solver";
 import { LibraryStage, type PickedPaper } from "./LibraryStage";
 import { ProgressStage } from "./ProgressStage";
 import { MiniTracker } from "./MiniTracker";
@@ -13,7 +13,7 @@ import { solverLibraryQuery } from "./bundleQuery";
 import { TeacherCheckStage } from "./TeacherCheckStage";
 import { QuizStage, type GradingStatus } from "./QuizStage";
 import { LocalAnnotStore } from "@/ui2/components/annotate";
-import { INK_STORE_BYTES, PAGE_ASPECT, SHEET_SCOPE, forgetInk, hasSavedInk, hashMarks, inkDocKey, pagesKey, renderInkPng, type InkAnswer } from "./handwritingExport";
+import { INK_STORE_BYTES, MAX_PAGES, PAGE_ASPECT, SHEET_SCOPE, forgetInk, hasSavedInk, hashMarks, inkDocKey, pagesKey, renderInkPng, type InkAnswer } from "./handwritingExport";
 import { ExamEndedStage, SelfMarkStage } from "./SelfMarkStage";
 import { checkSelfMark, selfMarkRemark, selfMarkTotals } from "./selfMarkLogic";
 import { ResultsStage, type Results } from "./ResultsStage";
@@ -246,7 +246,7 @@ export function SolverView({ user }: { user: SessionUser }) {
       const marks = (await store.load(key))[SHEET_SCOPE] ?? [];
       if (!marks.length) continue;
       let pages = 1;
-      try { const n = Number(window.localStorage.getItem(pagesKey(key))); if (n >= 1 && n <= 3) pages = n; } catch { /* default */ }
+      try { const n = Number(window.localStorage.getItem(pagesKey(key))); if (n >= 1 && n <= MAX_PAGES) pages = n; } catch { /* default */ }
       found[it.questionNumber] = { marks, aspect: PAGE_ASPECT * pages, sig: hashMarks(marks) };
     }
     if (Object.keys(found).length) setInk((m) => ({ ...found, ...m }));
@@ -264,6 +264,20 @@ export function SolverView({ user }: { user: SessionUser }) {
   }
 
   // ---- written answers ------------------------------------------------------------------------------------------
+  /** TKT-0563: stores the pictures of the drawn answers and gives their paths by question number. `failed` counts the ones that could not be stored. */
+  async function keepDrawings(qs: readonly string[], attemptId: string | null) {
+    const paths: Record<string, string> = {};
+    let failed = 0;
+    for (const q of qs) {
+      const drawn = ink[q];
+      if (!drawn || !paper?.meta) continue;
+      const png = await renderInkPng(drawn).catch(() => null);
+      const path = png ? await saveHandwriting({ accountId: account, paperId: paper.meta.paperId, questionNumber: q, attemptId, image: png }) : null;
+      if (path) paths[q] = path; else failed += 1;
+    }
+    return { paths, note: failed ? ` ${failed} drawing${failed === 1 ? "" : "s"} could not be saved.` : "" };
+  }
+
   async function gradeOne(q: string) {
     const text = (quiz.texts[q] ?? "").trim();
     const drawn = ink[q];
@@ -355,9 +369,10 @@ export function SolverView({ user }: { user: SessionUser }) {
       setSaveStatus("Saving your score…");
       try {
         const attemptId = await saveAttempt({ accountId: account, accountName: user.Name, meta: paper.meta, mode: "test", score: correct, totalQuestions: gradable.length, timeTakenSeconds: quiz.elapsed });
-        const items = gradable.map((g) => ({ questionNumber: g.questionNumber, verdict: isFullMarks(g) ? "correct" : "incorrect", studentAnswer: g.studentAnswerVerbatim, marksAwarded: g.marksAwarded, marksAvailable: g.marksAvailable, remark: g.remark, lineFeedback: g.lineFeedback, markBreakdown: g.markBreakdown, styleChecklist: g.styleChecklist, fullMarkAnswer: g.fullMarkAnswer, lowConfidence: g.lowConfidence }));
+        const kept = await keepDrawings(gradable.map((g) => g.questionNumber), attemptId);
+        const items = gradable.map((g) => ({ studentAnswerImage: kept.paths[g.questionNumber], questionNumber: g.questionNumber, verdict: isFullMarks(g) ? "correct" : "incorrect", studentAnswer: g.studentAnswerVerbatim ?? (kept.paths[g.questionNumber] ? "" : undefined), marksAwarded: g.marksAwarded, marksAvailable: g.marksAvailable, remark: g.remark, lineFeedback: g.lineFeedback, markBreakdown: g.markBreakdown, styleChecklist: g.styleChecklist, fullMarkAnswer: g.fullMarkAnswer, lowConfidence: g.lowConfidence }));
         await postMistakes({ accountId: account, accountName: user.Name, subject: paper.meta.subject, chapter: paper.meta.chapter, paperId: paper.meta.paperId, results: mistakeResults(items), attemptId });
-        setSaveStatus("Score saved to your progress history.");
+        setSaveStatus(`Score saved to your progress history.${kept.note}`);
       } catch (e) {
         setSaveStatus(`Couldn't save this score to your progress history (${msg(e)}).`);
       }
@@ -380,11 +395,12 @@ export function SolverView({ user }: { user: SessionUser }) {
     setSaveStatus("Saving your marks…");
     try {
       const attemptId = await saveAttempt({ accountId: account, accountName: user.Name, meta: paper.meta, mode: "test", score: t.fullMarks, totalQuestions: t.marked, timeTakenSeconds: quiz.elapsed });
-      const items = graded.map((g) => ({ questionNumber: g.questionNumber, verdict: g.marksAwarded === g.marksAvailable ? "correct" : "incorrect", studentAnswer: g.studentAnswerVerbatim ?? "", marksAwarded: g.marksAwarded, marksAvailable: g.marksAvailable, remark: g.remark }));
+      const kept = await keepDrawings(graded.map((g) => g.questionNumber), attemptId);
+      const items = graded.map((g) => ({ studentAnswerImage: kept.paths[g.questionNumber], questionNumber: g.questionNumber, verdict: g.marksAwarded === g.marksAvailable ? "correct" : "incorrect", studentAnswer: g.studentAnswerVerbatim ?? "", marksAwarded: g.marksAwarded, marksAvailable: g.marksAvailable, remark: g.remark }));
       await postMistakes({ accountId: account, accountName: user.Name, subject: paper.meta.subject, chapter: paper.meta.chapter, paperId: paper.meta.paperId, results: mistakeResults(items), attemptId });
       clearSave(account, paper.meta.paperId);
       forgetInk(structured.map((i) => inkDocKey(account, paper.meta?.paperId ?? "upload", i.questionNumber)));
-      setSaveStatus("Your marks are saved to your progress history, marked as self-marked.");
+      setSaveStatus(`Your marks are saved to your progress history, marked as self-marked.${kept.note}`);
     } catch (e) {
       setSaveStatus(`Couldn't save your marks yet (${msg(e)}). They are kept on this device.`);
     }

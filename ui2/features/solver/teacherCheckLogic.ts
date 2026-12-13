@@ -6,14 +6,14 @@ import type { QuestionResponse } from "./solverTypes";
 export const SELF_PREFIX = "Self-marked by the student";
 export const CHECK_PREFIX = "Teacher check by ";
 
-export interface SelfRow { q: string; answer: string; awarded: number; available: number; note: string }
+export interface SelfRow { q: string; answer: string; awarded: number; available: number; note: string; image?: string }
 export interface CheckEdit { awarded: string; outOf: string; comment: string }
 
 /** The student's own marked answers of an attempt, in paper order, with the note they wrote. */
 export function selfRows(responses: readonly QuestionResponse[]): SelfRow[] {
   return responses
     .filter((r) => (r.remark ?? "").startsWith(SELF_PREFIX) && r.marks_awarded != null && r.marks_available != null)
-    .map((r) => ({ q: r.question_number, answer: r.student_answer ?? "", awarded: r.marks_awarded as number, available: r.marks_available as number, note: /Note: (.*)$/s.exec(r.remark ?? "")?.[1]?.trim() ?? "" }))
+    .map((r) => ({ q: r.question_number, answer: r.student_answer ?? "", awarded: r.marks_awarded as number, available: r.marks_available as number, note: /Note: (.*)$/s.exec(r.remark ?? "")?.[1]?.trim() ?? "", image: r.student_answer_image ?? undefined }))
     .sort((a, b) => naturalQuestionSort(a.q, b.q));
 }
 

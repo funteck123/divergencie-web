@@ -11,6 +11,7 @@ All notable changes to this project will be documented in this file. See [commit
 - The classic UI is discontinued (owner decision, 5 Dec 2026): no new features there, every classic dashboard shows a notice, and the rule is written in README.md, AGENTS.md and docs/classic-ui-discontinued.md. Nothing is deleted yet and no end date is set. Last classic addition: the "DC Study Resources" button (TKT-0509).
 
 ### Added
+- Handwritten answers are now kept with a finished test: the drawing shows in My attempts and on the teacher's self-marked check. Stored in a private bucket; only the student, teachers and Management can open it (TKT-0563). Needs the `student_answer_image` column (applied 14 Dec 2026).
 - Question Solver test mode: written answers on topical worksheets can be drawn by hand (Type or Handwrite); the drawing is sent to the grader as a picture, and the feedback shows what was read and an improved version of the answer. Drawings stay on the device for now (TKT-0563).
 - Question Solver paper list, subject table and paper titles now answer without the PC (saved library plus the Hugging Face index); new `/api/solver-titles` route replaces the title lookup (TKT-0455).
 - Topical theory and practical papers now load and grade on the website itself, from a private picture store on Hugging Face (1,709 papers), with the free Gemini and OpenRouter keys, so answers are marked with the PC off; yearly papers, the paper list and PDFs still use the PC (TKT-0455).

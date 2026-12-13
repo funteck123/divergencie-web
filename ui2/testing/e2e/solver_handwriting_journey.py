@@ -43,6 +43,7 @@ def run(kind):
     library = {"CIE": {"Physics": {"Paper 4 Theory": [{"qpId": "qp4", "msId": "ms4", "title": "1 Motion Q"}]}}}
     paper = {"questions": [{"questionNumber": "1", "image": IMG}, {"questionNumber": "2", "image": IMG}], "answers": [{"questionNumber": "1", "image": IMG}, {"questionNumber": "2", "image": IMG}]}
     def h(m, p, b, st):
+        if p.startswith("/api/solver-handwriting"): return 200, {"path": f"STU-TEST/att-test/qp4__{b.get('questionNumber')}__0123456789ab.png"}
         if p.startswith("/api/mcq/library"): return 200, library
         if p.startswith("/api/mcq/subject-meta"): return 200, {"CIE": {"Physics": {"mcqComponent": "Paper 2 MCQ"}}}
         if p.startswith("/api/solver-titles"): return 200, {"titles": {"qp4": "1 Motion Q"}, "subjects": {}}
@@ -55,7 +56,7 @@ def run(kind):
         if p.startswith("/api/mcq/leaderboard"): return 200, {"overall": [], "bySubject": {}, "byChapter": {}, "byPaper": {}}
     with Session(user=stu, state={}, width=412 if phone else 1280, height=915 if phone else 900, touch=phone) as s:
         pg = s.page; pg.on("dialog", lambda d: d.accept())
-        s.on(r"^/api/(mcq|solver-titles)", h)
+        s.on(r"^/api/(mcq|solver-titles|solver-handwriting)", h)
         def open_paper():
             s.goto("/v2/question-solver")
             pg.get_by_role("combobox").first.wait_for(timeout=60000)
@@ -150,7 +151,9 @@ def run(kind):
         pg.screenshot(path=f"{SHOT}-{kind}-3-results.png")
         mp = [b for m, p, b in s.calls if p.startswith("/api/mcq/mistakes")]
         q1 = [r for r in (mp[-1]["results"] if mp else []) if str(r["questionNumber"]) == "1"]
-        step("the saved result holds the transcript, not the picture", q1 and q1[0].get("studentAnswer") == "v = d / t = 4 / 2 = 2" and "studentAnswerImage" not in json.dumps(mp[-1]), str(q1[:1])[:160])
+        up = [b for m, p, b in s.calls if p.startswith("/api/solver-handwriting")]
+        step("the drawing is uploaded once, as a PNG, under the new attempt", len(up) == 1 and up[0]["image"].startswith("data:image/png;base64,") and up[0]["attemptId"] == "att-test", str(len(up)))
+        step("the saved result holds the transcript and the drawing's path, not the picture", bool(q1) and q1[0].get("studentAnswer") == "v = d / t = 4 / 2 = 2" and str(q1[0].get("studentAnswerImage", "")).endswith(".png") and "data:image" not in json.dumps(mp[-1]), str(q1[:1])[:160])
         left = pg.evaluate("() => Object.keys(localStorage).filter(k => k.startsWith('u2annot:solver-hw')).length")
         step("the saved ink is forgotten once the score is saved", left == 0, str(left))
         step("no sideways scroll", s.hscroll() <= 1, str(s.hscroll()))
@@ -159,7 +162,7 @@ def run(kind):
     # ---- reload keeps the ink, and a resumed attempt is graded from it ----
     with Session(user=stu, state={}, width=412 if phone else 1280, height=915 if phone else 900, touch=phone) as s:
         pg = s.page; pg.on("dialog", lambda d: d.accept())
-        s.on(r"^/api/(mcq|solver-titles)", h)
+        s.on(r"^/api/(mcq|solver-titles|solver-handwriting)", h)
         def open2():
             s.goto("/v2/question-solver")
             pg.get_by_role("combobox").first.wait_for(timeout=60000)
@@ -187,7 +190,7 @@ def run(kind):
 
     with Session(user=stu, state={}, width=412 if phone else 1280, height=915 if phone else 900, touch=phone) as s:
         pg = s.page; pg.on("dialog", lambda d: d.accept())
-        s.on(r"^/api/(mcq|solver-titles)", h)
+        s.on(r"^/api/(mcq|solver-titles|solver-handwriting)", h)
         s.goto("/v2/question-solver")
         pg.get_by_role("combobox").first.wait_for(timeout=60000)
         pg.get_by_role("combobox").nth(2).click(); pg.get_by_role("option", name="Paper 4 Theory", exact=True).click()

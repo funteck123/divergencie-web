@@ -182,7 +182,7 @@ export function mistakeResults<T extends MistakeItem>(items: readonly T[]) {
     .filter((r) => r.verdict === "correct" || r.verdict === "incorrect")
     .map((r) => {
       const out: Record<string, unknown> = { questionNumber: r.questionNumber, correct: r.verdict === "correct" };
-      if (r.studentAnswer !== undefined) for (const k of ["studentAnswer", "marksAwarded", "marksAvailable", "remark", "lineFeedback", "markBreakdown", "styleChecklist", "fullMarkAnswer", "lowConfidence", "flagged", "correctAnswer"]) out[k] = r[k];
+      if (r.studentAnswer !== undefined) for (const k of ["studentAnswer", "marksAwarded", "marksAvailable", "remark", "lineFeedback", "markBreakdown", "styleChecklist", "fullMarkAnswer", "lowConfidence", "flagged", "correctAnswer", "studentAnswerImage"]) out[k] = r[k];
       return out;
     });
 }
