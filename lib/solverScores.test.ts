@@ -17,6 +17,7 @@ vi.mock("../prototypes/mcq-digitizer/scoresCore.mjs", () => ({
   getUnresolvedMistakes: h.rec("getUnresolvedMistakes", [{ questionNumber: 3 }]), getQuestionResponsesForAttempt: h.rec("getQuestionResponsesForAttempt", [{ q: 1 }]),
   recordAttempt: h.rec("recordAttempt", { id: "A1" }), recordQuestionResults: h.rec("recordQuestionResults", undefined),
 }));
+vi.mock("./db.js", () => ({ readCollections: async () => ({ users: [] }) }));
 import { scoresReply } from "./solverScores";
 
 const stu = { userId: "STU-1", userType: "Student" };
@@ -24,6 +25,13 @@ const mgmt = { userId: "MGT-1", userType: "Management" };
 beforeEach(() => { calls.length = 0; fail.next = null; });
 
 describe("scoresReply", () => {
+  it("refuses another student's attempt list, mistakes and answers, and reads nothing", async () => {
+    for (const [path, query] of [["progress", "?account=STU-2"], ["mistakes", "?account=STU-2"], ["question-responses", "?account=STU-2&attemptId=A1"]]) {
+      expect((await scoresReply("GET", stu, path as string, query as string, ""))?.status).toBe(403);
+    }
+    expect(calls).toEqual([]);
+    expect((await scoresReply("GET", stu, "mistakes/chart", "?account=STU-2", ""))?.status).toBe(200);
+  });
   it("leaves every other path to the Question Solver service", async () => {
     expect(await scoresReply("GET", stu, "library", "", "")).toBeNull();
     expect(await scoresReply("GET", stu, "attempts", "", "")).toBeNull(); // attempts is a POST path only

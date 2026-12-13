@@ -1,13 +1,10 @@
 import { NextResponse } from "next/server";
-import { requireSession, requireManagement } from "@/lib/authz";
+import { requireManagement } from "@/lib/authz";
 import { getMcqExtractionUrl, setMcqExtractionUrl } from "@/lib/mcqConfig";
 
-// GET is any authenticated session -- app/api/mcq/[...path]/route.js is the
-// only real consumer, but exposing this read-only for any session mirrors
-// GET /api/resource-toggles's reasoning (nothing sensitive in a URL that
-// only proxies to a public-question-paper tool).
+// GET is Management only: the address leads straight to the PC service, which has no sign-in of its own. The website's proxy reads it on the server.
 export async function GET(req) {
-  const { error } = requireSession(req);
+  const { error } = requireManagement(req);
   if (error) return error;
 
   const url = await getMcqExtractionUrl();

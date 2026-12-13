@@ -20,6 +20,7 @@ export const CLASSIC = [
 
 /** The only classic files that may change, and how much (added lines, deleted lines). */
 export const HOOKS = {
+  "app/api/mcq-config/route.js": { maxAdded: 6, maxDeleted: 9, why: "access fix 14 Dec 2026 (TKT-0563): only Management may read the PC service address" },
   "components/DashboardShell.jsx": { maxAdded: 45, maxDeleted: 6, why: "one switch button" },
   "lib/client.js": { maxAdded: 30, maxDeleted: 6, why: "post-login redirect honours the UI preference" },
   "app/api/schedule/image/route.js": { maxAdded: 6, maxDeleted: 4, why: "weekly image counts only enrollments live this week (TKT-0346); reads only its three tables and may be kept 30 s by the browser (TKT-0507)" },

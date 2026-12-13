@@ -33,7 +33,8 @@ export function AnnotCanvas(p: AnnotCanvasProps) {
   const [live, setLive] = useState<Mark | null>(null);
   const [editing, setEditing] = useState<Editing | null>(null);
   const [colourCss, setColourCss] = useState("");
-  const gesture = useRef<{ id: number; start: Pt; pts: Pt[] } | null>(null);
+  const gesture = useRef<{ id: number; start: Pt; pts: Pt[]; touch?: boolean } | null>(null);
+  const penSeen = useRef(false);
   const begun = useRef(false); // an old text box was changed: its undo step is already remembered
   const on = tool !== "pan";
   const dpr = typeof window === "undefined" ? 1 : Math.min(window.devicePixelRatio || 1, 2);
@@ -72,7 +73,13 @@ export function AnnotCanvas(p: AnnotCanvasProps) {
   }
 
   function down(e: PointerEvent<HTMLCanvasElement>) {
-    if (!on || gesture.current || (e.pointerType === "mouse" && e.button !== 0)) return;
+    if (!on || (e.pointerType === "mouse" && e.button !== 0)) return;
+    // TKT-0563, palm rejection: once a stylus has touched this surface, fingers and palms no longer draw on it. A palm that landed first gives way to the pen.
+    if (e.pointerType === "pen") {
+      penSeen.current = true;
+      if (gesture.current?.touch) { gesture.current = null; setLive(null); }
+    } else if (e.pointerType === "touch" && penSeen.current) return;
+    if (gesture.current) return;
     const pt = point(e);
     if (!pt) return;
     e.preventDefault();
@@ -85,7 +92,7 @@ export function AnnotCanvas(p: AnnotCanvasProps) {
     }
     if (editing) commit();
     e.currentTarget.setPointerCapture(e.pointerId);
-    gesture.current = { id: e.pointerId, start: pt, pts: [pt] };
+    gesture.current = { id: e.pointerId, start: pt, pts: [pt], touch: e.pointerType === "touch" };
     if (tool === "eraser") { onBegin(); onErase(pt, w, h); return; }
     setLive(draft([pt]));
   }

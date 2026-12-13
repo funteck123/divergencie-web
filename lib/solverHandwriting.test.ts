@@ -33,8 +33,8 @@ describe("saveHandwriting", () => {
 
 describe("readHandwriting", () => {
   const path = "STU-0001/a-1/p__1__abc.png";
-  it.each([[student, 200], [{ userId: "TCH-1", userType: "Teacher" }, 200], [{ userId: "MGT-1", userType: "Management" }, 200], [{ userId: "STU-0002", userType: "Student" }, 403], [{ userId: "PAR-1", userType: "Parent" }, 403]])("%o gets %i", async (session, status) => {
-    expect((await readHandwriting(session, path, store().get)).status).toBe(status);
+  it.each([[student, 200], [{ userId: "TCH-1", userType: "Teacher" }, 200], [{ userId: "MGT-1", userType: "Management" }, 200], [{ userId: "STU-0002", userType: "Student" }, 403], [{ userId: "PAR-1", userType: "Parent" }, 200], [{ userId: "PAR-2", userType: "Parent" }, 403]])("%o gets %i", async (session, status) => {
+    expect((await readHandwriting(session, path, store().get, async () => [{ UserID: "PAR-1", StudentIDs: ["STU-0001"] }])).status).toBe(status);
   });
   it.each(["", "STU-0001/../x.png", "STU-0001/a/b/c.png", "STU-0001/a/x.txt", "../a/x.png"])("refuses the path %j even for Management", async (p) => {
     const s = store();

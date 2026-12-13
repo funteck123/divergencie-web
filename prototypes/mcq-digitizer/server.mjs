@@ -1887,6 +1887,12 @@ function searchViaWorker(q, filter, limit) {
 }
 
 const server = http.createServer(async (req, res) => {
+  // Attempts, mistakes and saved answers are answered by the website, which knows who is signed in. This service does not, so it serves none of them.
+  if (/^\/api\/(progress|attempts|mistakes|question-responses)/.test(req.url)) {
+    res.writeHead(410, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({ error: "This is answered by the website." }));
+    return;
+  }
   wrapResponseForGzip(req, res);
   if (req.method === "POST" && req.url === "/api/digitize") {
     let body;

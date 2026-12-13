@@ -7,6 +7,7 @@ import { FROM_CACHE, forcedCache, liveFailed, savedCopies } from "@/lib/solverSa
 import { boardKeyOf, levelAllows, levelsFor, mergeLevels, subjectKeyOf } from "@/lib/solverLevels";
 import { PAPER_LISTS, libraryHas, paperAsked, paperList } from "@/lib/solverYearlyAccess";
 import { searchLocal } from "@/lib/solverSearch";
+import { refusedPassThrough } from "@/lib/solverViewers";
 import { getSharedGrading, websiteGradeReply, websiteStructuredReply } from "@/lib/solverGrading";
 import { subjectMeta } from "@/lib/solverGradingMeta";
 import { DC_BOARD, DC_SUBJECT, isDcId, loadDcPaper, withDcLibrary } from "@/lib/dcPapers";
@@ -172,6 +173,7 @@ export async function GET(req, { params }) {
 
   const { path } = await params;
   const subPath = path.join("/");
+  if (refusedPassThrough(subPath)) return NextResponse.json({ error: "Not found." }, { status: 404 });
   if (subPath === "self-marked" && !isChecker(session)) return NextResponse.json({ error: "Teachers and Management only." }, { status: 403 });
   const search = new URL(req.url).search;
   const refused = await paperRefusal(session, extractionUrl, paperAsked(subPath, search));
@@ -319,6 +321,7 @@ export async function POST(req, { params }) {
 
   const { path } = await params;
   const subPath = path.join("/");
+  if (refusedPassThrough(subPath)) return NextResponse.json({ error: "Not found." }, { status: 404 });
   let bodyText = await req.text();
   // TKT-0445: a teacher's check of self-marked papers. The name on the check is the signed-in teacher's, never one sent by the browser.
   if (subPath === "teacher-check") {
