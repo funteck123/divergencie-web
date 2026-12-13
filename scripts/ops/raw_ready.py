@@ -35,6 +35,7 @@ def main():
         if r.get("level") != level or r.get("subject") != subject or not str(r.get("chapter", "")).split(".")[0].split(" ")[0] == str(chap): continue
         if r.get("youtubeId") or r.get("duplicateOf") or r.get("upload") not in ("True", "true", "yes", True) or r.get("readyToPost") == "yes": continue
         if not path.startswith("/mnt/") or not os.path.isfile(path): continue
+        if os.path.getsize(path) <= 3e7: continue  # daily_upload.py refuses files of 30 MB or less, and one refused file stops the whole day's batch
         pick.append(r)
     pick.sort(key=lambda r: (r.get("date") or r.get("recordedDate") or "9999", r.get("fileName", "")))
     pick = pick[:limit]
