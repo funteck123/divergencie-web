@@ -16,6 +16,8 @@ export type AnnAction =
   | { type: "erase"; scope: string; at: Pt; w: number; h: number }
   | { type: "remove"; scope: string; id: number }
   | { type: "clear"; scope: string }
+  /** The surface got taller or shorter: every mark of the scope keeps its place on the paper (y and height are multiplied by factor). No undo step. */
+  | { type: "scaleY"; scope: string; factor: number }
   | { type: "undo" }
   /** The saved marks arrived: they become the document and the undo steps start again. */
   | { type: "load"; doc: AnnotDoc };
@@ -60,6 +62,11 @@ export function annReduce(st: AnnState, a: AnnAction): AnnState {
       return { doc: withScope(st.doc, a.scope, list.filter((m) => m.id !== a.id)), past: remember(st.past, st.doc) };
     }
     case "clear": return st.doc[a.scope]?.length ? { doc: withScope(st.doc, a.scope, []), past: remember(st.past, st.doc) } : st;
+    case "scaleY": {
+      const list = st.doc[a.scope];
+      if (!list?.length || !(a.factor > 0)) return st;
+      return { ...st, doc: withScope(st.doc, a.scope, list.map((m) => (m.kind === "text" ? { ...m, y: m.y * a.factor, h: m.h * a.factor } : { ...m, pts: m.pts.map((q) => ({ x: q.x, y: q.y * a.factor })) }))) };
+    }
     case "undo": { const u = undoStep(st.past); return u ? { doc: u.restored, past: u.past } : st; }
     case "load": return emptyState(a.doc);
   }

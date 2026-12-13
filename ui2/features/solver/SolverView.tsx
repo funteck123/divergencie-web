@@ -12,6 +12,8 @@ import { readBundle } from "./bundleCache";
 import { solverLibraryQuery } from "./bundleQuery";
 import { TeacherCheckStage } from "./TeacherCheckStage";
 import { QuizStage, type GradingStatus } from "./QuizStage";
+import { LocalAnnotStore } from "@/ui2/components/annotate";
+import { INK_STORE_BYTES, PAGE_ASPECT, SHEET_SCOPE, forgetInk, hasSavedInk, hashMarks, inkDocKey, pagesKey, renderInkPng, type InkAnswer } from "./handwritingExport";
 import { ExamEndedStage, SelfMarkStage } from "./SelfMarkStage";
 import { checkSelfMark, selfMarkRemark, selfMarkTotals } from "./selfMarkLogic";
 import { ResultsStage, type Results } from "./ResultsStage";
@@ -91,9 +93,20 @@ export function SolverView({ user }: { user: SessionUser }) {
   const [resume, setResume] = useState<AutosaveRecord | null>(null);
   const [marking, setMarking] = useState(false); // TKT-0442: the student is giving their own marks
   const [selfSaving, setSelfSaving] = useState(false);
+  // TKT-0563: handwritten answers. `ink` holds the drawings (they stay when the exam ends); `images` the pictures shown next to the feedback (this browser only).
+  const [ink, setInk] = useState<Record<string, InkAnswer>>({});
+  const [images, setImages] = useState<Record<string, string>>({});
+  const onInk = useCallback((q: string, v: InkAnswer | null) => setInk((m) => {
+    if (!v) { if (!(q in m)) return m; const { [q]: _gone, ...rest } = m; return rest; }
+    return m[q]?.sig === v.sig && m[q]?.aspect === v.aspect ? m : { ...m, [q]: v };
+  }), []);
+  /** What the answer to q is right now: the typed text plus the drawing. A grade is "done" only while this is unchanged. */
+  const keyOf = (q: string) => (quiz.texts[q] ?? "").trim() + (ink[q] ? `\u0001ink:${ink[q].sig}` : "");
   const gradeRuns = useRef(new Map<string, AbortController>());
   const paperKeyRef = useRef<string | undefined>(undefined);
   paperKeyRef.current = paper?.meta?.paperId;
+  const inkRef = useRef(ink); inkRef.current = ink;
+  const structuredRef = useRef<string[]>([]); structuredRef.current = structured.map((i) => i.questionNumber);
 
   // The clock: one tick a second while running.
   useEffect(() => {
@@ -109,12 +122,27 @@ export function SolverView({ user }: { user: SessionUser }) {
     writeSave({ v: 1, acct: account, kind: quiz.kind, paperKey: paper.meta.paperId, savedAt: Date.now(), elapsed: quiz.elapsed, answers: { ...quiz.answers }, flags: [...quiz.flags], texts: { ...quiz.texts }, ended: quiz.phase === "ended", marking: quiz.phase === "ended" && marking, selfMarks: { ...quiz.selfMarks }, graded });
   }, [testLive, quiz, paper, account, marking, graded]);
 
+  // The self-marking screen shows each drawn answer as a picture.
+  useEffect(() => {
+    if (!marking) return;
+    let alive = true;
+    void (async () => {
+      for (const [q, drawn] of Object.entries(ink)) {
+        if (images[q]) continue;
+        const png = await renderInkPng(drawn);
+        if (alive && png) setImages((m) => ({ ...m, [q]: png }));
+      }
+    })();
+    return () => { alive = false; };
+  }, [marking, ink, images]);
+
   /** Leave the paper. A saved attempt is kept unless the student chose to discard it, so going back never loses their work. */
   const reset = useCallback((discard = false) => {
     gradeRuns.current.forEach((c) => c.abort());
     gradeRuns.current.clear();
-    if (discard) clearSave(account, paperKeyRef.current);
+    if (discard) { clearSave(account, paperKeyRef.current); forgetInk(Object.keys(inkRef.current).concat(structuredRef.current).map((q) => inkDocKey(account, paperKeyRef.current ?? "upload", q))); }
     dispatch({ type: "cancel" });
+    setInk({}); setImages({});
     setMarking(false); setSelfSaving(false);
     setPaper(null); setMcq([]); setStructured([]); setGraded({}); setPending({}); setResults(null); setResume(null);
     setSaveStatus(""); setError(""); setStatus(""); setSubmitting(false);
@@ -208,11 +236,28 @@ export function SolverView({ user }: { user: SessionUser }) {
     }
   }
 
+  /** A resumed attempt: the drawings saved on this device come back, so a question written by hand is graded from its sheet. */
+  async function restoreInk() {
+    const store = new LocalAnnotStore(undefined, INK_STORE_BYTES);
+    const found: Record<string, InkAnswer> = {};
+    for (const it of structured) {
+      const key = inkDocKey(account, paper?.meta?.paperId ?? "upload", it.questionNumber);
+      if (!hasSavedInk(key)) continue;
+      const marks = (await store.load(key))[SHEET_SCOPE] ?? [];
+      if (!marks.length) continue;
+      let pages = 1;
+      try { const n = Number(window.localStorage.getItem(pagesKey(key))); if (n >= 1 && n <= 3) pages = n; } catch { /* default */ }
+      found[it.questionNumber] = { marks, aspect: PAGE_ASPECT * pages, sig: hashMarks(marks) };
+    }
+    if (Object.keys(found).length) setInk((m) => ({ ...found, ...m }));
+  }
+
   function begin(mode: "practice" | "test", resumeRec?: AutosaveRecord | null) {
     dispatch({ type: "start", mode });
     if (resumeRec) {
       dispatch({ type: "restore", elapsed: resumeRec.elapsed, answers: resumeRec.answers, flags: resumeRec.flags, texts: resumeRec.texts, selfMarks: resumeRec.selfMarks });
       setGraded(resumeRec.graded ?? {});
+      void restoreInk();
       if (resumeRec.ended) { dispatch({ type: "end" }); setMarking(!!resumeRec.marking); }
     }
     setStage("quiz");
@@ -221,14 +266,19 @@ export function SolverView({ user }: { user: SessionUser }) {
   // ---- written answers ------------------------------------------------------------------------------------------
   async function gradeOne(q: string) {
     const text = (quiz.texts[q] ?? "").trim();
-    if (!text || !paper) return;
+    const drawn = ink[q];
+    if ((!text && !drawn) || !paper) return;
+    const key = keyOf(q);
     gradeRuns.current.get(q)?.abort();
     const ctrl = new AbortController();
     gradeRuns.current.set(q, ctrl);
     setPending((p) => ({ ...p, [q]: { state: "grading", seconds: 0 } }));
     try {
-      const result = await gradeStructured({ ...paper.ref, questionNumber: q, studentAnswer: text }, (seconds) => setPending((p) => ({ ...p, [q]: { state: "grading", seconds } })), ctrl.signal);
-      setGraded((g) => ({ ...g, [q]: { result, text } }));
+      const png = drawn ? await renderInkPng(drawn) : null;
+      if (drawn && !png) throw new Error("Nothing is drawn on the sheet yet.");
+      if (png) setImages((m) => ({ ...m, [q]: png }));
+      const result = await gradeStructured({ ...paper.ref, questionNumber: q, studentAnswer: text, ...(png ? { studentAnswerImage: png } : {}) }, (seconds) => setPending((p) => ({ ...p, [q]: { state: "grading", seconds } })), ctrl.signal);
+      setGraded((g) => ({ ...g, [q]: { result, text: key } }));
       setPending((p) => { const { [q]: _x, ...rest } = p; return rest; });
       return result;
     } catch (e) {
@@ -240,10 +290,10 @@ export function SolverView({ user }: { user: SessionUser }) {
     const out: Record<string, GradingStatus> = {};
     for (const q of quiz.order) {
       if (pending[q]) out[q] = pending[q];
-      else if (graded[q]) out[q] = { state: graded[q].text === (quiz.texts[q] ?? "").trim() ? "done" : "stale" };
+      else if (graded[q]) out[q] = { state: graded[q].text === ((quiz.texts[q] ?? "").trim() + (ink[q] ? `\u0001ink:${ink[q].sig}` : "")) ? "done" : "stale" };
     }
     return out;
-  }, [quiz.order, quiz.texts, pending, graded]);
+  }, [quiz.order, quiz.texts, pending, graded, ink]);
 
   // ---- submit ---------------------------------------------------------------------------------------------------
   async function submit() {
@@ -282,7 +332,7 @@ export function SolverView({ user }: { user: SessionUser }) {
     }
     // Written answers: grade what is missing or stale, then score only what was attempted.
     dispatch({ type: "pause" });
-    const stragglers = structured.map((i) => i.questionNumber).filter((q) => { const t = (quiz.texts[q] ?? "").trim(); return t && graded[q]?.text !== t; });
+    const stragglers = structured.map((i) => i.questionNumber).filter((q) => { const t = (quiz.texts[q] ?? "").trim(); return (t || ink[q]) && graded[q]?.text !== keyOf(q); });
     const fresh: Record<string, GradeResult> = {};
     if (stragglers.length) {
       setStatus(`Grading ${stragglers.length} remaining question${stragglers.length === 1 ? "" : "s"}. This can take a little while…`);
@@ -297,6 +347,7 @@ export function SolverView({ user }: { user: SessionUser }) {
     const { gradable, correct } = scoreStructured(attempted);
     setResults({ kind: "structured", graded: attempted, correct, gradable: gradable.length });
     clearSave(account, paper.meta?.paperId);
+    forgetInk(structured.map((i) => inkDocKey(account, paper.meta?.paperId ?? "upload", i.questionNumber)));
     dispatch({ type: "submit" });
     setStage("results");
     setSubmitting(false);
@@ -332,6 +383,7 @@ export function SolverView({ user }: { user: SessionUser }) {
       const items = graded.map((g) => ({ questionNumber: g.questionNumber, verdict: g.marksAwarded === g.marksAvailable ? "correct" : "incorrect", studentAnswer: g.studentAnswerVerbatim ?? "", marksAwarded: g.marksAwarded, marksAvailable: g.marksAvailable, remark: g.remark }));
       await postMistakes({ accountId: account, accountName: user.Name, subject: paper.meta.subject, chapter: paper.meta.chapter, paperId: paper.meta.paperId, results: mistakeResults(items), attemptId });
       clearSave(account, paper.meta.paperId);
+      forgetInk(structured.map((i) => inkDocKey(account, paper.meta?.paperId ?? "upload", i.questionNumber)));
       setSaveStatus("Your marks are saved to your progress history, marked as self-marked.");
     } catch (e) {
       setSaveStatus(`Couldn't save your marks yet (${msg(e)}). They are kept on this device.`);
@@ -358,7 +410,7 @@ export function SolverView({ user }: { user: SessionUser }) {
   if (stage === "progress") return <ProgressStage account={account} titles={titles} names={names} library={bundle?.library ?? {}} yearly={bundle?.yearly ?? {}} onBack={() => setStage("library")} />;
   if (stage === "teacher" && canCheck) return <TeacherCheckStage titles={titles} onBack={() => setStage("library")} />;
   if (stage === "upload") return <UploadStage busy={busy} error={error} onDigitize={(qp, ms) => void openUpload(qp, ms)} onBack={() => setStage("library")} />;
-  if (stage === "results" && results) return <ResultsStage results={results} saveStatus={saveStatus} canOpenProgress={!!paper?.meta && quiz.mode === "test"} onProgress={() => setStage("progress")} onBack={() => reset()} backLabel="Back to library" pdfLinks={paper?.pdf} />;
+  if (stage === "results" && results) return <ResultsStage results={results} saveStatus={saveStatus} canOpenProgress={!!paper?.meta && quiz.mode === "test"} onProgress={() => setStage("progress")} onBack={() => reset()} backLabel="Back to library" pdfLinks={paper?.pdf} images={images} />;
   if (stage === "mode" && paper) {
     const count = quiz.kind === "mcq" ? mcq.length : structured.length;
     return withTracker(
@@ -384,15 +436,15 @@ export function SolverView({ user }: { user: SessionUser }) {
     );
   }
   if (stage === "quiz" && paper && quiz.phase === "ended") {
-    if (marking) return <SelfMarkStage title={paper.title} items={structured} texts={quiz.texts} marks={quiz.selfMarks} dispatch={dispatch} saving={selfSaving} error={error} onSave={() => void saveSelfMarks()} onBack={() => setMarking(false)} />;
-    return <ExamEndedStage title={paper.title} elapsed={quiz.elapsed} answered={structured.filter((i) => (quiz.texts[i.questionNumber] ?? "").trim()).length} total={structured.length} error={error} status={status} busy={submitting} onAi={() => void submit()} onSelf={() => { setError(""); setMarking(true); }} onReopen={() => dispatch({ type: "reopen" })} onLeave={() => { if (window.confirm("Leave without saving? Your answers will be lost.")) reset(true); }} />;
+    if (marking) return <SelfMarkStage title={paper.title} items={structured} texts={quiz.texts} images={images} handwritten={Object.keys(ink)} marks={quiz.selfMarks} dispatch={dispatch} saving={selfSaving} error={error} onSave={() => void saveSelfMarks()} onBack={() => setMarking(false)} />;
+    return <ExamEndedStage title={paper.title} elapsed={quiz.elapsed} answered={structured.filter((i) => (quiz.texts[i.questionNumber] ?? "").trim() || ink[i.questionNumber]).length} total={structured.length} error={error} status={status} busy={submitting} onAi={() => void submit()} onSelf={() => { setError(""); setMarking(true); }} onReopen={() => dispatch({ type: "reopen" })} onLeave={() => { if (window.confirm("Leave without saving? Your answers will be lost.")) reset(true); }} />;
   }
   if (stage === "quiz" && paper) {
     return (
       <>
         {error && <p role="alert" className="u2-errorbox">{error}</p>}
         {status && <p role="status" className="u2-muted">{status}</p>}
-        <QuizStage state={quiz} dispatch={dispatch} mcq={mcq} structured={structured} title={paper.title} pdfLinks={paper.pdf} audio={paper.audio} grading={grading} onGrade={(q) => void gradeOne(q)} onSubmit={() => void submit()} onCancel={() => reset(true)} onFinishPractice={() => void finishPractice()} submitting={submitting} />
+        <QuizStage state={quiz} dispatch={dispatch} mcq={mcq} structured={structured} title={paper.title} pdfLinks={paper.pdf} audio={paper.audio} grading={grading} onGrade={(q) => void gradeOne(q)} onSubmit={() => void submit()} onCancel={() => reset(true)} onFinishPractice={() => void finishPractice()} submitting={submitting} handwriting={quiz.kind === "structured" && paper.ref.qpId && paper.ref.msId && !paper.ref.paperId ? { docKey: (q) => inkDocKey(account, paper.meta?.paperId ?? "upload", q), ink, onInk } : undefined} />
       </>
     );
   }

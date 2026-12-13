@@ -2,12 +2,19 @@ import type { LineFeedback, MarkBreakdown, StyleItem } from "./solverTypes";
 import "./solver.css";
 
 /** The grader's detail for one written answer: the student's own words, step by step feedback, marks one by one, question-type devices, and a model answer. */
-export function Feedback({ answer, lineFeedback, markBreakdown, styleChecklist, fullMarkAnswer, correctAnswer }: { answer?: string; lineFeedback?: LineFeedback[]; markBreakdown?: MarkBreakdown[]; styleChecklist?: StyleItem[]; fullMarkAnswer?: string; correctAnswer?: string }) {
+export function Feedback({ answer, lineFeedback, markBreakdown, styleChecklist, fullMarkAnswer, correctAnswer, answerImage, betterAnswer }: { /** TKT-0563: a picture of the handwritten answer, shown above the grader's reading of it. */ answerImage?: string; /** The student's own answer rewritten to earn every mark. */ betterAnswer?: string; answer?: string; lineFeedback?: LineFeedback[]; markBreakdown?: MarkBreakdown[]; styleChecklist?: StyleItem[]; fullMarkAnswer?: string; correctAnswer?: string }) {
   return (
     <div className="u2-feedback">
+      {answerImage && (
+        <>
+          <strong>Your handwriting</strong>
+          {/* eslint-disable-next-line @next/next/no-img-element -- a data URL made in this browser from the person's own drawing */}
+          <img className="u2-hw__img" src={answerImage} alt="Your handwritten answer" />
+        </>
+      )}
       {answer && (
         <>
-          <strong>Your answer</strong>
+          <strong>{answerImage ? "As the grader read it" : "Your answer"}</strong>
           <div className="u2-verbatim">{answer}</div>
         </>
       )}
@@ -50,6 +57,12 @@ export function Feedback({ answer, lineFeedback, markBreakdown, styleChecklist, 
               {s.present && s.evidence && <div>From your answer: {s.evidence}</div>}
             </div>
           ))}
+        </>
+      )}
+      {betterAnswer && (
+        <>
+          <strong>Your answer, improved</strong>
+          <div className="u2-verbatim">{betterAnswer}</div>
         </>
       )}
       {fullMarkAnswer && (

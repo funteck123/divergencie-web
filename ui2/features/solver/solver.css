@@ -177,4 +177,13 @@
   .u2-mbtable { margin-top: var(--u2-space-2); }
   .u2-mbtable summary { cursor: pointer; font-size: var(--u2-text-sm); color: var(--u2-color-text-muted); }
 
+
+  /* TKT-0563: the handwriting pad. A white sheet the width of the card; the marks are the shared annotation toolkit's. */
+  /* capped width: one page of the sheet and its tools fit on a laptop screen together */
+  .u2-hw { display: grid; gap: var(--u2-space-2); min-width: 0; max-width: 35rem; }
+  .u2-hw__sheet { position: relative; width: 100%; background: var(--u2-color-bg); border: 1px solid var(--u2-color-border-strong); border-radius: var(--u2-radius); overflow: hidden; }
+  .u2-hw__layer { position: absolute; inset: 0; }
+  .u2-hw__modes { display: flex; gap: var(--u2-space-2); flex-wrap: wrap; align-items: center; }
+  .u2-hw__img { display: block; max-width: 100%; height: auto; background: var(--u2-color-bg); border: 1px solid var(--u2-color-border); border-radius: var(--u2-radius); }
+
 }

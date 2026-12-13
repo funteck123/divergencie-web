@@ -91,5 +91,7 @@ export function useAnnotations(opts: UseAnnotationsOptions) {
       onErase: (at: Pt, w: number, h: number) => dispatch({ type: "erase", scope, at, w, h }),
     }),
     clear: (scope: string) => dispatch({ type: "clear", scope }),
+    /** The surface changed height: keep every mark of the scope on the same spot of the paper. */
+    rescale: (scope: string, factor: number) => dispatch({ type: "scaleY", scope, factor }),
   };
 }

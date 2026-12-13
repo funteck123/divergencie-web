@@ -5,6 +5,8 @@ import { Button, LinkButton } from "@/ui2/components/Button";
 import { CheckField, TextArea } from "@/ui2/components/Field";
 import { yearlyAudioUrl } from "@/ui2/queries/solver";
 import { PaperPdfLinks } from "./PaperPdfLinks";
+import { HandwritingPad } from "./HandwritingPad";
+import { hasSavedInk, type InkAnswer } from "./handwritingExport";
 import { formatTimer, imageBox } from "./solverLogic";
 import { needsCancelConfirm, unansweredQuestions, type QuizAction, type QuizState } from "./quizMachine";
 import type { McqQuestion, StructuredItem, YearlyPaper } from "./solverTypes";
@@ -39,6 +41,13 @@ Test tube setup:
 
 Write any of these as plain text in your answer -- the grader reads them as if you'd drawn the real diagram/table, and marks them the same way. Don't leave a diagram/table mark blank just because you can't draw it here.`;
 
+/** TKT-0563: written answers can be drawn by hand. The screen above holds the drawings (they become a picture when the answer is graded). */
+export interface HandwritingProps {
+  docKey: (q: string) => string;
+  ink: Readonly<Record<string, InkAnswer>>;
+  onInk: (q: string, ink: InkAnswer | null) => void;
+}
+
 export interface QuizStageProps {
   state: QuizState;
   dispatch: (a: QuizAction) => void;
@@ -53,6 +62,7 @@ export interface QuizStageProps {
   onCancel: () => void;
   onFinishPractice: () => void;
   submitting: boolean;
+  handwriting?: HandwritingProps;
 }
 
 /**
@@ -138,7 +148,7 @@ export function QuizStage(p: QuizStageProps) {
         <nav className="u2-qstrip" aria-label="Questions">
           {items.map((it, i) => {
             const n = it.questionNumber;
-            const answered = s.kind === "mcq" ? n in s.answers : !!(s.texts[n] ?? "").trim();
+            const answered = s.kind === "mcq" ? n in s.answers : !!(s.texts[n] ?? "").trim() || !!p.handwriting?.ink[n];
             return (
               <button key={n} type="button" aria-current={i === s.index} data-answered={answered} data-flagged={s.flags.includes(n)} aria-label={`Question ${n}${answered ? ", answered" : ""}${s.flags.includes(n) ? ", flagged" : ""}`} onClick={() => selectQuestion(i)}>{n}</button>
             );
@@ -168,7 +178,7 @@ export function QuizStage(p: QuizStageProps) {
               <div key={n} id={`u2-q-${n}`} className="u2-allq__item" data-current={i === s.index}>
                 {s.kind === "mcq"
                   ? <McqCard q={it as McqQuestion} state={s} dispatch={dispatch} checked={checked.has(n)} onCheck={() => setChecked((c) => new Set(c).add(n))} />
-                  : <StructuredCard item={it as StructuredItem} state={s} dispatch={dispatch} status={p.grading[n]} onGrade={() => p.onGrade(n)} />}
+                  : <StructuredCard item={it as StructuredItem} state={s} dispatch={dispatch} status={p.grading[n]} onGrade={() => p.onGrade(n)} handwriting={p.handwriting} />}
               </div>
             );
           })}
@@ -179,7 +189,7 @@ export function QuizStage(p: QuizStageProps) {
             <McqCard key={q} q={cur as McqQuestion} state={s} dispatch={dispatch} checked={checked.has(q)} onCheck={() => setChecked((c) => new Set(c).add(q))} />
           )}
           {cur && s.kind === "structured" && (
-            <StructuredCard key={q} item={cur as StructuredItem} state={s} dispatch={dispatch} status={p.grading[q]} onGrade={() => p.onGrade(q)} />
+            <StructuredCard key={q} item={cur as StructuredItem} state={s} dispatch={dispatch} status={p.grading[q]} onGrade={() => p.onGrade(q)} handwriting={p.handwriting} />
           )}
           <div className="u2-rowactions">
             <Button variant="ghost" disabled={s.index === 0} onClick={() => selectQuestion(s.index - 1)}>← Previous</Button>
@@ -255,8 +265,10 @@ function McqCard({ q, state: s, dispatch, checked, onCheck }: { q: McqQuestion; 
   );
 }
 
-function StructuredCard({ item, state: s, dispatch, status, onGrade }: { item: StructuredItem; state: QuizState; dispatch: (a: QuizAction) => void; status?: GradingStatus; onGrade: () => void }) {
+function StructuredCard({ item, state: s, dispatch, status, onGrade, handwriting }: { item: StructuredItem; state: QuizState; dispatch: (a: QuizAction) => void; status?: GradingStatus; onGrade: () => void; handwriting?: HandwritingProps }) {
   const [tab, setTab] = useState<"question" | "answer">("question");
+  const hwKey = handwriting?.docKey(item.questionNumber) ?? "";
+  const [write, setWrite] = useState(() => !!handwriting && hasSavedInk(hwKey)); // a question written by hand opens on the sheet again after a reload
   const practice = s.mode === "practice";
   const n = item.questionNumber;
   const text = s.texts[n] ?? "";
@@ -275,9 +287,17 @@ function StructuredCard({ item, state: s, dispatch, status, onGrade }: { item: S
       ) : <p className="u2-muted">No mark scheme was found for this question.</p>)}
       {!practice && (
         <>
-          <TextArea rows={8} aria-label={`Your answer to question ${n}`} placeholder="Write your full working here, step by step... (needs a table or diagram? see the template below)" value={text} onChange={(e) => dispatch({ type: "text", q: n, text: e.target.value })} />
+          {handwriting && (
+            <div className="u2-seg" role="group" aria-label={`How to answer question ${n}`}>
+              <button type="button" className="u2-seg__btn" aria-pressed={!write} data-on={!write} onClick={() => { setWrite(false); handwriting.onInk(n, null); }}>Type</button>
+              <button type="button" className="u2-seg__btn" aria-pressed={write} data-on={write} onClick={() => setWrite(true)}>Handwrite</button>
+            </div>
+          )}
+          {handwriting && write
+            ? <HandwritingPad docKey={hwKey} q={n} onInk={handwriting.onInk} />
+            : <TextArea rows={8} aria-label={`Your answer to question ${n}`} placeholder="Write your full working here, step by step... (needs a table or diagram? see the template below)" value={text} onChange={(e) => dispatch({ type: "text", q: n, text: e.target.value })} />}
           <div className="u2-rowactions">
-            <Button variant="primary" loading={status?.state === "grading"} disabled={!text.trim()} disabledReason="Write your answer first." onClick={onGrade}>Submit answer</Button>
+            <Button variant="primary" loading={status?.state === "grading"} disabled={write && handwriting ? !handwriting.ink[n] : !text.trim()} disabledReason={write && handwriting ? "Write your answer on the sheet first." : "Write your answer first."} onClick={onGrade}>Submit answer</Button>
             <span className={status?.state === "error" ? "u2-form__error" : "u2-muted"} role="status">{label}</span>
           </div>
         </>

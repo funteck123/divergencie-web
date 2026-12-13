@@ -31,7 +31,7 @@ export function ExamEndedStage(p: { title: string; elapsed: number; answered: nu
 }
 
 /** Self-marking: for each question the question, the student's own answer, the mark scheme, then marks and an optional note. */
-export function SelfMarkStage(p: { title: string; items: readonly StructuredItem[]; texts: Readonly<Record<string, string>>; marks: Readonly<Record<string, SelfMark>>; dispatch: (a: QuizAction) => void; saving: boolean; error: string; onSave: () => void; onBack: () => void }) {
+export function SelfMarkStage(p: { /** TKT-0563: pictures of the answers drawn by hand, by question number. */ images?: Readonly<Record<string, string>>; handwritten?: readonly string[]; title: string; items: readonly StructuredItem[]; texts: Readonly<Record<string, string>>; marks: Readonly<Record<string, SelfMark>>; dispatch: (a: QuizAction) => void; saving: boolean; error: string; onSave: () => void; onBack: () => void }) {
   const order = p.items.map((i) => i.questionNumber);
   const t = selfMarkTotals(order, p.marks);
   return (
@@ -64,7 +64,12 @@ export function SelfMarkStage(p: { title: string; items: readonly StructuredItem
             </div>
             <div>
               <span className="u2-muted">Your answer</span>
-              <pre className="u2-selfmark__answer">{(p.texts[n] ?? "").trim() || "No answer written."}</pre>
+              {p.handwritten?.includes(n) ? (
+                p.images?.[n]
+                  // eslint-disable-next-line @next/next/no-img-element -- a data URL made in this browser from the person's own drawing
+                  ? <img className="u2-hw__img" src={p.images[n]} alt={`Your handwritten answer to question ${n}`} />
+                  : <p className="u2-muted">Preparing your handwriting…</p>
+              ) : <pre className="u2-selfmark__answer">{(p.texts[n] ?? "").trim() || "No answer written."}</pre>}
             </div>
             <div className="u2-selfmark__marks">
               <Field label="Marks you give" error={row.state === "invalid" ? row.message : undefined}>

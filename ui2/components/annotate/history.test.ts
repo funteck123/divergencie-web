@@ -83,3 +83,21 @@ describe("annReduce", () => {
     expect(Object.keys(loaded.doc)).toEqual(["5"]);
   });
 });
+
+describe("scaleY (a sheet that gets taller)", () => {
+  it("moves every y and text height by the factor, leaves x, adds no undo step", () => {
+    const withInk = annReduce(emptyState(), { type: "add", scope: "s", mark: mark() });
+    const withText = annReduce(withInk, { type: "add", scope: "s", mark: { kind: "text", colour: "navy", x: 0.1, y: 0.4, w: 0.3, h: 0.2, text: "a", size: 14 } });
+    const out = annReduce(withText, { type: "scaleY", scope: "s", factor: 0.5 });
+    const [ink, txt] = out.doc.s as [InkMark, Extract<Mark, { kind: "text" }>];
+    expect(ink.pts).toEqual([{ x: 0.1, y: 0.05 }, { x: 0.2, y: 0.05 }]);
+    expect([txt.y, txt.h, txt.x, txt.w]).toEqual([0.2, 0.1, 0.1, 0.3]);
+    expect(out.past).toEqual(withText.past);
+  });
+  it("ignores an empty scope and a bad factor", () => {
+    const st = annReduce(emptyState(), { type: "add", scope: "s", mark: mark() });
+    expect(annReduce(st, { type: "scaleY", scope: "other", factor: 0.5 })).toBe(st);
+    expect(annReduce(st, { type: "scaleY", scope: "s", factor: 0 })).toBe(st);
+    expect(annReduce(st, { type: "scaleY", scope: "s", factor: Number.NaN })).toBe(st);
+  });
+});

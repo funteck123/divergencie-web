@@ -124,7 +124,8 @@ export const pdfLegacy = (oldKey: string): LegacySource => ({ key: oldKey, parse
  */
 export class LocalAnnotStore implements AnnotStore {
   private readonly fromLegacy = new Set<string>();
-  constructor(private readonly kv: KeyValue | null = typeof window === "undefined" ? null : safeLocal()) {}
+  /** `maxBytes`: how much one document may take before its oldest marks are dropped (handwriting needs more than a drawing on a picture). */
+  constructor(private readonly kv: KeyValue | null = typeof window === "undefined" ? null : safeLocal(), private readonly maxBytes: number = MAX_STORED_BYTES) {}
 
   async load(key: string, legacy: readonly LegacySource[] = []): Promise<AnnotDoc> {
     try {
@@ -144,7 +145,7 @@ export class LocalAnnotStore implements AnnotStore {
       const has = this.kv.getItem(STORE_PREFIX + key) !== null;
       if (countMarks(doc) === 0 && !has && !this.fromLegacy.has(key)) return; // nothing was ever saved: keep it that way
       // an empty document is kept as an empty document (not removed): a copy of old marks that was cleared must not let the old key show them again
-      this.kv.setItem(STORE_PREFIX + key, serializeDoc(capToBytes(doc)));
+      this.kv.setItem(STORE_PREFIX + key, serializeDoc(capToBytes(doc, this.maxBytes)));
     } catch { /* storage full or blocked: drawing still works for this visit */ }
   }
 }

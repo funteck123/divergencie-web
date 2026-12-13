@@ -29,6 +29,8 @@ export interface GradeResult {
   markBreakdown?: MarkBreakdown[];
   styleChecklist?: StyleItem[];
   fullMarkAnswer?: string;
+  /** TKT-0563: the student's own answer rewritten to earn every mark (handwritten answers only). */
+  betterAnswer?: string;
   lowConfidence?: boolean;
 }
 

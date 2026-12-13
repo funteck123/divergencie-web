@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import fs from "node:fs";
-import { createBundleStore, createGrader, findAnswer, finalizeStructuredGrade, gradeTopical, gradingConfig, parseModelJson, structuredPayload, websiteGradeReply, websiteStructuredReply, GradingConfigError } from "./solverGrading.js";
-import { STRUCTURED_QUESTION_GRADING_SYSTEM_PROMPT } from "./solverGradingPrompt.js";
+import { createBundleStore, createGrader, findAnswer, finalizeStructuredGrade, gradeTopical, gradingConfig, parseModelJson, structuredPayload, websiteGradeReply, websiteStructuredReply, validateAnswerImage, AnswerImageError, GradingConfigError } from "./solverGrading.js";
+import { STRUCTURED_QUESTION_GRADING_SYSTEM_PROMPT, HANDWRITING_ADDENDUM } from "./solverGradingPrompt.js";
 
 const ENV = { GEMINI_API_KEY_PRIMARY: "k1", GEMINI_API_KEY_SECONDARY: "k2", GEMINI_MODEL_POOL: "m-a,m-b,gemini-3.5-flash-lite", OPENROUTER_API_KEY: "or" };
 const GOOD = { studentAnswerVerbatim: "x", lineFeedback: [], markBreakdown: [{ markLabel: "M1", awarded: true, evidence: "x", whatWasNeeded: "" }], fullMarkAnswer: "f", marksAwarded: 1, remark: "ok" };
@@ -308,5 +308,96 @@ describe("websiteStructuredReply (loading a topical paper)", () => {
     expect(await websiteStructuredReply(ask(), mkStore({ "structured/index.json": INDEX }) as never)).toBeNull(); // bundle 404
     expect(await websiteStructuredReply(ask(), mkStore({}, {}) as never)).toBeNull(); // no token
     expect(spy.mock.calls.map((c) => String(c[0])).some((m) => /HF_READ_TOKEN/.test(m))).toBe(true);
+  });
+});
+
+// ---- TKT-0563: handwritten answers ----
+const PNG_BYTES = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.from("fake png body")]);
+const PNG_URI = "data:image/png;base64," + PNG_BYTES.toString("base64");
+
+describe("validateAnswerImage", () => {
+  it("accepts a PNG data address", () => {
+    expect(validateAnswerImage(PNG_URI)).toEqual({ mimeType: "image/png", imageB64: PNG_BYTES.toString("base64") });
+  });
+  it("refuses other types, bad signatures, garbage and oversize pictures", () => {
+    for (const bad of ["data:image/jpeg;base64,AAAA", "data:image/png;base64,AAAAAAAAAAAA", "data:image/png;base64,", "https://x/y.png", "", null, "data:image/png;base64,@@@@"]) {
+      expect(() => validateAnswerImage(bad)).toThrow(AnswerImageError);
+    }
+    const big = "data:image/png;base64," + Buffer.concat([PNG_BYTES, Buffer.alloc(1.6 * 1024 * 1024)]).toString("base64");
+    expect(() => validateAnswerImage(big)).toThrow(/too large/);
+  });
+});
+
+describe("handwritten answers", () => {
+  const BETTER = { ...GOOD, betterAnswer: "better working", studentAnswerVerbatim: "I read: 4 m" };
+  const withImg = { ...input, answerImage: { mimeType: "image/png", imageB64: PNG_BYTES.toString("base64") } };
+  it("sends the picture as a second image after the mark scheme, with the addendum and the better-answer schema, to Gemini", async () => {
+    const f = fake(() => geminiOk(BETTER));
+    const { g } = mk(f);
+    const r = await g.gradeImage({ ...withImg, studentAnswer: "typed bit" });
+    expect(r.betterAnswer).toBe("better working");
+    const body = JSON.parse((f.fn.mock.calls[0][1] as unknown as { body: string }).body);
+    expect(body.systemInstruction.parts[0].text.endsWith(HANDWRITING_ADDENDUM)).toBe(true);
+    expect(body.systemInstruction.parts[0].text.startsWith(STRUCTURED_QUESTION_GRADING_SYSTEM_PROMPT)).toBe(true);
+    expect(body.generationConfig.responseSchema.properties.betterAnswer).toEqual({ type: "string" });
+    const imgs = body.contents[0].parts.filter((p: { inline_data?: unknown }) => p.inline_data);
+    expect(imgs.map((p: { inline_data: { mime_type: string } }) => p.inline_data.mime_type)).toEqual(["image/webp", "image/png"]);
+    expect(JSON.stringify(body.contents[0].parts)).toContain("typed bit");
+  });
+  it("a typed answer is untouched: no addendum, no better-answer schema, one picture", async () => {
+    const f = fake(() => geminiOk());
+    const { g } = mk(f);
+    await g.gradeImage(input);
+    const body = JSON.parse((f.fn.mock.calls[0][1] as unknown as { body: string }).body);
+    expect(body.systemInstruction.parts[0].text).toBe(STRUCTURED_QUESTION_GRADING_SYSTEM_PROMPT);
+    expect(body.generationConfig.responseSchema.properties.betterAnswer).toBeUndefined();
+    expect(body.contents[0].parts.filter((p: { inline_data?: unknown }) => p.inline_data)).toHaveLength(1);
+  });
+  it("never uses a lite model for handwriting, even as the last resort", async () => {
+    const f = fake((u) => (u.includes("openrouter") ? geminiErr(500) : geminiErr(500)));
+    const { g } = mk(f);
+    await expect(g.gradeImage(withImg)).rejects.toThrow(/handwriting could not be read/);
+    expect(f.calls.filter((c) => model(c.url) === "gemini-3.5-flash-lite")).toHaveLength(0);
+  });
+  it("sends the picture to OpenRouter as a second image_url when Gemini fails", async () => {
+    const f = fake((u) => (u.includes("openrouter") ? orOk(JSON.stringify(BETTER)) : geminiErr(500)));
+    const { g } = mk(f);
+    const r = await g.gradeImage(withImg);
+    expect(r.marksAwarded).toBe(1);
+    const or = f.fn.mock.calls.find((c) => String(c[0]).includes("openrouter"))!;
+    const sent = JSON.parse((or[1] as unknown as { body: string }).body);
+    expect(sent.messages[0].content.endsWith(HANDWRITING_ADDENDUM)).toBe(true);
+    expect(sent.messages[1].content.filter((p: { type: string }) => p.type === "image_url")).toHaveLength(2);
+  });
+  it("finalize keeps betterAnswer only when it is text", () => {
+    expect(finalizeStructuredGrade({ marksAwarded: 1, betterAnswer: "x" }, 2, "a").betterAnswer).toBe("x");
+    expect("betterAnswer" in finalizeStructuredGrade({ marksAwarded: 1, betterAnswer: "  " }, 2, "a")).toBe(false);
+    expect("betterAnswer" in finalizeStructuredGrade({ marksAwarded: 1 }, 2, "a")).toBe(false);
+  });
+  const deps = (handler: (u: string) => unknown) => {
+    const f = fake((u) => handler(u));
+    const { g } = mk(f);
+    return { grader: g, store: createBundleStore({ env: { HF_READ_TOKEN: "t" }, fetchImpl: hfFetch({ "structured/index.json": INDEX, "structured/QP1.json": BUNDLE }) as never }), f };
+  };
+  const ask = (o: object = {}) => JSON.stringify({ qpId: "QP1", msId: "MS1", questionNumber: "1", studentAnswer: "", studentAnswerImage: PNG_URI, ...o });
+  it("route rule: grades a handwritten answer, returns the transcript and the better answer", async () => {
+    const d = deps(() => geminiOk(BETTER));
+    const r = await websiteGradeReply(ask(), d);
+    expect(r?.status).toBe(200);
+    expect(r?.body).toMatchObject({ marksAwarded: 1, studentAnswerVerbatim: "I read: 4 m", betterAnswer: "better working" });
+  });
+  it("route rule: a handwritten answer is never left to the PC", async () => {
+    const d = deps(() => geminiOk(BETTER));
+    expect((await websiteGradeReply(ask({ paperId: "Y1" }), d))?.status).toBe(422);
+    expect((await websiteGradeReply(ask({ qpId: "UNKNOWN" }), d))?.status).toBe(422);
+    expect((await websiteGradeReply(ask({ studentAnswerImage: "data:image/png;base64,AAAA" }), d))?.status).toBe(400);
+    const noToken = { ...d, store: createBundleStore({ env: {}, fetchImpl: hfFetch({}) as never }) };
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    expect((await websiteGradeReply(ask(), noToken))?.status).toBe(503);
+    expect(spy).toHaveBeenCalled();
+    expect(d.f.fn).not.toHaveBeenCalled();
+  });
+  it("route rule: a typed answer for a paper that is not on the website still goes to the PC", async () => {
+    expect(await websiteGradeReply(ask({ studentAnswerImage: undefined, qpId: "UNKNOWN" }), deps(() => geminiOk()))).toBeNull();
   });
 });

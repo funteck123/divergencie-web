@@ -41,10 +41,16 @@ export interface ToolbarProps {
   /** What Clear removes, used in its label ("this page", "everything"). */
   clearLabel?: string;
   className?: string;
+  /** Show only these tools, in this order (a view that needs just a pen and an eraser). Default: all of them. */
+  tools?: readonly Tool[];
+  /** Show only these colours. Default: all of them. */
+  colours?: readonly Colour[];
 }
 
 export function Toolbar(p: ToolbarProps) {
-  const tools: readonly Tool[] = p.withPan ? ["pan", ...TOOL_ORDER] : TOOL_ORDER;
+  const base: readonly Tool[] = p.tools ?? TOOL_ORDER;
+  const tools: readonly Tool[] = p.withPan && !base.includes("pan") ? ["pan", ...base] : base;
+  const colours = p.colours ?? COLOURS;
   const clear = p.clearLabel ?? "Clear all marks";
   return (
     <div className={`u2-annot__bar${p.className ? ` ${p.className}` : ""}`} role="toolbar" aria-label={p.label ?? "Annotation tools"}>
@@ -62,7 +68,7 @@ export function Toolbar(p: ToolbarProps) {
       </div>
       <span className="u2-annot__sep" aria-hidden="true" />
       <div className="u2-annot__group" role="group" aria-label="Colour">
-        {COLOURS.map((c) => (
+        {colours.map((c) => (
           <button key={c} type="button" className="u2-annot__btn u2-annot__btn--plain" aria-pressed={p.colour === c} aria-label={`Colour ${COLOUR_LABEL[c]}`} title={COLOUR_LABEL[c]} data-colour={c} onClick={() => p.onColour(c)}>
             <span className={`u2-annot__dot u2-annot__dot--${c}`} aria-hidden="true" />
           </button>

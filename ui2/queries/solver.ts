@@ -61,7 +61,7 @@ export async function loadStructured(paper: { paperId?: string; qpId?: string; m
  * Grade one written answer. The service answers with a job id and the answer is read by asking for the job every two seconds,
  * up to six minutes, so a slow grader never holds one long request open. `onTick` reports the seconds waited.
  */
-export async function gradeStructured(payload: { paperId?: string; qpId?: string; msId?: string; questionNumber: string; studentAnswer: string }, onTick?: (seconds: number) => void, signal?: AbortSignal): Promise<GradeResult> {
+export async function gradeStructured(payload: { paperId?: string; qpId?: string; msId?: string; questionNumber: string; studentAnswer: string; /** TKT-0563: a handwritten answer, as a PNG data address. */ studentAnswerImage?: string }, onTick?: (seconds: number) => void, signal?: AbortSignal): Promise<GradeResult> {
   const start = await apiFetch<GradeResult & { jobId?: string }>("/api/mcq/grade-structured-question", { method: "POST", body: { ...payload, async: true }, signal });
   if (!start.jobId) return { ...start, questionNumber: payload.questionNumber };
   const startedAt = Date.now();

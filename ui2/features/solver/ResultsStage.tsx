@@ -12,7 +12,7 @@ export type Results =
   | { kind: "structured"; graded: GradeResult[]; correct: number; gradable: number; /** TKT-0442: the student marked it themselves; the marks are shown as given. */ self?: { awarded: number; outOf: number } };
 
 /** The banner with the score, then one compact row per question. A question counts only when it is right (MCQ) or has full marks (written). */
-export function ResultsStage({ results, saveStatus, canOpenProgress, onProgress, onBack, backLabel, pdfLinks }: { pdfLinks?: PaperPdfLinksValue | null; results: Results; saveStatus: string; canOpenProgress: boolean; onProgress: () => void; onBack: () => void; backLabel: string }) {
+export function ResultsStage({ results, saveStatus, canOpenProgress, onProgress, onBack, backLabel, pdfLinks, images }: { /** TKT-0563: the handwritten answers as pictures, by question number (kept in this browser only). */ images?: Readonly<Record<string, string>>; pdfLinks?: PaperPdfLinksValue | null; results: Results; saveStatus: string; canOpenProgress: boolean; onProgress: () => void; onBack: () => void; backLabel: string }) {
   const empty = results.kind === "structured" && results.gradable === 0;
   return (
     <div className="u2-solver">
@@ -50,7 +50,7 @@ export function ResultsStage({ results, saveStatus, canOpenProgress, onProgress,
                 <span className={`u2-verdict ${isFullMarks(g) ? "u2-verdict--correct" : g.ungradable ? "" : "u2-verdict--incorrect"}`}>{g.ungradable ? "Not auto-gradable" : isFullMarks(g) ? "Correct" : "Incorrect"}</span>
                 <div>
                   {g.ungradable ? <span className="u2-muted">{g.reason}</span> : <span>Scored <strong>{g.marksAwarded} / {g.marksAvailable}</strong>{g.remark ? `. ${g.remark}` : ""}</span>}
-                  {!g.ungradable && <Feedback answer={g.studentAnswerVerbatim} lineFeedback={g.lineFeedback} markBreakdown={g.markBreakdown} styleChecklist={g.styleChecklist} fullMarkAnswer={g.fullMarkAnswer} />}
+                  {!g.ungradable && <Feedback answer={g.studentAnswerVerbatim} lineFeedback={g.lineFeedback} markBreakdown={g.markBreakdown} styleChecklist={g.styleChecklist} fullMarkAnswer={g.fullMarkAnswer} betterAnswer={g.betterAnswer} answerImage={images?.[g.questionNumber]} />}
                 </div>
               </div>
             ))}
