@@ -43,10 +43,12 @@ export function AnnotateImage({ src, marks = [], pages: had = 0, onSave, onClose
     const img = picture.current;
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx || !img) return;
-    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-    const under = list.some((s) => s.tool === "eraser") ? ctx.createPattern(img, "no-repeat") : null; // the canvas has the picture's own size, so the pattern lines up
+    const base = withPages(img, pages);
+    if (canvas.height !== base.height) canvas.height = base.height; // changing the size clears it, so it is set before drawing
+    ctx.drawImage(base, 0, 0);
+    const under = list.some((s) => s.tool === "eraser") ? ctx.createPattern(base, "no-repeat") : null; // the canvas has the picture's own size, so the pattern lines up
     for (const s of list) drawStroke(ctx, s, lineWidthFor(canvas.width), under);
-  }, [canvas]);
+  }, [canvas, pages]);
 
   useEffect(() => {
     if (!canvas) return;
@@ -118,14 +120,15 @@ export function AnnotateImage({ src, marks = [], pages: had = 0, onSave, onClose
             </div>
             <Button size="sm" variant="ghost" disabled={!strokes.length} onClick={() => setStrokes((s) => s.slice(0, -1))}>Undo</Button>
             <Button size="sm" variant="ghost" disabled={!strokes.length} onClick={() => setStrokes([])}>Clear</Button>
+            <Button size="sm" variant="ghost" disabled={!ready || pages >= MAX_PAGES} onClick={() => setPages((n) => n + 1)}>Add blank page</Button>
           </div>
           {failed && <p role="alert" className="u2-dialog__error">That picture could not be opened.</p>}
           <div className="u2-annotate__stage">
-            <canvas ref={setCanvas} className="u2-annotate__canvas" aria-label="Picture to draw on" data-strokes={strokes.length} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} />
+            <canvas ref={setCanvas} className="u2-annotate__canvas" aria-label="Picture to draw on" data-strokes={strokes.length} data-pages={pages} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} />
           </div>
           <div className="u2-dialog__actions">
             <Button variant="ghost" onClick={onClose}>Cancel</Button>
-            <Button variant="primary" disabled={!ready} onClick={() => { paint(strokes); if (canvas) onSave(strokes.length ? canvas.toDataURL("image/jpeg", 0.9) : src, strokes); onClose(); }}>Save drawing</Button>
+            <Button variant="primary" disabled={!ready} onClick={() => { paint(strokes); if (canvas) onSave(strokes.length || pages ? canvas.toDataURL("image/jpeg", 0.9) : src, strokes, pages); onClose(); }}>Save drawing</Button>
           </div>
         </DialogContent>
       </Dialog.Portal>

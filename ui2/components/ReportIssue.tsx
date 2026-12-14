@@ -29,7 +29,7 @@ export function ReportIssueDialog({ open, onOpenChange, shot = null, meta }: { o
   const [message, setMessage] = useState("");
   const [annotating, setAnnotating] = useState(false);
   // TKT-0572: the picture without marks and the marks themselves, for as long as `out` is still the picture being sent
-  const [drawn, setDrawn] = useState<{ base: string; marks: Stroke[]; out: string } | null>(null);
+  const [drawn, setDrawn] = useState<{ base: string; marks: Stroke[]; pages: number; out: string } | null>(null);
   const [attachmentUrl, setAttachmentUrl] = useState("");
   const [image, setImage] = useState<string | null>(shot);
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
@@ -150,7 +150,7 @@ export function ReportIssueDialog({ open, onOpenChange, shot = null, meta }: { o
           {annotating && image && (() => {
             const again = drawn?.out === image ? drawn : null;
             const base = again?.base ?? image;
-            return <AnnotateImage src={base} marks={again?.marks} onSave={(out, marks) => { setImage(out); setDrawn({ base, marks, out }); }} onClose={() => setAnnotating(false)} />;
+            return <AnnotateImage src={base} marks={again?.marks} pages={again?.pages} onSave={(out, marks, pages) => { setImage(out); setDrawn({ base, marks, pages, out }); }} onClose={() => setAnnotating(false)} />;
           })()}
         </DialogContent>
       </Dialog.Portal>
