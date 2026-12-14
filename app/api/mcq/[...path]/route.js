@@ -7,6 +7,7 @@ import { FROM_CACHE, forcedCache, liveFailed, savedCopies } from "@/lib/solverSa
 import { boardKeyOf, levelAllows, levelsFor, mergeLevels, subjectKeyOf } from "@/lib/solverLevels";
 import { PAPER_LISTS, libraryHas, paperAsked, paperList } from "@/lib/solverYearlyAccess";
 import { searchLocal } from "@/lib/solverSearch";
+import { cloudQuestionImage } from "@/lib/solverImages";
 import { refusedPassThrough } from "@/lib/solverViewers";
 import { CLOUD_FILE_ROUTES, fileStore } from "@/lib/solverFiles";
 import { getSharedGrading, websiteGradeReply, websiteStructuredReply } from "@/lib/solverGrading";
@@ -156,6 +157,9 @@ async function dcPaperReply(session, id) {
   return paper ? NextResponse.json(paper) : NextResponse.json({ error: "Unknown DC paper." }, { status: 404 });
 }
 
+// TKT-0455 step 2: the saved copy is now the normal answer, not an outage fallback, so it carries none of the "offline copy" markers that make the page warn the student.
+const normalCopy = ({ fromCache, savedCopy, ...rest }) => rest; // eslint-disable-line no-unused-vars
+
 // TKT-0420: saved copies answer only when the live service cannot (lib/solverSavedProxy.js).
 const saved = savedCopies({ enrolledSubjectKeys, filterLibraryByEnrollment, subjectMatchKey });
 
@@ -194,6 +198,21 @@ export async function GET(req, { params }) {
   {
     const cloud = await cloudPapers(req, session, (await params).path.join("/"));
     if (cloud) return cloud;
+  }
+
+  // TKT-0455 step 2: a question or mark scheme picture comes from the cloud copies (topical bundle, saved worksheet); the PC is asked only for papers not there
+  if ((await params).path.join("/") === "question-image") {
+    const q = new URL(req.url).searchParams;
+    const found = await cloudQuestionImage({ paperId: q.get("paperId"), questionNumber: q.get("questionNumber"), kind: q.get("kind") === "ms" ? "ms" : "qp" }).catch(() => null);
+    if (found) return NextResponse.json(found);
+  }
+
+  // TKT-0455 step 2: Mistakes Mode opens a worksheet by its id from the saved copy, so it needs no PC
+  if ((await params).path.join("/") === "paper") {
+    const id = new URL(req.url).searchParams.get("qpId");
+    if (isDcId(id)) return dcPaperReply(session, id);
+    const copy = id ? await saved.paper(session, JSON.stringify({ qpId: id })).catch(() => null) : null;
+    if (copy) return NextResponse.json(normalCopy(copy), FROM_CACHE);
   }
 
   const extractionUrl = await memoExtractionUrl();
@@ -342,6 +361,16 @@ export async function POST(req, { params }) {
   if ((await params).path.join("/") === "digitize-structured") {
     const mine = await websiteStructuredReply(await req.clone().text());
     if (mine) return mine.stream ? streamJson(mine.body) : NextResponse.json(mine.body, { status: mine.status });
+  }
+
+  // TKT-0455 step 2: a worksheet that has a saved copy opens from it first (the same enrollment check applies), so the PC is not asked at all
+  if ((await params).path.join("/") === "fetch-and-digitize") {
+    const text = await req.clone().text();
+    let id = null;
+    try { id = JSON.parse(text)?.qpId; } catch { /* not JSON: the PC path below says so */ }
+    if (isDcId(id)) return dcPaperReply(session, id);
+    const copy = await saved.paper(session, text).catch(() => null);
+    if (copy) return NextResponse.json(normalCopy(copy), FROM_CACHE);
   }
 
   const extractionUrl = await getMcqExtractionUrl();

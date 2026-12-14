@@ -20,10 +20,18 @@ const live = (status: number, body: unknown) => vi.stubGlobal("fetch", vi.fn().m
 afterEach(() => { vi.unstubAllGlobals(); state.session = { userId: "STU-1", userType: "Student" }; state.url = "https://live.example"; state.saved = null; });
 
 describe("worksheet reply", () => {
-  it("is the live reply when the live service answers", async () => {
+  // TKT-0455 step 2 (owner: remove the PC dependency): a worksheet with a saved copy opens from it first, so the PC is not asked.
+  it("opens from the saved copy first, even when the live service would answer", async () => {
     state.saved = saved(); live(200, { questions: [{ questionNumber: "9" }] });
     const { POST } = await mod();
     const r = await POST(req("https://x/api/mcq/fetch-and-digitize", { method: "POST", body: JSON.stringify({ qpId: "QPID_PHYS_1" }) }), ctx(["fetch-and-digitize"]));
+    const j = await r.json();
+    expect(r.headers.get("X-Solver-Source")).toBe("cache"); expect(j.questions[0].questionNumber).not.toBe("9"); expect(j.fromCache).toBeUndefined(); // no "offline copy" marker: this is the normal answer
+  });
+  it("is the live reply for a worksheet that has no saved copy", async () => {
+    state.saved = saved(); live(200, { questions: [{ questionNumber: "9" }] });
+    const { POST } = await mod();
+    const r = await POST(req("https://x/api/mcq/fetch-and-digitize", { method: "POST", body: JSON.stringify({ qpId: "QPID_PHYS_2" }) }), ctx(["fetch-and-digitize"]));
     expect((await r.json()).questions[0].questionNumber).toBe("9");
     expect(r.headers.get("X-Solver-Source")).toBeNull();
   });
@@ -32,13 +40,13 @@ describe("worksheet reply", () => {
     const { POST } = await mod();
     const r = await POST(req("https://x/api/mcq/fetch-and-digitize", { method: "POST", body: JSON.stringify({ qpId: "QPID_PHYS_1" }) }), ctx(["fetch-and-digitize"]));
     const j = await r.json();
-    expect(r.status).toBe(200); expect(j.fromCache).toBe(true); expect(j.questions).toHaveLength(1); expect(r.headers.get("X-Solver-Source")).toBe("cache");
+    expect(r.status).toBe(200); expect(j.fromCache).toBeUndefined(); expect(j.questions).toHaveLength(1); expect(r.headers.get("X-Solver-Source")).toBe("cache");
   });
   it("comes from the saved copy when the live service answers 502 or something that is not JSON", async () => {
     state.saved = saved(); live(502, "<html>bad gateway</html>");
     const { POST } = await mod();
     const r = await POST(req("https://x/api/mcq/fetch-and-digitize", { method: "POST", body: JSON.stringify({ qpId: "QPID_PHYS_1" }) }), ctx(["fetch-and-digitize"]));
-    expect((await r.json()).fromCache).toBe(true);
+    expect(r.headers.get("X-Solver-Source")).toBe("cache");
   });
   it("keeps the old error when there is no saved copy of that paper", async () => {
     state.saved = saved(); down();
@@ -52,20 +60,20 @@ describe("worksheet reply", () => {
     const r = await POST(req("https://x/api/mcq/fetch-and-digitize", { method: "POST", body: JSON.stringify({ qpId: "QPID_PHYS_1" }) }), ctx(["fetch-and-digitize"]));
     expect(r.status).toBe(503);
   });
-  it("does not use the saved copy for a clear 4xx answer", async () => {
+  it("does not use a saved copy for a clear 4xx answer (a worksheet with no saved copy)", async () => {
     state.saved = saved(); live(400, { error: "bad request" });
     const { POST } = await mod();
-    const r = await POST(req("https://x/api/mcq/fetch-and-digitize", { method: "POST", body: JSON.stringify({ qpId: "QPID_PHYS_1" }) }), ctx(["fetch-and-digitize"]));
+    const r = await POST(req("https://x/api/mcq/fetch-and-digitize", { method: "POST", body: JSON.stringify({ qpId: "QPID_PHYS_2" }) }), ctx(["fetch-and-digitize"]));
     expect(r.status).toBe(400); expect((await r.json()).fromCache).toBeUndefined();
   });
-  it("is served on request for Management only (the check header)", async () => {
+  it("gives the saved copy to a student and to Management alike (the check header no longer matters)", async () => {
     state.saved = saved(); live(200, { questions: [{ questionNumber: "9" }] });
     const { POST } = await mod();
-    const asStudent = await POST(req("https://x/api/mcq/fetch-and-digitize", { method: "POST", headers: { "x-solver-source": "cache" }, body: JSON.stringify({ qpId: "QPID_PHYS_1" }) }), ctx(["fetch-and-digitize"]));
-    expect((await asStudent.json()).questions[0].questionNumber).toBe("9");
+    const asStudent = await POST(req("https://x/api/mcq/fetch-and-digitize", { method: "POST", body: JSON.stringify({ qpId: "QPID_PHYS_1" }) }), ctx(["fetch-and-digitize"]));
+    expect(asStudent.headers.get("X-Solver-Source")).toBe("cache");
     state.session = { userId: "MGT-1", userType: "Management" };
     const asAdmin = await POST(req("https://x/api/mcq/fetch-and-digitize", { method: "POST", headers: { "x-solver-source": "cache" }, body: JSON.stringify({ qpId: "QPID_PHYS_1" }) }), ctx(["fetch-and-digitize"]));
-    expect((await asAdmin.json()).fromCache).toBe(true);
+    expect(asAdmin.headers.get("X-Solver-Source")).toBe("cache");
   });
 });
 
