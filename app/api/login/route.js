@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { readDB } from "@/lib/db";
+import { readCollections } from "@/lib/db";
 import { sessionCookieFor } from "@/lib/session";
 import { verifyPassword } from "@/lib/passwords";
 import { checkLoginRateLimit } from "@/lib/rateLimit";
@@ -13,7 +13,8 @@ export async function POST(req) {
   const rateLimited = checkLoginRateLimit(req, trimmedUsername);
   if (rateLimited) return rateLimited;
 
-  const db = await readDB();
+  // Only the two tables a sign-in needs: reading the whole database took 30 seconds from a far machine (14 Dec 2026).
+  const db = await readCollections(["users", "credentials"]);
 
   // Password is hashed (scrypt) now, not plaintext-compared -- see
   // lib/passwords.js. Username lookup first, then verify, so a

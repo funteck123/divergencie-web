@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file. See [commit
 ## [Unreleased]
 
 ### Fixed
+- Sign-in is much faster: it reads only the accounts and passwords, not the whole database.
 - Sign-in page: more space above the quote box.
 - Portals: ticket ID, status and date line up in My tickets; no underline under teacher names; the schedule search box matches the width of the view buttons.
 - Ticket drawing: marks you saved earlier can be rubbed out again.
