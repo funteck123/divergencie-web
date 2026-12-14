@@ -406,7 +406,7 @@ function pickAll(x,y){const tol=7.5/view.z,r=[];for(let i=objs.length-1;i>=0;i--
 /* ============ main draw ============ */
 let rq=0;function draw(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;drawNow()})}
 const trail=[];let searchHits=[],searchCur=-1,hover=null,cropId=null;
-function drawNow(){if(dErr){cv.width=cv.width;dErr=false}const W=cv.width,H=cv.height;cx=cx0;cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,W,H);cx.fillStyle=S.dark?"#1e1f22":"#ffffff";cx.fillRect(0,0,W,H);
+function drawNow(){if(editing)reposEd();if(dErr){cv.width=cv.width;dErr=false}const W=cv.width,H=cv.height;cx=cx0;cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,W,H);cx.fillStyle=S.dark?"#1e1f22":"#ffffff";cx.fillRect(0,0,W,H);
  cx.setTransform(DPR*view.z,0,0,DPR*view.z,-view.x*view.z*DPR,-view.y*view.z*DPR);grid(cx);
  const vx0=view.x,vy0=view.y,vx1=view.x+CW()/view.z,vy1=view.y+CH()/view.z,mz=1/view.z;
  for(let i=0;i<objs.length;i++){const o=objs[i];const b=bbox(o);if(b[2]<vx0||b[0]>vx1||b[3]<vy0||b[1]>vy1)continue;if((b[2]-b[0])*view.z<.8&&(b[3]-b[1])*view.z<.8)continue;safeDraw(o,cx)}
@@ -695,13 +695,17 @@ let edIsNew=false;
 function startEdit(o,opt){finishEdit();opt=opt||{};editing={o,r:opt.r,k:opt.k,isNew:!!opt.isNew};cropId=null;const e=$("ed"),z=view.z;
  const bx=edBox(o,opt.r,opt.k),s=w2s(bx[0],bx[1]),L0=o.t==="table"?{size:o.size||14}:null;
  let sz=(o.t==="table"?(o.size||14):o.t==="frame"?13:o.size||(o.t==="text"?22:o.t==="conn"?16:18)),al=o.al||(o.t==="shape"||o.t==="conn"||o.t==="frame"?(o.t==="frame"?"left":"center"):"left");
- e.style.display="block";e.style.left=s[0]+"px";e.style.top=s[1]+48+"px";e.style.font=fontOf(o.t==="frame"?{b:1}:o,sz*z);e.style.lineHeight="1.25";e.style.textAlign=al;e.style.textDecoration=o.u?"underline":"none";
+ editing.sz=sz;e.style.display="block";e.style.left=s[0]+"px";e.style.top=s[1]+48+"px";e.style.font=fontOf(o.t==="frame"?{b:1}:o,sz*z);e.style.lineHeight="1.25";e.style.textAlign=al;e.style.textDecoration=o.u?"underline":"none";
  e.style.color=o.t==="note"?"#202124":S.dark?"#e8eaed":(o.t==="shape"?(o.tc||o.c||"#202124"):(o.t==="text"?K(o.c):"#202124"));e.style.background=o.t==="note"?o.fill:S.dark?"rgba(43,44,47,.96)":"rgba(255,255,255,.96)";
  if(o.t==="text"){e.style.width=o.au?"auto":o.w*z+"px";e.style.minWidth="20px";e.style.height="auto";e.style.padding="1px 3px"}
  else if(o.t==="note"){e.style.width=o.w*z+"px";e.style.height=o.h*z+"px";e.style.padding=8*z+"px"}
  else{e.style.width=bx[2]*z+"px";e.style.height="auto";e.style.minWidth="0";e.style.padding="2px 6px"}
  e.innerText=(o.t==="table"?((o.cells[opt.r]||[])[opt.k]||""):o.s)||"";e.focus();const rg=document.createRange();rg.selectNodeContents(e);const se=getSelection();se.removeAllRanges();se.addRange(rg);reposEd();draw()}
-function reposEd(){if(!editing)return;const o=editing.o,e=$("ed"),z=view.z;if(o.t==="shape"||o.t==="conn"){const bx=edBox(o,editing.r,editing.k),c=w2s(bx[0]+bx[2]/2,bx[1]+bx[3]/2),h=e.offsetHeight;if(o.t==="shape"){e.style.width=Math.max(40,(o.w-16))*z+"px";e.style.left=w2s(o.x+8,o.y)[0]+"px"}else{e.style.left=c[0]-bx[2]*z/2+"px"}e.style.top=c[1]+48-h/2+"px"}}
+// TKT-0583: the typing box follows its object when the board is scrolled, zoomed or panned while typing (every redraw calls this).
+function reposEd(){if(!editing)return;const o=editing.o,e=$("ed"),z=view.z,bx=edBox(o,editing.r,editing.k);if(editing.sz)e.style.fontSize=editing.sz*z+"px";
+ if(o.t==="shape"||o.t==="conn"){const c=w2s(bx[0]+bx[2]/2,bx[1]+bx[3]/2);if(o.t==="shape"){e.style.width=Math.max(40,(o.w-16))*z+"px";e.style.left=w2s(o.x+8,o.y)[0]+"px"}else{e.style.width=bx[2]*z+"px";e.style.left=c[0]-bx[2]*z/2+"px"}e.style.top=c[1]+48-e.offsetHeight/2+"px";return}
+ const s=w2s(bx[0],bx[1]);e.style.left=s[0]+"px";e.style.top=s[1]+48+"px";
+ if(o.t==="text"){if(!o.au)e.style.width=o.w*z+"px"}else if(o.t==="note"){e.style.width=o.w*z+"px";e.style.height=o.h*z+"px";e.style.padding=8*z+"px"}else e.style.width=bx[2]*z+"px"}
 function cancelEdit(){if(!editing)return;editing=null;const e=$("ed");e.style.display="none";e.blur()}
 function finishEdit(){if(!editing)return;const ed=editing,o=ed.o,e=$("ed"),s=e.innerText.replace(/\n$/,"");editing=null;e.style.display="none";e.blur();if(document.activeElement!==cv)cv.focus({preventScroll:true});
  let ch=false;
