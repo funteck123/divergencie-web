@@ -93,3 +93,23 @@
   .u2-table--nest .u2-nest__toggle { gap: 0; }
   .u2-table--nest .u2-nest__toggle > .u2-topic__arrow { width: var(--u2-nest-slot); flex: none; transform-origin: 4px 50%; } /* turns around the arrow itself, not the middle of its room */
 }
+
+/* TKT-0564 (owner, 14 Dec 2026): a table too wide for the window shows a thin sideways scrollbar and keeps its first columns in place. The one exception to
+   "no scrollbar is drawn" (base.css): without it nothing says there are more columns. */
+:not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#) {
+  .u2-table__wrap[data-wide] { scrollbar-width: auto; }
+  .u2-table__wrap[data-wide]::-webkit-scrollbar { display: block; width: 0; height: 10px; }
+  .u2-table__wrap[data-wide]::-webkit-scrollbar-thumb { background: var(--u2-color-border-strong); border-radius: var(--u2-radius); }
+  .u2-table__wrap[data-wide]::-webkit-scrollbar-track { background: var(--u2-color-bg-subtle); }
+  @supports not selector(::-webkit-scrollbar) { .u2-table__wrap[data-wide] { scrollbar-width: thin; } }
+  .u2-table__wrap[data-pin] tr > :nth-child(-n + 2):not([colspan]),
+  .u2-table__wrap[data-pin="3"] tr > :nth-child(3):not([colspan]) { position: sticky; z-index: 1; background: var(--u2-color-surface); }
+  .u2-table__wrap[data-pin] tr > :nth-child(1):not([colspan]) { left: var(--u2-pin-1); }
+  .u2-table__wrap[data-pin] tr > :nth-child(2):not([colspan]) { left: var(--u2-pin-2); }
+  .u2-table__wrap[data-pin="3"] tr > :nth-child(3):not([colspan]) { left: var(--u2-pin-3); }
+  .u2-table__wrap[data-pin] thead tr > th:nth-child(-n + 2):not([colspan]),
+  .u2-table__wrap[data-pin="3"] thead tr > th:nth-child(3):not([colspan]) { z-index: 2; background: var(--u2-color-bg-subtle); }
+  .u2-table__wrap[data-pin] tbody tr:hover > :not([colspan]) { background: var(--u2-color-bg-subtle); }
+  .u2-table__wrap[data-pin] tr.u2-table__row--selected > :not([colspan]) { background: var(--u2-color-selected); }
+  .u2-table__wrap[data-pin] tr.u2-table__row--active > :not([colspan]) { background: var(--u2-color-info-bg); }
+}

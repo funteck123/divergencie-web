@@ -141,6 +141,21 @@ function Spacer({ height, span }: { height: number; span: number }) {
   );
 }
 
+/** Marks a box whose table does not fit (the stylesheet then draws the scrollbar), and places the pinned columns. */
+function fitWide(box: HTMLElement, table: HTMLTableElement, pins: number) {
+  const wide = box.scrollWidth > box.clientWidth + 1;
+  if (!wide) { delete box.dataset.wide; delete box.dataset.pin; box.style.maxHeight = ""; return; }
+  box.dataset.wide = "1";
+  // The scrollbar sits at the bottom of the box, so the box must end inside the window.
+  box.style.maxHeight = `${Math.max(240, window.innerHeight - (box.getBoundingClientRect().top + window.scrollY) - 8)}px`;
+  const heads = [...table.querySelectorAll<HTMLElement>("thead th")].slice(0, pins);
+  const width = heads.reduce((sum, th) => sum + th.offsetWidth, 0);
+  if (width > box.clientWidth * 0.6) { delete box.dataset.pin; return; } // pinned columns must not take over a narrow window
+  let left = 0;
+  heads.forEach((th, n) => { box.style.setProperty(`--u2-pin-${n + 1}`, `${left}px`); left += th.offsetWidth; });
+  box.dataset.pin = String(heads.length);
+}
+
 /**
  * One-line-per-row table. Fixed layout so long text is cut with an ellipsis (full text on hover) instead of
  * growing the table; the header stays pinned; sorting is by a typed accessor (blanks last, numbers numeric).
@@ -222,6 +237,20 @@ export function DataTable<T>({ rows, columns, rowKey, caption, initialSort, load
   }, [windowed, rowH, from, to]);
 
   const selectable = !!onSelectedChange;
+
+  // TKT-0564: only a table wider than its box gets a sideways scrollbar and keeps its first columns in place. Checked after every render and on every resize.
+  useEffect(() => {
+    const box = wrapRef.current;
+    const table = box?.querySelector("table");
+    if (!box || !table) return;
+    const check = () => fitWide(box, table, selectable ? 3 : 2);
+    check();
+    const seen = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(check);
+    seen?.observe(box);
+    seen?.observe(table);
+    window.addEventListener("resize", check);
+    return () => { seen?.disconnect(); window.removeEventListener("resize", check); };
+  });
   const toggle = (id: string) => {
     if (!onSelectedChange) return;
     const next = new Set(selected);

@@ -17,7 +17,8 @@ def dmy(iso):
 
 
 class Session:
-    def __init__(self, user=None, width=1280, height=800, state=None, anon=False, touch=False):
+    def __init__(self, user=None, width=1280, height=800, state=None, anon=False, touch=False, scrollbars=False):
+        self.scrollbars = scrollbars  # headless Chromium hides every scrollbar unless told not to
         self.anon = anon
         self.touch = touch  # a touch screen (pointer: coarse), as on a real phone: buttons grow to the touch target
         self.user = user or MGMT
@@ -32,7 +33,7 @@ class Session:
 
     def __enter__(self):
         self._p = sync_playwright().start()
-        self.browser = self._p.chromium.launch()
+        self.browser = self._p.chromium.launch(**({"ignore_default_args": ["--hide-scrollbars"]} if self.scrollbars else {}))
         ctx = self.browser.new_context(viewport=self.size, permissions=["clipboard-read", "clipboard-write"], **({"is_mobile": True, "has_touch": True, "device_scale_factor": 2} if self.touch else {}))
         # Journeys send broken replies on purpose. Their crash reports must never reach the production Sentry project.
         ctx.route(re.compile(r"https?://[^/]*sentry\.io/.*"), lambda route: route.abort())
