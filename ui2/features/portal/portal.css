@@ -47,3 +47,16 @@
   .u2-pay__qr { width: 240px; max-width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; background: var(--u2-color-surface); }
   .u2-pay__id { font-variant-numeric: tabular-nums; font-size: var(--u2-text-sm); user-select: all; word-break: break-all; }
 }
+
+/* TKT-0567: the enrollments title line. On a phone the controls drop under the title and share the width. */
+:not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#) {
+  .u2-enrolbar__end { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: var(--u2-space-2); margin-left: auto; flex: 1 1 0; min-width: 0; }
+  .u2-enrolbar__state { width: 160px; }
+  .u2-enrolbar__end .u2-tt { margin: 0; }
+  .u2-enrolbar__end .u2-search { flex: 0 1 260px; width: 260px; max-width: 260px; min-width: 120px; }
+  @media (max-width: 700px) {
+    .u2-toolbar.u2-enrolbar { flex-wrap: wrap; }
+    .u2-enrolbar__end { flex: 1 1 100%; justify-content: flex-start; margin-left: 0; }
+    .u2-enrolbar__end .u2-search { width: auto; max-width: none; flex: 1 1 140px; min-width: 0; }
+  }
+}

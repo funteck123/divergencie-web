@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file. See [commit
 ## [Unreleased]
 
 ### Fixed
+- My Enrollments: the title, status (now a dropdown), Filter, Group by and search sit on one line.
 - Tables: when a table is wider than the window it now shows a thin sideways scrollbar and keeps the first columns (ID and name) in place.
 - Whiteboard: the board gallery now appears at once, with no flash of a board first. It no longer shows a board name, save status, board buttons or "Back to the board", and picking the board you came from returns to it as you left it.
 - Question Solver: students can open solved papers. The course check looked for the wrong id and refused all of them.

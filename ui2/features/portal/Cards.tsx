@@ -6,6 +6,7 @@ import { formatInternationalNumber } from "@/lib/countryCodes";
 import { formatRate } from "@/lib/client";
 import { timezoneLabel } from "@/lib/timezones";
 import { Button, LinkButton } from "@/ui2/components/Button";
+import { Combobox } from "@/ui2/components/Combobox";
 import { DataTable, type Column } from "@/ui2/components/DataTable";
 import { useQuery } from "@tanstack/react-query";
 import { apiFetch } from "@/ui2/queries/client";
@@ -107,23 +108,24 @@ export function EnrollmentsCard({ services, labels }: { services: readonly Enrol
     { id: "rate", header: "Rate", width: 100, cell: (s) => formatRate(s._myRate) as string },
     { id: "occ", header: "Occurrences", tip: (s) => occurrencesText(s), cell: (s) => <Sessions service={s} labels={labels} /> },
   ];
+  // TKT-0567 (owner picked 1C, 14 Dec 2026): title, status dropdown, Filter, Group by and search share one line.
   return (
-    <Card title="My Enrollments">
-      {mixed && (
-        <div className="u2-seg" role="group" aria-label="Enrollment state">
-          {(["active", "paused", "ended"] as const).map((k) => ( // TKT-0532: all three always show once any enrollment is paused or ended, also with a count of 0
-            <button key={k} type="button" className="u2-seg__btn" aria-pressed={view === k} data-on={view === k} onClick={() => setView(k)}>
-              {k[0]!.toUpperCase() + k.slice(1)} <span className="u2-seg__count">{split.counts[k]}</span>
-            </button>
-          ))}
-        </div>
-      )}
-      <div className="u2-toolbar">
-        <div ref={setToolsSlot} />
-        <input type="search" className="u2-search u2-search--end" placeholder="Search service…" aria-label="Search enrollments" value={q} onChange={(e) => setQ(e.target.value)} />
+    <section className="u2-box">
+      <div className="u2-toolbar u2-enrolbar">
+        <h2>My Enrollments</h2>
+        <span className="u2-enrolbar__end">
+          {mixed && (
+            <span className="u2-enrolbar__state">
+              <Combobox aria-label="Enrollment state" value={view} onChange={(v) => setView((v || "active") as EnrollmentView)}
+                options={(["active", "paused", "ended"] as const).map((k) => ({ value: k, label: `${k[0]!.toUpperCase()}${k.slice(1)} · ${split.counts[k]}` }))} />
+            </span>
+          )}
+          <div ref={setToolsSlot} />
+          <input type="search" className="u2-search" placeholder="Search service…" aria-label="Search enrollments" value={q} onChange={(e) => setQ(e.target.value)} />
+        </span>
       </div>
       <DataTable toolsInto={toolsSlot} caption="My enrollments" rows={rows} columns={cols} rowKey={(s) => s._key} initialSort={{ id: "name", dir: "asc" }} emptyText={services.length === 0 ? "No enrollments yet. Ask Management to enroll you in a Service." : mixed && shown.length === 0 ? `No ${view} enrollments.` : "No matches."} />
-    </Card>
+    </section>
   );
 }
 
