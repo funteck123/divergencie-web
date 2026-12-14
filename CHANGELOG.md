@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file. See [commit
 ## [Unreleased]
 
 ### Fixed
+- DC Study Resources (dev): the search box stays put when a subject opens, and the section headings have more room.
 - Sign-in is much faster: it reads only the accounts and passwords, not the whole database.
 - Sign-in page: more space above the quote box.
 - Portals: ticket ID, status and date line up in My tickets; no underline under teacher names; the schedule search box matches the width of the view buttons.

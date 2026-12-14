@@ -85,9 +85,10 @@ export function StudyResourcesDev({ userId }: { userId: string }) {
     <section className="u2-sdev" aria-label="Study resources">
       <div className="u2-sdev__split">
         <div className="u2-sdev__side">
-          {current && <button type="button" className="u2-seg__btn u2-sdev__back" onClick={() => { pick(""); setFind(""); }}>← All subjects</button>}
           <input type="search" className="u2-search" placeholder={current ? "Search this subject…" : "Search all subjects…"} aria-label={current ? "Search this subject" : "Search all subjects"} value={find} onChange={(e) => setFind(e.target.value)} />
           {kinds.length > 1 && <Combobox aria-label="Type of resource" value={kind} onChange={setKind} placeholder="All types" options={kinds.map((k) => ({ value: k, label: k }))} />}
+          {/* TKT-0582: below the search and type boxes, so those never move */}
+          {current && <button type="button" className="u2-seg__btn u2-sdev__back" onClick={() => { pick(""); setFind(""); }}>← All subjects</button>}
           <nav className="u2-sdev__rail" aria-label={current ? "Parts of the subject" : "Subjects"}>
             {current ? (
               <>

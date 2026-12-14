@@ -57,6 +57,7 @@
   .u2-sdev__side { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--u2-space-2); position: sticky; top: var(--u2-sticky-top, var(--u2-bar-height)); }
   .u2-sdev__side > .u2-search { width: 100%; }
   .u2-sdev__back { justify-self: start; }
+  .u2-sdev__side .u2-sdev__rail h2 { margin-bottom: var(--u2-space-2); }
   .u2-sdev__side .u2-sdev__rail { position: static; max-height: calc(100vh - var(--u2-sticky-top, var(--u2-bar-height)) - 140px); }
   .u2-sdev__main { min-width: 0; display: grid; gap: var(--u2-space-2); align-content: start; }
   .u2-sdev__main .u2-sdev__notes { padding-top: var(--u2-space-3); }
