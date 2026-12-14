@@ -8,6 +8,7 @@ import { boardKeyOf, levelAllows, levelsFor, mergeLevels, subjectKeyOf } from "@
 import { PAPER_LISTS, libraryHas, paperAsked, paperList } from "@/lib/solverYearlyAccess";
 import { searchLocal } from "@/lib/solverSearch";
 import { cloudQuestionImage } from "@/lib/solverImages";
+import { topicalPdf } from "@/lib/solverTopicalPdf";
 import { refusedPassThrough } from "@/lib/solverViewers";
 import { CLOUD_FILE_ROUTES, fileStore } from "@/lib/solverFiles";
 import { getSharedGrading, websiteGradeReply, websiteStructuredReply, websiteYearlyReply } from "@/lib/solverGrading";
@@ -198,6 +199,12 @@ export async function GET(req, { params }) {
   {
     const cloud = await cloudPapers(req, session, (await params).path.join("/"));
     if (cloud) return cloud;
+  }
+
+  // TKT-0455: a worksheet's QP or MS PDF comes from the dataset; a file not copied there yet: the PC answers below
+  if ((await params).path.join("/") === "pdf") {
+    const found = await topicalPdf(new URL(req.url).search).catch(() => null);
+    if (found) return new NextResponse(found.body, { headers: found.headers });
   }
 
   // TKT-0455 step 2: the paper picker comes from the saved full list (the PC refreshes it whenever it is on and new worksheets are synced), so it needs no PC
