@@ -113,7 +113,9 @@ async function paperRefusal(session, extractionUrl, asked) {
   if (!asked.id) return NextResponse.json({ error: "Which paper?" }, { status: 400 });
   try {
     const allowed = await enrolledSubjectKeys(session.userId);
-    if (libraryHas(filterLibraryByEnrollment(await paperList(extractionUrl, asked.list), allowed), asked.id)) return null;
+    // TKT-0455: the cloud copy of the list first (it needs no PC); the PC's list only when the cloud has none
+    const list = (await fileStore.list(asked.list)) ?? (await paperList(extractionUrl, asked.list));
+    if (libraryHas(filterLibraryByEnrollment(list, allowed), asked.id)) return null;
   } catch {
     return NextResponse.json({ error: "The Question Solver is busy right now. Try again in a minute." }, { status: 503 }); // cannot check, so do not open
   }
