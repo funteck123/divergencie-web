@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file. See [commit
 ## [Unreleased]
 
 ### Fixed
+- Portals: ticket ID, status and date line up in My tickets; no underline under teacher names; the schedule search box matches the width of the view buttons.
 - Ticket drawing: marks you saved earlier can be rubbed out again.
 - Portals: class times line up down the column, and the Recordings button reads "DC Recordings".
 - My Enrollments: the title, status (now a dropdown), Filter, Group by and search sit on one line.

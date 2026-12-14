@@ -110,11 +110,21 @@ export function ScheduleCard({ user, services, scheduleItems, attendance, resche
 
   const open = scheduleItems.find((s) => s.ScheduleID === openId) ?? null;
 
+  // TKT-0577: the search box under the view buttons is exactly as wide as they are, whatever their labels are
+  const [bar, setBar] = useState<HTMLElement | null>(null);
+  const [barWidth, setBarWidth] = useState(0);
+  useEffect(() => {
+    if (!bar || typeof ResizeObserver === "undefined") return;
+    const seen = new ResizeObserver(() => setBarWidth(bar.offsetWidth));
+    seen.observe(bar);
+    return () => seen.disconnect();
+  }, [bar]);
+
   return (
     <Card
       title={subject ? `Schedule: ${subject.Name}` : "My Schedule"}
       actions={
-        <span className="u2-viewbar">
+        <span className="u2-viewbar" ref={setBar}>
           <DefaultViewButton state={defaultView} />
           <div className="u2-seg" role="group" aria-label="Schedule view">
             {views.map((v) => (
@@ -132,7 +142,7 @@ export function ScheduleCard({ user, services, scheduleItems, attendance, resche
           ) : (
             <CheckField label="Show past" checked={showPast} onChange={setShowPast} />
           )}
-          <input type="search" className="u2-search u2-search--end" placeholder="Search service or instructor…" aria-label="Search schedule" value={q} onChange={(e) => setQ(e.target.value)} />
+          <input type="search" className="u2-search u2-search--end" style={barWidth ? { flex: `0 1 ${barWidth}px`, maxWidth: barWidth } : undefined} placeholder="Search service or instructor…" aria-label="Search schedule" value={q} onChange={(e) => setQ(e.target.value)} />
         </div>
       )}
       {view === "weekly" ? (

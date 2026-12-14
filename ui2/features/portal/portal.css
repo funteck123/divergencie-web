@@ -21,7 +21,7 @@
   @media (min-width: 720px) { .u2-sessions { display: flex; flex-wrap: nowrap; align-items: center; gap: var(--u2-space-3); white-space: nowrap; } .u2-sessions__group, .u2-sessions__list { flex-wrap: nowrap; } .u2-sessions__chip { min-width: 10em; justify-content: space-between; } } /* TKT-0573: equal chips, so times and names line up down the column */
   .u2-sessions__chip { display: inline-flex; align-items: center; gap: var(--u2-space-2); padding: 2px var(--u2-space-2); background: var(--u2-color-bg-subtle); border: 1px solid var(--u2-color-border); border-radius: var(--u2-radius); color: var(--u2-color-text); font-size: var(--u2-text-xs); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .u2-sessions__hours { color: var(--u2-color-text-muted); }
-  .u2-sessions__who { color: var(--u2-color-text-muted); font-size: var(--u2-text-xs); overflow-wrap: anywhere; }
+  .u2-sessions__who { color: var(--u2-color-text-muted); font-size: var(--u2-text-xs); overflow-wrap: anywhere; text-decoration: none; } /* TKT-0575: no underline; hover still gives the full name */
 }
 /* The class room button: big enough to hit on a phone, full width there, and the first thing under the page title. */
 :not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#) {
