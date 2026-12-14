@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file. See [commit
 ## [Unreleased]
 
 ### Fixed
+- DC Study Resources (dev): the page count is no longer shown.
 - The browser tab title of the new UI reads "DivergenCIE", without "(new UI)".
 - Accounts: all the account-type buttons are one width. Group rows in tables stay in view when the table scrolls sideways and stay frozen under the headings when it scrolls down.
 - Whiteboard: the typing box now stays on its text box when the board is scrolled or zoomed while typing.

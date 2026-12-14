@@ -32,7 +32,6 @@ function NoteTable({ row }: { row: ChapterRow }) {
   const columns: Column<DcNote>[] = [
     { id: "title", header: "Note", sortValue: (n) => n.title, tip: (n) => n.title, lines: 2, cell: (n) => n.title },
     { id: "kind", header: "Type", width: 90, sortValue: (n) => n.kind || "DC Notes", cell: (n) => n.kind || "DC Notes" },
-    { id: "pages", header: "Pages", width: 64, numeric: true, sortValue: (n) => n.pages, cell: (n) => n.pages },
     { id: "updated", header: "Updated", width: 90, sortValue: (n) => n.updated, filterable: false, cell: (n) => dateText(n.updated) },
     {
       id: "open", header: "", width: 76, filterable: false,
