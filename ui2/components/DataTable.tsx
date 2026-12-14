@@ -4,6 +4,7 @@ import { Fragment, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRe
 import { createPortal } from "react-dom";
 import { clsx } from "clsx";
 import { useMediaQuery } from "@/ui2/lib/useMediaQuery";
+import { Button } from "./Button";
 import { TableTools } from "./TableTools";
 import { applyFilters, groupDefaultKey, nestRows, readGroupDefault, writeGroupDefault, type Cell, type Filters, groupLevels, groupTree, type GroupNode } from "./tableTools";
 import { pushPreference } from "@/ui2/lib/preferencesSync";
@@ -217,6 +218,8 @@ export function DataTable<T>({ rows, columns, rowKey, caption, initialSort, load
   const grouping = levels.join(",");
   useEffect(() => { onGrouping?.(grouping); }, [grouping, onGrouping]);
   const groups = useMemo(() => (levels.length ? groupTree(sorted, levels.map((l) => getters[l] as (r: T) => Cell), 0, "", levels.map((l) => (sort && sort.id === l ? sort.dir : "asc"))) : null), [sorted, levels, getters, sort]);
+  // TKT-0599: Expand all / Collapse all, every group at every level
+  const allGroupPaths = useMemo(() => { const out: string[] = []; const walk = (nodes: readonly GroupNode<T>[]) => { for (const n of nodes) { out.push(n.path); if (n.children) walk(n.children); } }; if (groups) walk(groups); return out; }, [groups]);
   const groupOpen = (key: string) => flipped.has(key); // TKT-0431: every group starts closed; `flipped` holds the ones the person opened
   const flipGroup = (key: string) => setFlipped((f) => { const n = new Set(f); if (n.has(key)) n.delete(key); else n.add(key); return n; });
   const nesting = nest && !levels.includes(nest.column) ? nest : null;
@@ -279,7 +282,14 @@ export function DataTable<T>({ rows, columns, rowKey, caption, initialSort, load
   const groupLabel = (level: number, key: string) => { const c = columns.find((x) => x.id === levels[level]); return `${c?.header}: ${c?.valueLabel?.(key) ?? key}`; };
   const tools = toolColumns.length > 0 && rows.length > 1 ? (
     <TableTools caption={caption} columns={toolColumns} rows={rows} filters={filters} onFilters={setFilters} group={grouping} onGroup={(id) => { setGroupChoice({ caption, id }); setFlipped(new Set()); }} shown={sorted.length}
-      defaultGroup={defaultGroup} onMakeDefault={makeDefaultGroup ? () => { writeGroupDefault(window.localStorage, caption, grouping); pushPreference(groupDefaultKey(caption), grouping); setDefaultVersion((v) => v + 1); } : undefined} end={toolbarEnd} />
+      defaultGroup={defaultGroup} onMakeDefault={makeDefaultGroup ? () => { writeGroupDefault(window.localStorage, caption, grouping); pushPreference(groupDefaultKey(caption), grouping); setDefaultVersion((v) => v + 1); } : undefined}
+      end={allGroupPaths.length > 0 ? (
+        <>
+          <Button size="sm" variant="ghost" onClick={() => setFlipped(new Set(allGroupPaths))} disabled={allGroupPaths.every((p) => flipped.has(p))}>Expand all</Button>
+          <Button size="sm" variant="ghost" onClick={() => setFlipped(new Set())} disabled={flipped.size === 0}>Collapse all</Button>
+          {toolbarEnd}
+        </>
+      ) : toolbarEnd} />
   ) : toolbarEnd ? (
     <div className="u2-tt u2-tt--end-only">{<span className="u2-tt__end">{toolbarEnd}</span>}</div>
   ) : null;

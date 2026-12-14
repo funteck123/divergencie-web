@@ -151,6 +151,9 @@ export function ResourcesCard({ services, user, showExternalTools = false }: { s
   const toggles = useQuery({ queryKey: ["resource-toggles-public"] as const, queryFn: async () => (await apiFetch<{ toggles: Record<string, boolean> }>("/api/resource-toggles")).toggles, retry: false });
   const syllabus = useQuery({ queryKey: ["syllabus-config"] as const, enabled: showExternalTools, retry: false, queryFn: async () => (await apiFetch<{ url?: string }>("/api/syllabus-config")).url || null });
   const t = toggles.data ?? DEFAULT_TOGGLES; // a failed fetch keeps the all-on-except-recordings default
+  // TKT-0600 (owner): where the trial DC Study Resources page is open (teachers, Management, "view as"), the Google Classroom and Recordings buttons per subject live there, so
+  // they are hidden here. The code stays: students cannot open the trial page yet, so they keep these buttons until it replaces the current page.
+  const devPage = user.UserType === "Teacher" || user.UserType === "Management" || !!getImpersonatorInfo();
   return (
     <Card title="Resources">
       <div className="u2-checks">
@@ -173,14 +176,14 @@ export function ResourcesCard({ services, user, showExternalTools = false }: { s
         {showExternalTools && (
           <Link className="u2-pill" href="/v2/recordings">DC Recordings</Link>
         )}
-        {(user.UserType === "Teacher" || user.UserType === "Management" || !!getImpersonatorInfo()) && (
+        {devPage && (
           <Link className="u2-pill" href="/v2/study-resources-dev">DC Study Resources (dev)</Link>
         )}
         <a className="u2-pill" href="/whiteboard.html">DC Whiteboard</a>
       </div>
       {services.length === 0 ? (
         <p className="u2-muted">No enrollments yet.</p>
-      ) : (
+      ) : devPage ? null : (
         <div className="u2-rows">
           {services.map((s) => (
             <div key={s._key} className="u2-subsection">

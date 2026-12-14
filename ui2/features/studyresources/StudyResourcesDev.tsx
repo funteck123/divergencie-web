@@ -53,6 +53,38 @@ function NoteTable({ rows, caption, byChapter = false }: { rows: readonly Chapte
   return <DataTable caption={caption} rows={notes} columns={columns} rowKey={(n) => `${n.chapterLabel}|${n.id}`} initialSort={{ id: "title", dir: "asc" }} initialGroup={byChapter ? "chapter" : undefined} />;
 }
 
+/** TKT-0598: the notes that are not lecture notes (ZNotes, revision guides, example candidate responses, other) and the ZNotes PDFs, in one table with their type. */
+interface MixedRow { key: string; title: string; type: string; component: string; updated: number; note?: DcNote; href?: string }
+function NotesTable({ notes, links, caption }: { notes: readonly DcNote[]; links: readonly OverallLink[]; caption: string }) {
+  const [busy, setBusy] = useState("");
+  const download = async (id: string, title: string) => {
+    setBusy(id);
+    try { await downloadNote(id, title); }
+    catch (e) { toast.error(`Could not download: ${e instanceof Error ? e.message : "try again"}`); }
+    finally { setBusy(""); }
+  };
+  const rows: MixedRow[] = [
+    ...notes.map((n) => ({ key: n.id, title: n.title, type: n.kind || "Other", component: componentOf(n), updated: n.updated, note: n })),
+    ...links.map((l) => ({ key: l.key, title: l.title, type: "ZNotes", component: l.component ?? "—", updated: 0, href: l.href })),
+  ];
+  const columns: Column<MixedRow>[] = [
+    { id: "component", header: "Component", width: 110, sortValue: (r) => r.component, cell: (r) => r.component },
+    { id: "title", header: "Note", sortValue: (r) => r.title, tip: (r) => r.title, lines: 2, cell: (r) => r.title },
+    { id: "type", header: "Type", width: 120, sortValue: (r) => r.type, cell: (r) => r.type },
+    { id: "updated", header: "Updated", width: 90, sortValue: (r) => r.updated, filterable: false, cell: (r) => dateText(r.updated) },
+    {
+      id: "open", header: "", width: 76, filterable: false,
+      cell: (r) => r.note ? (
+        <span className="u2-sdev__acts">
+          <a href={`/whiteboard.html?note=${encodeURIComponent(r.note.id)}&fresh=1`} target="_blank" rel="noopener noreferrer" title="Open a new board in DC Whiteboard (new tab)" aria-label={`Open ${r.title} in DC Whiteboard`}><Presentation size={16} aria-hidden="true" /></a>
+          <button type="button" title="Download PDF" aria-label={`Download ${r.title}`} disabled={busy === r.key} onClick={() => download(r.key, r.title)}><Download size={16} aria-hidden="true" /></button>
+        </span>
+      ) : <a className="u2-sdev__go" href={r.href} target="_blank" rel="noreferrer" aria-label={`Open ${r.title}`} title="Open"><ExternalLink size={16} aria-hidden="true" /></a>,
+    },
+  ];
+  return <DataTable caption={caption} rows={rows} columns={columns} rowKey={(r) => r.key} initialSort={{ id: "type", dir: "asc" }} />;
+}
+
 interface OverallLink { key: string; title: string; href: string; component?: string }
 function LinkTable({ label, links }: { label: string; links: readonly OverallLink[] }) {
   // TKT-0592: where the links belong to a component (Theory, ATP ...), that is the first column and the name loses the part it repeats
@@ -109,15 +141,23 @@ export function StudyResourcesDev({ userId }: { userId: string }) {
   const extras = current ? extraPapers(yearly.data, current.name) : [];
   const overall = [
     { id: "all:classroom", label: "Google Classroom", links: classrooms.map((s) => ({ key: s._key, title: `Google Classroom${s._myBatch ? ` · ${s._myBatch}` : ""}`, href: String(s.GCRLink) })) },
-    { id: "all:znotes", label: "ZNotes", links: extras.filter((e) => e.group === "ZNotes").map((e) => ({ key: e.paperId, title: e.title, href: yearlyPdfUrl(e.paperId), component: e.component })) },
     { id: "all:samples", label: "Sample responses", links: extras.filter((e) => e.group === "Sample responses").map((e) => ({ key: e.paperId, title: e.title, href: yearlyPdfUrl(e.paperId), component: e.component })) },
   ].filter((o) => o.links.length > 0);
-  const rows = current ? (groups.find(([s]) => s === current.name)?.[1] ?? []) : [];
+  const allRows = current ? (groups.find(([s]) => s === current.name)?.[1] ?? []) : [];
+  // TKT-0598: chapters hold the lecture notes only; every other kind of note goes to the Overall "Notes" entry (an emptied "Other" chapter is dropped)
+  const isLecture = (n: DcNote) => (n.kind || "DC Notes") === "DC Notes";
+  const extraNotes = allRows.flatMap((r) => r.notes.filter((n) => !isLecture(n)));
+  const rows = allRows.map((r) => ({ ...r, notes: r.notes.filter(isLecture), missing: r.notes.filter(isLecture).length === 0 })).filter((r) => !(r.key.endsWith("|Other") && r.notes.length === 0));
+  const zLinks = extras.filter((e) => e.group === "ZNotes").map((e) => ({ key: e.paperId, title: e.title, href: yearlyPdfUrl(e.paperId), component: e.component }));
+  const NOTES = "all:notes";
+  const shownExtra = extraNotes.filter((n) => fits("Notes") || fits(n.title));
+  const shownZ = zLinks.filter((l) => fits("Notes") || fits(l.title));
+  const notesCount = shownExtra.length + shownZ.length;
   const shownOverall = overall.filter((o) => fits(o.label) || o.links.some((l) => fits(l.title)));
   const shownChapters = rows.filter((r) => fits(r.label) || r.notes.some((n) => fits(n.title)));
   const ALL = "all:chapters";
   const withNotes = shownChapters.filter((r) => r.notes.length > 0);
-  const openId = [ALL, ...shownChapters.map((r) => r.key), ...shownOverall.map((o) => o.id)].includes(part) ? part : (withNotes.length > 0 ? ALL : (shownOverall[0]?.id ?? ""));
+  const openId = [ALL, NOTES, ...shownChapters.map((r) => r.key), ...shownOverall.map((o) => o.id)].includes(part) ? part : (withNotes.length > 0 ? ALL : (notesCount > 0 ? NOTES : (shownOverall[0]?.id ?? "")));
   const openChapter = shownChapters.find((r) => r.key === openId);
   const openOverall = shownOverall.find((o) => o.id === openId);
 
@@ -141,7 +181,7 @@ export function StudyResourcesDev({ userId }: { userId: string }) {
           <nav className="u2-sdev__rail" aria-label={current ? "Parts of the subject" : "Subjects"}>
             {current ? (
               <>
-                {shownOverall.length > 0 && <div><h2>Overall</h2>{shownOverall.map((o) => entry(o.id, o.label, o.links.length, openId === o.id, () => setPart(o.id)))}</div>}
+                {(shownOverall.length > 0 || notesCount > 0) && <div><h2>Overall</h2>{shownOverall.filter((o) => o.id === "all:classroom").map((o) => entry(o.id, o.label, o.links.length, openId === o.id, () => setPart(o.id)))}{notesCount > 0 && entry(NOTES, "Notes", notesCount, openId === NOTES, () => setPart(NOTES))}{shownOverall.filter((o) => o.id !== "all:classroom").map((o) => entry(o.id, o.label, o.links.length, openId === o.id, () => setPart(o.id)))}</div>}
                 {shownChapters.length > 0 && <div><h2>Chapters</h2>{withNotes.length > 0 && entry(ALL, "All chapters", withNotes.reduce((n, r) => n + r.notes.length, 0), openId === ALL, () => setPart(ALL))}{shownChapters.map((r) => entry(r.key, r.label, r.notes.length, openId === r.key, () => setPart(r.key)))}</div>}
               </>
             ) : (
@@ -153,7 +193,8 @@ export function StudyResourcesDev({ userId }: { userId: string }) {
           {current && (
             <>
               <h2 className="u2-sdev__title">{current.name}</h2>
-              <h3 className="u2-sdev__part">{openId === ALL ? "All chapters" : (openChapter?.label ?? openOverall?.label ?? "Nothing matches")}</h3>
+              <h3 className="u2-sdev__part">{openId === ALL ? "All chapters" : openId === NOTES ? "Notes" : (openChapter?.label ?? openOverall?.label ?? "Nothing matches")}</h3>
+              {openId === NOTES && <NotesTable notes={shownExtra} links={shownZ} caption={`Notes (other kinds): ${current.name}`} />}
               {openId === ALL && <NoteTable rows={withNotes} caption={`Notes: ${current.name}`} byChapter />}
               {openChapter && (openChapter.notes.length ? <NoteTable rows={[openChapter]} caption={`Notes: ${openChapter.label}`} /> : <p className="u2-muted">No lecture notes yet</p>)}
               {openOverall && <LinkTable label={openOverall.label} links={openOverall.links} />}
