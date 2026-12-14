@@ -18,6 +18,7 @@ All notable changes to this project will be documented in this file. See [commit
 - The classic UI is discontinued (owner decision, 5 Dec 2026): no new features there, every classic dashboard shows a notice, and the rule is written in README.md, AGENTS.md and docs/classic-ui-discontinued.md. Nothing is deleted yet and no end date is set. Last classic addition: the "DC Study Resources" button (TKT-0509).
 
 ### Added
+- Teachers and Management: a trial rebuild of DC Study Resources ("DC Study Resources (dev)"), one subject at a time, with three layouts to choose from. The current page is unchanged.
 - Ticket screenshot drawing: an Eraser tool that rubs out your marks and leaves the picture untouched; Undo brings them back.
 - Question Solver: past-paper, notes and solved-paper PDFs, their lists and listening audio open from cloud storage, with the solver PC off.
 - Handwritten answers are now kept with a finished test: the drawing shows in My attempts and on the teacher's self-marked check. Stored in a private bucket; only the student, teachers and Management can open it (TKT-0563). Needs the `student_answer_image` column (applied 14 Dec 2026).
