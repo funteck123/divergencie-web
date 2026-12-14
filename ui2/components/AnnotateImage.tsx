@@ -9,10 +9,27 @@ import "./ConfirmDialog.css";
 import "./AnnotateImage.css";
 
 const TOOLS: { id: Tool; label: string }[] = [{ id: "pen", label: "Pen" }, { id: "box", label: "Box" }, { id: "arrow", label: "Arrow" }, { id: "eraser", label: "Eraser" }];
+const MAX_PAGES = 3;
 const COLORS = [{ label: "Red", token: "--u2-color-error" }, { label: "Amber", token: "--u2-color-accent" }, { label: "Navy", token: "--u2-color-brand" }];
 
 /** TKT-0459: draw on the picture of a ticket. Save hands back the picture with the drawing on it; Cancel leaves the picture as it was. */
-export function AnnotateImage({ src, marks = [], onSave, onClose }: { src: string; marks?: Stroke[]; onSave: (dataUrl: string, marks: Stroke[]) => void; onClose: () => void }) {
+/** The picture with `pages` blank white pages of the same size under it, each divided by a thin line. */
+function withPages(img: HTMLImageElement, pages: number): HTMLCanvasElement {
+  const base = document.createElement("canvas");
+  base.width = img.naturalWidth;
+  base.height = img.naturalHeight * (1 + pages);
+  const ctx = base.getContext("2d");
+  if (!ctx) return base;
+  ctx.fillStyle = "#ffffff"; // design-lint: allow
+  ctx.fillRect(0, 0, base.width, base.height);
+  ctx.drawImage(img, 0, 0);
+  ctx.fillStyle = "#d6dee7"; // design-lint: allow
+  for (let i = 1; i <= pages; i++) ctx.fillRect(0, img.naturalHeight * i, base.width, 2);
+  return base;
+}
+
+export function AnnotateImage({ src, marks = [], pages: had = 0, onSave, onClose }: { src: string; marks?: Stroke[]; pages?: number; onSave: (dataUrl: string, marks: Stroke[], pages: number) => void; onClose: () => void }) {
+  const [pages, setPages] = useState(had);
   const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null);
   const picture = useRef<HTMLImageElement | null>(null);
   const drawing = useRef<Stroke | null>(null);
