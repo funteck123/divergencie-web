@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { requireSession } from "@/lib/authz";
 import { readDB, readCollections } from "@/lib/db";
 import { getMcqExtractionUrl } from "@/lib/mcqConfig";
@@ -161,6 +161,20 @@ async function dcPaperReply(session, id) {
 // TKT-0455 step 2: the saved copy is now the normal answer, not an outage fallback, so it carries none of the "offline copy" markers that make the page warn the student.
 const normalCopy = ({ fromCache, savedCopy, ...rest }) => rest; // eslint-disable-line no-unused-vars
 
+// TKT-0455: the picker is answered from the saved list, so it is refreshed here, after the reply, whenever the PC is on (at most every 6 hours per server).
+let libraryAskedAt = 0;
+async function refreshSavedLibrary() {
+  if (Date.now() - libraryAskedAt < 6 * 60 * 60_000) return;
+  libraryAskedAt = Date.now();
+  try {
+    const url = await memoExtractionUrl();
+    if (!url) return;
+    const res = await fetch(`${url}/api/library`, { signal: AbortSignal.timeout(20_000) });
+    if (res.ok) await saved.remember(await res.json());
+  } catch { /* the PC is off: the saved list stays as it is */ }
+}
+const later = (job) => { try { after(job); } catch { /* no request scope (tests): nothing to schedule */ } };
+
 // TKT-0420: saved copies answer only when the live service cannot (lib/solverSavedProxy.js).
 const saved = savedCopies({ enrolledSubjectKeys, filterLibraryByEnrollment, subjectMatchKey });
 
@@ -210,7 +224,7 @@ export async function GET(req, { params }) {
   // TKT-0455 step 2: the paper picker comes from the saved full list (the PC refreshes it whenever it is on and new worksheets are synced), so it needs no PC
   if ((await params).path.join("/") === "library") {
     const list = await saved.library(session).catch(() => null);
-    if (list) return NextResponse.json(withDcLibrary(list), FROM_CACHE);
+    if (list) { later(refreshSavedLibrary); return NextResponse.json(withDcLibrary(list), FROM_CACHE); }
   }
 
   // TKT-0455 step 2: a question or mark scheme picture comes from the cloud copies (topical bundle, saved worksheet); the PC is asked only for papers not there
