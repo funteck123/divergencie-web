@@ -169,7 +169,7 @@ const hfFetch = (map: Record<string, unknown>, seen: { url: string; auth: string
 const INDEX = { papers: { QP1: { msId: "MS1" } } };
 // TKT-0455 step 3: yearly bundles (made by scripts/ops/yearly_bundles_to_hf.py): "grading" holds the final marks per question and the index of its mark scheme picture.
 const YINDEX = { papers: { YB: { fileKey: "YB" }, YM: { fileKey: "YM" } } };
-const YBUNDLE = { kind: "structured", paperId: "YB", questions: [{ questionNumber: "1", image: PIC, w: 10, h: 10 }], answers: [{ questionNumber: "1", image: PIC, w: 10, h: 10 }], grading: { "1": { marks: 3, rubric: 0 }, "2": { marks: 0, rubric: 0 } } };
+const YBUNDLE = { kind: "structured", paperId: "YB", questions: [{ questionNumber: "1", image: PIC, w: 10, h: 10 }], answers: [{ questionNumber: "1", image: PIC, w: 10, h: 10 }], grading: { "1": { marks: 3, rubric: 0, taskText: "Write an email to Sam." }, "2": { marks: 0, rubric: 0 } } };
 const YMCQ = { kind: "mcq", paperId: "YM", questions: [{ questionNumber: "1", optionLetters: ["A", "B", "C", "D"], correctAnswer: "B", image: PIC, w: 10, h: 10 }], unmatchedAnswerKey: [], ambiguousAnswerKey: [] };
 
 describe("bundle store", () => {
@@ -262,6 +262,12 @@ describe("gradeTopical and websiteGradeReply", () => {
     expect((await websiteGradeReply(JSON.stringify({ paperId: "YB", questionNumber: "1", studentAnswer: "x" }), d))?.body).toMatchObject({ marksAvailable: 3 });
     expect((await websiteGradeReply(JSON.stringify({ paperId: "YB", questionNumber: "2", studentAnswer: "x" }), d))?.body).toMatchObject({ ungradable: true });
     expect((await websiteGradeReply(JSON.stringify({ paperId: "YM", questionNumber: "1", studentAnswer: "x" }), d))?.body).toMatchObject({ ungradable: true });
+  });
+  it("gives the model the printed task text of a yearly question, as the PC does", async () => {
+    const d = deps(() => geminiOk());
+    await websiteGradeReply(JSON.stringify({ paperId: "YB", questionNumber: "1", studentAnswer: "x" }), d);
+    expect(JSON.stringify(d.f.fn.mock.calls[0])).toContain("THE TASK BEING MARKED");
+    expect(JSON.stringify(d.f.fn.mock.calls[0])).toContain("Write an email to Sam.");
   });
   it("loads a yearly paper from its bundle in the PC's own shape (no sizes), and leaves a paper with no bundle to the PC", async () => {
     const d = deps(() => geminiOk());
