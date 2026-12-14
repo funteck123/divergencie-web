@@ -30,6 +30,7 @@ All notable changes to this project will be documented in this file. See [commit
 - The classic UI is discontinued (owner decision, 5 Dec 2026): no new features there, every classic dashboard shows a notice, and the rule is written in README.md, AGENTS.md and docs/classic-ui-discontinued.md. Nothing is deleted yet and no end date is set. Last classic addition: the "DC Study Resources" button (TKT-0509).
 
 ### Added
+- DC Study Resources (dev): back to subjects (now an arrow), search and type filter are in one row at the top (TKT-0601).
 - Question Solver: a worksheet's question and mark scheme PDF download comes from the cloud copy when it has one, without the PC.
 - Question Solver: a yearly past paper opens, shows its pictures and is graded (typed or handwritten) from its bundle in the cloud copy when one exists, with the same enrollment check; papers without a bundle still go to the PC.
 - Question Solver: the paper picker comes from the saved full list first, a worksheet with a saved copy opens from it first, Mistakes Mode opens a worksheet by id from it, and question and mark scheme pictures come from the cloud copies; none of these ask the PC. The page no longer warns "offline copy" for them.

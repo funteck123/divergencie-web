@@ -170,14 +170,14 @@ export function StudyResourcesDev({ userId }: { userId: string }) {
 
   return (
     <section className="u2-sdev" aria-label="Study resources">
+      {/* TKT-0601: back, search and type in one row above everything. The back arrow keeps its place when hidden, so the boxes never move (TKT-0582). */}
+      <div className="u2-sdev__find">
+        <button type="button" className="u2-seg__btn u2-sdev__back" data-off={!current} disabled={!current} aria-label="All subjects" title="All subjects" onClick={() => { pick(""); setFind(""); }}>←</button>
+        <input type="search" className="u2-search" placeholder="Search…" aria-label={current ? "Search this subject" : "Search all subjects"} value={find} onChange={(e) => setFind(e.target.value)} />
+        {kinds.length > 1 && <Combobox aria-label="Type of resource" value={kind} onChange={setKind} placeholder="All types" options={kinds.map((k) => ({ value: k, label: k }))} />}
+      </div>
       <div className="u2-sdev__split">
         <div className="u2-sdev__side">
-          <div className="u2-sdev__find">
-            <input type="search" className="u2-search" placeholder="Search…" aria-label={current ? "Search this subject" : "Search all subjects"} value={find} onChange={(e) => setFind(e.target.value)} />
-            {kinds.length > 1 && <Combobox aria-label="Type of resource" value={kind} onChange={setKind} placeholder="All types" options={kinds.map((k) => ({ value: k, label: k }))} />}
-          </div>
-          {/* TKT-0582: below the search and type boxes, so those never move */}
-          {current && <button type="button" className="u2-seg__btn u2-sdev__back" onClick={() => { pick(""); setFind(""); }}>← All subjects</button>}
           <nav className="u2-sdev__rail" aria-label={current ? "Parts of the subject" : "Subjects"}>
             {current ? (
               <>
