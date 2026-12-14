@@ -4,6 +4,7 @@
   .u2-sdev h2 { margin: 0; }
   .u2-sdev__pick { min-width: 220px; }
   .u2-sdev__title { font-size: var(--u2-text-lg); margin: 0 0 var(--u2-space-2) !important; }
+  .u2-sdev__also { margin-bottom: var(--u2-space-2); }
   .u2-sdev__summary { margin: 0; font-size: var(--u2-text-sm); }
   .u2-sdev__head { display: flex; align-items: center; gap: var(--u2-space-3); }
   .u2-sdev__head .u2-sdev__title { margin: 0 !important; }

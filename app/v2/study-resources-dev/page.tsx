@@ -18,7 +18,7 @@ export default function StudyResourcesDevPage() {
           <AppShell user={user}>
             <div className="u2-accounts">
               <h1>DC Study Resources (dev)</h1>
-              <StudyResourcesDev design={design} onDesign={choose} />
+              <StudyResourcesDev design={design} onDesign={choose} userId={user.UserID} />
             </div>
           </AppShell>
         </PortalChrome>

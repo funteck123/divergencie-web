@@ -1,10 +1,15 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
+import { enrolledServices } from "@/ui2/features/portal/portalLogic";
+import { apiFetch } from "@/ui2/queries/client";
+import { useMe } from "@/ui2/queries/me";
+import { yearlyPdfUrl } from "@/ui2/queries/solver";
 import { Combobox } from "@/ui2/components/Combobox";
 import { useDcNotes } from "@/ui2/queries/dcnotes";
 import { mergeResources, type ChapterRow } from "./resourceLogic";
-import { levelOf, searchRows, subjectList, type Design, type SubjectInfo } from "./studyDevLogic";
+import { extraPapers, levelOf, libraryKey, searchRows, subjectList, type Design, type SubjectInfo } from "./studyDevLogic";
 import "./studyDev.css";
 
 const DESIGNS: { id: Design; label: string }[] = [{ id: "a", label: "A: side list" }, { id: "b", label: "B: compact rows" }, { id: "c", label: "C: subject tiles" }];
@@ -43,8 +48,10 @@ function Chapter({ row, open }: { row: ChapterRow; open?: boolean }) {
  * The rebuilt DC Study Resources, on trial beside the current page (owner, 14 Dec 2026). One subject at a time instead of every subject stacked, three layouts over
  * the same data. Notes open in the DC Whiteboard as before.
  */
-export function StudyResourcesDev({ design, onDesign }: { design: Design; onDesign: (d: Design) => void }) {
+export function StudyResourcesDev({ design, onDesign, userId }: { design: Design; onDesign: (d: Design) => void; userId: string }) {
   const q = useDcNotes();
+  const me = useMe(userId);
+  const yearly = useQuery({ queryKey: ["sdev-yearly"] as const, queryFn: () => apiFetch<Parameters<typeof extraPapers>[0]>("/api/mcq/yearly-library"), staleTime: 10 * 60_000, retry: false });
   const [find, setFind] = useState("");
   const [picked, setPicked] = useState(() => (typeof window === "undefined" ? "" : window.localStorage.getItem(KEY) || ""));
   const [kind, setKind] = useState("");
@@ -65,6 +72,16 @@ export function StudyResourcesDev({ design, onDesign }: { design: Design; onDesi
   const current: SubjectInfo | undefined = subjects.find((s) => s.name === picked) ?? (design === "c" ? undefined : [...subjects].sort((a, b) => b.notes - a.notes)[0]); // the fullest subject, never an empty one
   const rows = current ? (ofKind.find(([s]) => s === current.name)?.[1] ?? []) : [];
   const byLevel = LEVELS.map((level) => [level, subjects.filter((s) => levelOf(s.name) === level).sort((a, b) => Number(b.notes > 0) - Number(a.notes > 0))] as const) // subjects with notes first, each part still A to Z.filter(([, list]) => list.length);
+  // TKT-0569 / TKT-0570: the subject's Google Classroom, ZNotes and sample responses, also still in their old places
+  const key = current ? libraryKey(current.name) : null;
+  const classrooms = enrolledServices(me.data?.enrollments, me.data?.services).filter((s) => !!s.GCRLink && !!key && !!current?.name.includes(String(s.SubjectCode || "-")));
+  const extras = current ? extraPapers(yearly.data, current.name) : [];
+  const also = (classrooms.length > 0 || extras.length > 0) && (
+    <div className="u2-checks u2-sdev__also">
+      {classrooms.map((s) => <a key={s._key} className="u2-pill" href={String(s.GCRLink)} target="_blank" rel="noreferrer">Google Classroom{s._myBatch ? ` · ${s._myBatch}` : ""}</a>)}
+      {extras.map((e) => <a key={e.paperId} className="u2-pill" href={yearlyPdfUrl(e.paperId)} target="_blank" rel="noreferrer">{e.title}</a>)}
+    </div>
+  );
   const chapterList = <div className={design === "c" ? "u2-sdev__list u2-sdev__list--two" : "u2-sdev__list"}>{rows.map((r) => <Chapter key={r.key} row={r} open={design === "a" && r.notes.length > 0 && r.notes.length <= 6} />)}</div>;
 
   return (
@@ -111,12 +128,14 @@ export function StudyResourcesDev({ design, onDesign }: { design: Design; onDesi
           </nav>
           <div>
             <h2 className="u2-sdev__title">{current?.name}</h2>
+            {also}
             {chapterList}
           </div>
         </div>
       ) : design === "b" ? (
         <>
           {current && <p className="u2-muted u2-sdev__summary">{current.notes} notes · {current.withNotes} of {current.chapters} chapters</p>}
+          {also}
           {chapterList}
         </>
       ) : current ? (
@@ -125,6 +144,7 @@ export function StudyResourcesDev({ design, onDesign }: { design: Design; onDesi
             <button type="button" className="u2-seg__btn" onClick={() => pick("")}>← Subjects</button>
             <h2 className="u2-sdev__title">{current.name}</h2>
           </div>
+          {also}
           {chapterList}
         </>
       ) : (
