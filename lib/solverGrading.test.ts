@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import fs from "node:fs";
-import { createBundleStore, createGrader, findAnswer, finalizeStructuredGrade, gradeTopical, gradingConfig, parseModelJson, structuredPayload, websiteGradeReply, websiteStructuredReply, validateAnswerImage, AnswerImageError, GradingConfigError } from "./solverGrading.js";
+import { createBundleStore, createGrader, findAnswer, finalizeStructuredGrade, gradeTopical, gradingConfig, parseModelJson, structuredPayload, websiteGradeReply, websiteStructuredReply, websiteYearlyReply, validateAnswerImage, AnswerImageError, GradingConfigError } from "./solverGrading.js";
 import { STRUCTURED_QUESTION_GRADING_SYSTEM_PROMPT, HANDWRITING_ADDENDUM } from "./solverGradingPrompt.js";
 
 const ENV = { GEMINI_API_KEY_PRIMARY: "k1", GEMINI_API_KEY_SECONDARY: "k2", GEMINI_MODEL_POOL: "m-a,m-b,gemini-3.5-flash-lite", OPENROUTER_API_KEY: "or" };
@@ -167,6 +167,10 @@ const hfFetch = (map: Record<string, unknown>, seen: { url: string; auth: string
   return key in map ? { ok: true, status: 200, json: async () => map[key] } : { ok: false, status: 404, json: async () => ({}) };
 });
 const INDEX = { papers: { QP1: { msId: "MS1" } } };
+// TKT-0455 step 3: yearly bundles (made by scripts/ops/yearly_bundles_to_hf.py): "grading" holds the final marks per question and the index of its mark scheme picture.
+const YINDEX = { papers: { YB: { fileKey: "YB" }, YM: { fileKey: "YM" } } };
+const YBUNDLE = { kind: "structured", paperId: "YB", questions: [{ questionNumber: "1", image: PIC, w: 10, h: 10 }], answers: [{ questionNumber: "1", image: PIC, w: 10, h: 10 }], grading: { "1": { marks: 3, rubric: 0 }, "2": { marks: 0, rubric: 0 } } };
+const YMCQ = { kind: "mcq", paperId: "YM", questions: [{ questionNumber: "1", optionLetters: ["A", "B", "C", "D"], correctAnswer: "B", image: PIC, w: 10, h: 10 }], unmatchedAnswerKey: [], ambiguousAnswerKey: [] };
 
 describe("bundle store", () => {
   it("refuses to read without HF_READ_TOKEN, with a clear message", async () => {
@@ -232,7 +236,7 @@ describe("gradeTopical and websiteGradeReply", () => {
   const deps = (handler: (u: string) => unknown) => {
     const f = fake((u) => handler(u));
     const { g } = mk(f);
-    const store = createBundleStore({ env: { HF_READ_TOKEN: "t" }, fetchImpl: hfFetch({ "structured/index.json": INDEX, "structured/QP1.json": BUNDLE }) as never });
+    const store = createBundleStore({ env: { HF_READ_TOKEN: "t" }, fetchImpl: hfFetch({ "structured/index.json": INDEX, "structured/QP1.json": BUNDLE, "structured/yearly/index.json": YINDEX, "structured/yearly/YB.json": YBUNDLE, "structured/yearly/YM.json": YMCQ }) as never });
     return { grader: g, store, f };
   };
   const ask = (o: object) => JSON.stringify({ qpId: "QP1", msId: "MS1", questionNumber: "1", studentAnswer: "my work", ...o });
@@ -253,7 +257,20 @@ describe("gradeTopical and websiteGradeReply", () => {
     expect(r?.body).toMatchObject({ marksAwarded: 1, marksAvailable: 3 });
     expect(r?.body).not.toHaveProperty("jobId");
   });
-  it("leaves the PC to answer yearly papers, unknown papers, bad bodies and an unreadable dataset", async () => {
+  it("grades a yearly paper from its bundle: the mark total and mark scheme picture come from the bundle; no marks means ungradable", async () => {
+    const d = deps(() => geminiOk());
+    expect((await websiteGradeReply(JSON.stringify({ paperId: "YB", questionNumber: "1", studentAnswer: "x" }), d))?.body).toMatchObject({ marksAvailable: 3 });
+    expect((await websiteGradeReply(JSON.stringify({ paperId: "YB", questionNumber: "2", studentAnswer: "x" }), d))?.body).toMatchObject({ ungradable: true });
+    expect((await websiteGradeReply(JSON.stringify({ paperId: "YM", questionNumber: "1", studentAnswer: "x" }), d))?.body).toMatchObject({ ungradable: true });
+  });
+  it("loads a yearly paper from its bundle in the PC's own shape (no sizes), and leaves a paper with no bundle to the PC", async () => {
+    const d = deps(() => geminiOk());
+    expect((await websiteYearlyReply(JSON.stringify({ paperId: "YB" }), d))?.body).toEqual({ questions: [{ questionNumber: "1", image: PIC }], answers: [{ questionNumber: "1", image: PIC }] });
+    expect((await websiteYearlyReply(JSON.stringify({ paperId: "YM" }), d))?.body).toEqual({ questions: [{ questionNumber: "1", optionLetters: ["A", "B", "C", "D"], correctAnswer: "B", image: PIC }], unmatchedAnswerKey: [], ambiguousAnswerKey: [] });
+    expect(await websiteYearlyReply(JSON.stringify({ paperId: "NOPE" }), d)).toBeNull();
+    expect(await websiteYearlyReply("not json", d)).toBeNull();
+  });
+  it("leaves the PC to answer yearly papers that have no bundle, unknown papers, bad bodies and an unreadable dataset", async () => {
     const d = deps(() => geminiOk());
     expect(await websiteGradeReply(ask({ paperId: "Y1" }), d)).toBeNull();
     expect(await websiteGradeReply(ask({ qpId: "UNKNOWN" }), d)).toBeNull();
@@ -377,7 +394,7 @@ describe("handwritten answers", () => {
   const deps = (handler: (u: string) => unknown) => {
     const f = fake((u) => handler(u));
     const { g } = mk(f);
-    return { grader: g, store: createBundleStore({ env: { HF_READ_TOKEN: "t" }, fetchImpl: hfFetch({ "structured/index.json": INDEX, "structured/QP1.json": BUNDLE }) as never }), f };
+    return { grader: g, store: createBundleStore({ env: { HF_READ_TOKEN: "t" }, fetchImpl: hfFetch({ "structured/index.json": INDEX, "structured/QP1.json": BUNDLE, "structured/yearly/index.json": YINDEX }) as never }), f };
   };
   const ask = (o: object = {}) => JSON.stringify({ qpId: "QP1", msId: "MS1", questionNumber: "1", studentAnswer: "", studentAnswerImage: PNG_URI, ...o });
   it("route rule: grades a handwritten answer, returns the transcript and the better answer", async () => {

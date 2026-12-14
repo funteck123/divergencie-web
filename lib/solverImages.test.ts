@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { cloudQuestionImage } from "./solverImages.js";
 
 const bundle = { questions: [{ questionNumber: "1", image: "data:image/png;base64,Q1" }], answers: [{ questionNumber: "1", image: "data:image/png;base64,A1", marks: 3 }] };
-const store = (index: Record<string, unknown>) => ({ loadIndex: async () => index, loadBundle: async () => bundle });
+const store = (index: Record<string, unknown>) => ({ loadIndex: async () => index, loadBundle: async () => bundle, loadYearlyBundle: async () => null });
 const mcq = { questions: [{ questionNumber: "4", image: "data:image/avif;base64,M4" }] };
 
 describe("question pictures from the cloud (TKT-0455)", () => {

@@ -10,7 +10,7 @@ import { searchLocal } from "@/lib/solverSearch";
 import { cloudQuestionImage } from "@/lib/solverImages";
 import { refusedPassThrough } from "@/lib/solverViewers";
 import { CLOUD_FILE_ROUTES, fileStore } from "@/lib/solverFiles";
-import { getSharedGrading, websiteGradeReply, websiteStructuredReply } from "@/lib/solverGrading";
+import { getSharedGrading, websiteGradeReply, websiteStructuredReply, websiteYearlyReply } from "@/lib/solverGrading";
 import { subjectMeta } from "@/lib/solverGradingMeta";
 import { DC_BOARD, DC_SUBJECT, isDcId, loadDcPaper, withDcLibrary } from "@/lib/dcPapers";
 
@@ -366,6 +366,15 @@ export async function POST(req, { params }) {
   // TKT-0455: loading a topical paper (question and mark scheme pictures) from the picture dataset, same reply as the PC. Not in the dataset: the PC answers below.
   if ((await params).path.join("/") === "digitize-structured") {
     const mine = await websiteStructuredReply(await req.clone().text());
+    if (mine) return mine.stream ? streamJson(mine.body) : NextResponse.json(mine.body, { status: mine.status });
+  }
+
+  // TKT-0455 step 3: a yearly paper opens from its bundle (same enrollment check as the PC path); no bundle yet: the PC answers below.
+  if ((await params).path.join("/") === "yearly-digitize") {
+    const text = await req.clone().text();
+    const refused = await paperRefusal(session, null, paperAsked("yearly-digitize", "", text));
+    if (refused) return refused;
+    const mine = await websiteYearlyReply(text);
     if (mine) return mine.stream ? streamJson(mine.body) : NextResponse.json(mine.body, { status: mine.status });
   }
 
