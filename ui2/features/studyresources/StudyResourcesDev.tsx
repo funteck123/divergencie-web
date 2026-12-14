@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Download, Presentation } from "lucide-react";
+import { Download, ExternalLink, Presentation } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { enrolledServices } from "@/ui2/features/portal/portalLogic";
@@ -9,7 +9,8 @@ import { apiFetch } from "@/ui2/queries/client";
 import { useMe } from "@/ui2/queries/me";
 import { yearlyPdfUrl } from "@/ui2/queries/solver";
 import { Combobox } from "@/ui2/components/Combobox";
-import { useDcNotes } from "@/ui2/queries/dcnotes";
+import { DataTable, type Column } from "@/ui2/components/DataTable";
+import { useDcNotes, type DcNote } from "@/ui2/queries/dcnotes";
 import { mergeResources, type ChapterRow } from "./resourceLogic";
 import { extraPapers, levelOf, libraryKey, searchRows, subjectList } from "./studyDevLogic";
 import { downloadNote } from "./noteDownload";
@@ -18,8 +19,9 @@ import "./studyDev.css";
 const KEY = "dc_sres_subject";
 const LEVELS = ["IGCSE", "A Level", "Other"] as const;
 
-// TKT-0584: a note opens nothing by itself; two small joined buttons open it in the whiteboard or download it.
-function NoteLinks({ row }: { row: ChapterRow }) {
+// TKT-0589 (owner): the notes are a table in the same style as the Accounts table. A note opens nothing by itself; two small joined buttons open it in the whiteboard or download it (TKT-0584).
+const dateText = (ms: number) => (ms ? new Date(ms).toLocaleDateString("en-GB") : "—");
+function NoteTable({ row }: { row: ChapterRow }) {
   const [busy, setBusy] = useState("");
   const download = async (id: string, title: string) => {
     setBusy(id);
@@ -27,20 +29,31 @@ function NoteLinks({ row }: { row: ChapterRow }) {
     catch (e) { toast.error(`Could not download: ${e instanceof Error ? e.message : "try again"}`); }
     finally { setBusy(""); }
   };
-  return (
-    <ul className="u2-sdev__notes">
-      {row.notes.map((n) => (
-        <li key={n.id} className="u2-sdev__note">
-          <span>{n.title}</span>
-          <span className="u2-sdev__pages">{n.pages} p</span>
-          <span className="u2-sdev__acts">
-            <a href={`/whiteboard.html?note=${encodeURIComponent(n.id)}`} title="Open in DC Whiteboard" aria-label={`Open ${n.title} in DC Whiteboard`}><Presentation size={16} aria-hidden="true" /></a>
-            <button type="button" title="Download PDF" aria-label={`Download ${n.title}`} disabled={busy === n.id} onClick={() => download(n.id, n.title)}><Download size={16} aria-hidden="true" /></button>
-          </span>
-        </li>
-      ))}
-    </ul>
-  );
+  const columns: Column<DcNote>[] = [
+    { id: "title", header: "Note", sortValue: (n) => n.title, tip: (n) => n.title, lines: 2, cell: (n) => n.title },
+    { id: "kind", header: "Type", width: 90, sortValue: (n) => n.kind || "DC Notes", cell: (n) => n.kind || "DC Notes" },
+    { id: "pages", header: "Pages", width: 64, numeric: true, sortValue: (n) => n.pages, cell: (n) => n.pages },
+    { id: "updated", header: "Updated", width: 90, sortValue: (n) => n.updated, filterable: false, cell: (n) => dateText(n.updated) },
+    {
+      id: "open", header: "", width: 76, filterable: false,
+      cell: (n) => (
+        <span className="u2-sdev__acts">
+          <a href={`/whiteboard.html?note=${encodeURIComponent(n.id)}`} title="Open in DC Whiteboard" aria-label={`Open ${n.title} in DC Whiteboard`}><Presentation size={16} aria-hidden="true" /></a>
+          <button type="button" title="Download PDF" aria-label={`Download ${n.title}`} disabled={busy === n.id} onClick={() => download(n.id, n.title)}><Download size={16} aria-hidden="true" /></button>
+        </span>
+      ),
+    },
+  ];
+  return <DataTable caption={`Notes: ${row.label}`} rows={row.notes} columns={columns} rowKey={(n) => n.id} initialSort={{ id: "title", dir: "asc" }} />;
+}
+
+interface OverallLink { key: string; title: string; href: string }
+function LinkTable({ label, links }: { label: string; links: readonly OverallLink[] }) {
+  const columns: Column<OverallLink>[] = [
+    { id: "title", header: "Name", sortValue: (l) => l.title, tip: (l) => l.title, lines: 2, cell: (l) => l.title },
+    { id: "open", header: "", width: 60, filterable: false, cell: (l) => <a className="u2-sdev__go" href={l.href} target="_blank" rel="noreferrer" aria-label={`Open ${l.title}`} title="Open"><ExternalLink size={16} aria-hidden="true" /></a> },
+  ];
+  return <DataTable caption={`Links: ${label}`} rows={links} columns={columns} rowKey={(l) => l.key} initialSort={{ id: "title", dir: "asc" }} />;
 }
 
 /**
@@ -120,12 +133,8 @@ export function StudyResourcesDev({ userId }: { userId: string }) {
             <>
               <h2 className="u2-sdev__title">{current.name}</h2>
               <h3 className="u2-sdev__part">{openChapter?.label ?? openOverall?.label ?? "Nothing matches"}</h3>
-              {openChapter && (openChapter.notes.length ? <div className="u2-sdev__list"><NoteLinks row={openChapter} /></div> : <p className="u2-muted">No lecture notes yet</p>)}
-              {openOverall && (
-                <div className="u2-checks">
-                  {openOverall.links.map((l) => <a key={l.key} className="u2-pill" href={l.href} target="_blank" rel="noreferrer">{l.title}</a>)}
-                </div>
-              )}
+              {openChapter && (openChapter.notes.length ? <NoteTable row={openChapter} /> : <p className="u2-muted">No lecture notes yet</p>)}
+              {openOverall && <LinkTable label={openOverall.label} links={openOverall.links} />}
             </>
           )}
         </div>

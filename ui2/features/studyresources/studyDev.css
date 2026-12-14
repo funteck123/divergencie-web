@@ -53,7 +53,7 @@
 
 /* TKT-0580: one side bar (back, search, type, then subjects or the parts of the picked one) that scrolls on its own. */
 :not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#) {
-  .u2-sdev__split { grid-template-columns: 270px minmax(0, 1fr); }
+  .u2-sdev__split { grid-template-columns: 220px minmax(0, 1fr); }
   .u2-sdev__side { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--u2-space-2); position: sticky; top: var(--u2-sticky-top, var(--u2-bar-height)); }
   .u2-sdev__side > .u2-search { width: 100%; }
   .u2-sdev__back { justify-self: start; }
@@ -71,7 +71,8 @@
   /* TKT-0585: search and type on one line */
   .u2-sdev__find { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--u2-space-2); }
   .u2-sdev__find > .u2-search { width: 100%; min-width: 0; }
-  .u2-sdev__find > :nth-child(2) { width: 110px; }
+  .u2-sdev__find > :nth-child(2) { width: 104px; }
+  .u2-sdev__go { display: inline-grid; place-items: center; width: var(--u2-control-h-sm); height: var(--u2-control-h-sm); border: 1px solid var(--u2-color-border-strong); border-radius: var(--u2-radius); color: var(--u2-color-brand); background: var(--u2-color-surface); }
   /* TKT-0584: the note's two small joined buttons */
   .u2-sdev__note > span:first-child { flex: 1; min-width: 0; }
   .u2-sdev__acts { display: inline-flex; flex: none; border: 1px solid var(--u2-color-border-strong); border-radius: var(--u2-radius); overflow: hidden; }
