@@ -46,10 +46,14 @@ function NoteTable({ row }: { row: ChapterRow }) {
   return <DataTable caption={`Notes: ${row.label}`} rows={row.notes} columns={columns} rowKey={(n) => n.id} initialSort={{ id: "title", dir: "asc" }} />;
 }
 
-interface OverallLink { key: string; title: string; href: string }
+interface OverallLink { key: string; title: string; href: string; component?: string }
 function LinkTable({ label, links }: { label: string; links: readonly OverallLink[] }) {
+  // TKT-0592: where the links belong to a component (Theory, ATP ...), that is the first column and the name loses the part it repeats
+  const hasComponent = links.some((l) => l.component);
+  const name = (l: OverallLink) => (l.component && label === "ZNotes" ? l.title.replace(/\s+(Theory|Alternative to Practical)$/, "") : l.title);
   const columns: Column<OverallLink>[] = [
-    { id: "title", header: "Name", sortValue: (l) => l.title, tip: (l) => l.title, lines: 2, cell: (l) => l.title },
+    ...(hasComponent ? [{ id: "component", header: "Component", width: 110, sortValue: (l: OverallLink) => l.component ?? "", cell: (l: OverallLink) => l.component ?? "—" }] : []),
+    { id: "title", header: "Name", sortValue: (l) => name(l), tip: (l) => l.title, lines: 2, cell: (l) => name(l) },
     { id: "open", header: "", width: 60, filterable: false, cell: (l) => <a className="u2-sdev__go" href={l.href} target="_blank" rel="noreferrer" aria-label={`Open ${l.title}`} title="Open"><ExternalLink size={16} aria-hidden="true" /></a> },
   ];
   return <DataTable caption={`Links: ${label}`} rows={links} columns={columns} rowKey={(l) => l.key} initialSort={{ id: "title", dir: "asc" }} />;
@@ -89,8 +93,8 @@ export function StudyResourcesDev({ userId }: { userId: string }) {
   const extras = current ? extraPapers(yearly.data, current.name) : [];
   const overall = [
     { id: "all:classroom", label: "Google Classroom", links: classrooms.map((s) => ({ key: s._key, title: `Google Classroom${s._myBatch ? ` · ${s._myBatch}` : ""}`, href: String(s.GCRLink) })) },
-    { id: "all:znotes", label: "ZNotes", links: extras.filter((e) => e.group === "ZNotes").map((e) => ({ key: e.paperId, title: e.title, href: yearlyPdfUrl(e.paperId) })) },
-    { id: "all:samples", label: "Sample responses", links: extras.filter((e) => e.group === "Sample responses").map((e) => ({ key: e.paperId, title: e.title, href: yearlyPdfUrl(e.paperId) })) },
+    { id: "all:znotes", label: "ZNotes", links: extras.filter((e) => e.group === "ZNotes").map((e) => ({ key: e.paperId, title: e.title, href: yearlyPdfUrl(e.paperId), component: e.component })) },
+    { id: "all:samples", label: "Sample responses", links: extras.filter((e) => e.group === "Sample responses").map((e) => ({ key: e.paperId, title: e.title, href: yearlyPdfUrl(e.paperId), component: e.component })) },
   ].filter((o) => o.links.length > 0);
   const rows = current ? (groups.find(([s]) => s === current.name)?.[1] ?? []) : [];
   const shownOverall = overall.filter((o) => fits(o.label) || o.links.some((l) => fits(l.title)));

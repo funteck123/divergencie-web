@@ -22,12 +22,14 @@ export function libraryKey(subject: string): { board: string; name: string } {
   return { board: levelOf(subject) === "IGCSE" ? "IGCSE" : "A Levels", name: shortName(subject).replace(/\s+\d{4}$/, "") };
 }
 
-export interface ExtraPaper { paperId: string; title: string; group: "ZNotes" | "Sample responses" }
+export interface ExtraPaper { paperId: string; title: string; group: "ZNotes" | "Sample responses"; component: string }
+/** TKT-0592: the part of a component name that matters in a column ("ZNotes: Alternative to Practical" -> "ATP"). */
+export const shortComponent = (component: string) => component.replace(/^(ZNotes|Sample Response):\s*/, "").replace(/^Alternative to Practical$/, "ATP");
 /** TKT-0570: the ZNotes and sample responses the Question Solver lists for this subject, shown here too (they stay there for now). */
 export function extraPapers(library: Record<string, Record<string, Record<string, readonly { paperId: string; title: string }[]>>> | undefined, subject: string): ExtraPaper[] {
   const { board, name } = libraryKey(subject);
   return Object.entries(library?.[board]?.[name] ?? {}).flatMap(([component, papers]) => {
     const group = component.startsWith("ZNotes: ") ? "ZNotes" : component.startsWith("Sample Response: ") ? "Sample responses" : null;
-    return group ? papers.map((p) => ({ paperId: p.paperId, title: p.title, group } as const)) : [];
+    return group ? papers.map((p) => ({ paperId: p.paperId, title: p.title, group, component: shortComponent(component) } as const)) : [];
   });
 }

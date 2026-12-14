@@ -38,8 +38,7 @@
   .u2-toolbar__new { min-width: 0; max-width: 100%; }
   .u2-search.u2-search--end { margin-left: auto; min-width: 0; flex: 0 1 260px; }
   @media (max-width: 639px) { .u2-search.u2-search--end { flex: 1 1 100%; } }
-  .u2-classroom.u2-classroom--bar { align-self: stretch; justify-self: auto; min-height: var(--u2-control-h-sm); gap: var(--u2-space-2); padding: 0 var(--u2-space-3); font-size: var(--u2-text-sm); }
-  @media (max-width: 639px) { .u2-classroom.u2-classroom--bar { min-height: var(--u2-touch-target); } }
+  .u2-classroom.u2-classroom--bar { align-self: stretch; justify-self: auto; min-height: var(--u2-control-h); gap: var(--u2-space-2); padding: 0 var(--u2-space-3); font-size: var(--u2-text-sm); }
   .u2-classroom--bar svg { width: 14px; height: 14px; }
   /* TKT-0475: the Pay online panel. The QR is a square at a fixed size so a phone scans it from a laptop screen and a laptop camera reads it from a phone. */
   .u2-pay { display: flex; flex-direction: column; align-items: center; gap: var(--u2-space-3); padding: var(--u2-space-4); border: 1px solid var(--u2-color-border); border-radius: var(--u2-radius); }

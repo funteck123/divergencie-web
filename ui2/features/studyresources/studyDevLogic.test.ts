@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SubjectGroup } from "./resourceLogic";
-import { levelOf, searchRows, subjectList } from "./studyDevLogic";
+import { levelOf, shortComponent, searchRows, subjectList } from "./studyDevLogic";
 
 const note = { id: "n", title: "t", subject: "s", chapter: "", chapterNo: 1, pages: 1, updated: 1 };
 const groups: SubjectGroup[] = [
@@ -17,4 +17,5 @@ describe("study resources on trial", () => {
   });
   it("sorts subjects into levels", () => expect(["IGCSE ICT 0417", "A Level Mathematics 9709", "Literature in English"].map(levelOf)).toEqual(["IGCSE", "A Level", "Other"]));
   it("search keeps only chapters with a match", () => expect(searchRows(groups).map((h) => h.key)).toEqual(["p1"]));
+  it("shortens a component for the table column", () => expect(["ZNotes: Alternative to Practical", "ZNotes: Theory", "Sample Response: Paper 3: Theory (Core)"].map(shortComponent)).toEqual(["ATP", "Theory", "Paper 3: Theory (Core)"]));
 });
