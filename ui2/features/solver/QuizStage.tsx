@@ -5,6 +5,7 @@ import { Button, LinkButton } from "@/ui2/components/Button";
 import { CheckField, TextArea } from "@/ui2/components/Field";
 import { yearlyAudioUrl } from "@/ui2/queries/solver";
 import { PaperPdfLinks } from "./PaperPdfLinks";
+import { pushPreference } from "@/ui2/lib/preferencesSync";
 import { HandwritingPad } from "./HandwritingPad";
 import { hasSavedInk, type InkAnswer } from "./handwritingExport";
 import { formatTimer, imageBox } from "./solverLogic";
@@ -75,7 +76,7 @@ function readLayout(): boolean {
   try { return window.localStorage.getItem(LAYOUT_KEY) !== "one"; } catch { return true; }
 }
 function writeLayout(onePage: boolean) {
-  try { window.localStorage.setItem(LAYOUT_KEY, onePage ? "page" : "one"); } catch { /* private mode: lasts for this visit only */ }
+  try { window.localStorage.setItem(LAYOUT_KEY, onePage ? "page" : "one"); pushPreference(LAYOUT_KEY, onePage ? "page" : "one"); } catch { /* private mode: lasts for this visit only */ }
 }
 
 export function QuizStage(p: QuizStageProps) {

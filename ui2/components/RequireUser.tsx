@@ -1,7 +1,8 @@
 "use client";
 
 import { Skeleton } from "./Skeleton";
-import { useEffect, useMemo, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
+import { syncPreferences } from "@/ui2/lib/preferencesSync";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { prefetchFor } from "@/ui2/queries/prefetch";
@@ -55,6 +56,11 @@ export function RequireUser({ allow, children }: { allow?: readonly string[]; ch
   // TKT-0502: the Question Solver library (students) and the Management tables load behind the first page, so the next screen opens with no spinner.
   useEffect(() => { if (user && allowed) prefetchFor(qc, user); }, [user, allowed, qc]);
 
-  if (!user || !allowed) return <Skeleton height="var(--u2-bar-height)" />;
+  // saved views belong to the account: they are fetched before the page is drawn, so it opens the way the person left it on any device
+  const [ready, setReady] = useState("");
+  const id = user && allowed ? user.UserID : "";
+  useEffect(() => { if (id) void syncPreferences(id).then(() => setReady(id)); }, [id]);
+
+  if (!user || !allowed || ready !== user.UserID) return <Skeleton height="var(--u2-bar-height)" />;
   return <>{children(user)}</>;
 }

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/ui2/components/Button";
+import { pushPreference } from "./preferencesSync";
 
 const storageKey = (key: string) => `u2-default-view:${key}`;
 const read = (key: string): string | null => {
@@ -10,6 +11,7 @@ const read = (key: string): string | null => {
 };
 const write = (key: string, value: string | null) => {
   try { if (value) window.localStorage.setItem(storageKey(key), value); else window.localStorage.removeItem(storageKey(key)); } catch { /* private mode: the default lasts for this visit only */ }
+  pushPreference(storageKey(key), value ?? "");
 };
 
 /**

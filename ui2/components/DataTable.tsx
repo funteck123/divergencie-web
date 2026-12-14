@@ -5,7 +5,8 @@ import { createPortal } from "react-dom";
 import { clsx } from "clsx";
 import { useMediaQuery } from "@/ui2/lib/useMediaQuery";
 import { TableTools } from "./TableTools";
-import { applyFilters, nestRows, readGroupDefault, writeGroupDefault, type Cell, type Filters, groupLevels, groupTree, type GroupNode } from "./tableTools";
+import { applyFilters, groupDefaultKey, nestRows, readGroupDefault, writeGroupDefault, type Cell, type Filters, groupLevels, groupTree, type GroupNode } from "./tableTools";
+import { pushPreference } from "@/ui2/lib/preferencesSync";
 import "./DataTable.css";
 
 export interface Column<T> {
@@ -275,7 +276,7 @@ export function DataTable<T>({ rows, columns, rowKey, caption, initialSort, load
   const groupLabel = (level: number, key: string) => { const c = columns.find((x) => x.id === levels[level]); return `${c?.header}: ${c?.valueLabel?.(key) ?? key}`; };
   const tools = toolColumns.length > 0 && rows.length > 1 ? (
     <TableTools caption={caption} columns={toolColumns} rows={rows} filters={filters} onFilters={setFilters} group={grouping} onGroup={(id) => { setGroupChoice({ caption, id }); setFlipped(new Set()); }} shown={sorted.length}
-      defaultGroup={defaultGroup} onMakeDefault={makeDefaultGroup ? () => { writeGroupDefault(window.localStorage, caption, grouping); setDefaultVersion((v) => v + 1); } : undefined} end={toolbarEnd} />
+      defaultGroup={defaultGroup} onMakeDefault={makeDefaultGroup ? () => { writeGroupDefault(window.localStorage, caption, grouping); pushPreference(groupDefaultKey(caption), grouping); setDefaultVersion((v) => v + 1); } : undefined} end={toolbarEnd} />
   ) : toolbarEnd ? (
     <div className="u2-tt u2-tt--end-only">{<span className="u2-tt__end">{toolbarEnd}</span>}</div>
   ) : null;
