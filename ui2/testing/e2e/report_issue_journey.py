@@ -68,6 +68,13 @@ def report(width, touch):
         out["report_still_open"] = d.is_visible()
         after = d.get_by_role("img", name="Picture to send with the ticket").get_attribute("src")
         out["picture_changed"] = after != before and after.startswith("data:image/jpeg")
+        # TKT-0572: reopen after saving: the saved marks can still be rubbed out
+        d.get_by_role("button", name="Draw on the picture").click()
+        a.get_by_role("button", name="Save drawing").and_(pg.locator(":enabled")).wait_for(); pg.wait_for_timeout(300)
+        kept = canvas.get_attribute("data-strokes"); was = px()
+        a.get_by_role("button", name="Eraser").click(); drag(0.36, 0.35, 0.44, 0.35)
+        out["saved_mark_erasable"] = kept != "0" and px() != was
+        a.get_by_role("button", name="Cancel").click(); a.wait_for(state="hidden")
         d.get_by_role("button", name="Send").click()
         d.get_by_text("Sent.", exact=False).wait_for()
         sent = next(b for m, p, b in s.calls if m == "POST" and p.startswith("/api/tickets"))
@@ -99,7 +106,7 @@ if __name__ == "__main__":
     for width, touch in [(1280, False), (390, True)]:
         o = report(width, touch)
         print(width, o)
-        if not (o["categories"] == ["General", "Finance", "IT", "Operations", "HR", "Marketing"] and o["title_above_message"] and o["strokes"] == "3" and o["strokes_after_undo"] == "2"
+        if not (o["categories"] == ["General", "Finance", "IT", "Operations", "HR", "Marketing"] and o["title_above_message"] and o["strokes"] == "3" and o["strokes_after_undo"] == "2" and o["saved_mark_erasable"]
                 and o["draw_view_fits"] and o["report_still_open"] and o["picture_changed"] and o["send_off_when_empty"] and o["send_on_with_title_only"] and o["send_on_with_message_only"] and not o["word_optional"] and o["link_hint"] == 0 and o["sent"] == ("Fees look wrong", "Finance", True) and not o["errors"]): bad.append(width)
     for group in (False, True):
         o = align(group)

@@ -12,13 +12,13 @@ const TOOLS: { id: Tool; label: string }[] = [{ id: "pen", label: "Pen" }, { id:
 const COLORS = [{ label: "Red", token: "--u2-color-error" }, { label: "Amber", token: "--u2-color-accent" }, { label: "Navy", token: "--u2-color-brand" }];
 
 /** TKT-0459: draw on the picture of a ticket. Save hands back the picture with the drawing on it; Cancel leaves the picture as it was. */
-export function AnnotateImage({ src, onSave, onClose }: { src: string; onSave: (dataUrl: string) => void; onClose: () => void }) {
+export function AnnotateImage({ src, marks = [], onSave, onClose }: { src: string; marks?: Stroke[]; onSave: (dataUrl: string, marks: Stroke[]) => void; onClose: () => void }) {
   const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null);
   const picture = useRef<HTMLImageElement | null>(null);
   const drawing = useRef<Stroke | null>(null);
   const [tool, setTool] = useState<Tool>("pen");
   const [color, setColor] = useState(COLORS[0]!.token);
-  const [strokes, setStrokes] = useState<Stroke[]>([]);
+  const [strokes, setStrokes] = useState<Stroke[]>(marks); // marks of an earlier save come back as marks, so they can still be rubbed out
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -88,7 +88,7 @@ export function AnnotateImage({ src, onSave, onClose }: { src: string; onSave: (
           <div className="u2-annotate__tools">
             <div className="u2-seg" role="group" aria-label="Tool">
               {TOOLS.map((t) => (
-                <button key={t.id} type="button" className="u2-seg__btn" aria-pressed={tool === t.id} data-on={tool === t.id} onClick={() => setTool(t.id)}>{t.label}</button>
+                <button key={t.id} type="button" className="u2-seg__btn" aria-pressed={tool === t.id} data-on={tool === t.id} disabled={t.id === "eraser" && !strokes.length} title={t.id === "eraser" ? "Rubs out your marks, not the picture" : undefined} onClick={() => setTool(t.id)}>{t.label}</button>
               ))}
             </div>
             <div className="u2-seg" role="group" aria-label="Colour">
@@ -108,7 +108,7 @@ export function AnnotateImage({ src, onSave, onClose }: { src: string; onSave: (
           </div>
           <div className="u2-dialog__actions">
             <Button variant="ghost" onClick={onClose}>Cancel</Button>
-            <Button variant="primary" disabled={!ready} onClick={() => { paint(strokes); if (canvas) onSave(strokes.length ? canvas.toDataURL("image/jpeg", 0.9) : src); onClose(); }}>Save drawing</Button>
+            <Button variant="primary" disabled={!ready} onClick={() => { paint(strokes); if (canvas) onSave(strokes.length ? canvas.toDataURL("image/jpeg", 0.9) : src, strokes); onClose(); }}>Save drawing</Button>
           </div>
         </DialogContent>
       </Dialog.Portal>

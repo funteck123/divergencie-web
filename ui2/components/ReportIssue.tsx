@@ -9,6 +9,7 @@ import { MAX_TITLE, TICKET_CATEGORIES } from "@/lib/ticketFields";
 import { collectTicketMeta } from "@/ui2/lib/ticketMeta";
 import { apiFetch } from "@/ui2/queries/client";
 import { keys } from "@/ui2/queries/keys";
+import type { Stroke } from "@/ui2/lib/annotate";
 import { AnnotateImage } from "./AnnotateImage";
 import { Button } from "./Button";
 import { Field, TextArea, TextInput, useFieldControl } from "./Field";
@@ -27,6 +28,8 @@ export function ReportIssueDialog({ open, onOpenChange, shot = null, meta }: { o
   const [category, setCategory] = useState("General");
   const [message, setMessage] = useState("");
   const [annotating, setAnnotating] = useState(false);
+  // TKT-0572: the picture without marks and the marks themselves, for as long as `out` is still the picture being sent
+  const [drawn, setDrawn] = useState<{ base: string; marks: Stroke[]; out: string } | null>(null);
   const [attachmentUrl, setAttachmentUrl] = useState("");
   const [image, setImage] = useState<string | null>(shot);
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
@@ -144,7 +147,11 @@ export function ReportIssueDialog({ open, onOpenChange, shot = null, meta }: { o
               </div>
             </>
           )}
-          {annotating && image && <AnnotateImage src={image} onSave={setImage} onClose={() => setAnnotating(false)} />}
+          {annotating && image && (() => {
+            const again = drawn?.out === image ? drawn : null;
+            const base = again?.base ?? image;
+            return <AnnotateImage src={base} marks={again?.marks} onSave={(out, marks) => { setImage(out); setDrawn({ base, marks, out }); }} onClose={() => setAnnotating(false)} />;
+          })()}
         </DialogContent>
       </Dialog.Portal>
     </Dialog.Root>

@@ -171,7 +171,7 @@ export function ResourcesCard({ services, user, showExternalTools = false }: { s
           <Link className="u2-pill" href="/v2/documentation">Documentation</Link>
         )}
         {showExternalTools && (
-          <Link className="u2-pill" href="/v2/recordings">Recordings</Link>
+          <Link className="u2-pill" href="/v2/recordings">DC Recordings</Link>
         )}
         {(user.UserType === "Teacher" || user.UserType === "Management") && (
           <Link className="u2-pill" href="/v2/study-resources-dev">DC Study Resources (dev)</Link>
