@@ -1,7 +1,9 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { Download, Presentation } from "lucide-react";
 import { useMemo, useState } from "react";
+import { toast } from "sonner";
 import { enrolledServices } from "@/ui2/features/portal/portalLogic";
 import { apiFetch } from "@/ui2/queries/client";
 import { useMe } from "@/ui2/queries/me";
@@ -10,20 +12,31 @@ import { Combobox } from "@/ui2/components/Combobox";
 import { useDcNotes } from "@/ui2/queries/dcnotes";
 import { mergeResources, type ChapterRow } from "./resourceLogic";
 import { extraPapers, levelOf, libraryKey, searchRows, subjectList } from "./studyDevLogic";
+import { downloadNote } from "./noteDownload";
 import "./studyDev.css";
 
 const KEY = "dc_sres_subject";
 const LEVELS = ["IGCSE", "A Level", "Other"] as const;
 
+// TKT-0584: a note opens nothing by itself; two small joined buttons open it in the whiteboard or download it.
 function NoteLinks({ row }: { row: ChapterRow }) {
+  const [busy, setBusy] = useState("");
+  const download = async (id: string, title: string) => {
+    setBusy(id);
+    try { await downloadNote(id, title); }
+    catch (e) { toast.error(`Could not download: ${e instanceof Error ? e.message : "try again"}`); }
+    finally { setBusy(""); }
+  };
   return (
     <ul className="u2-sdev__notes">
       {row.notes.map((n) => (
-        <li key={n.id}>
-          <a className="u2-sdev__note" href={`/whiteboard.html?note=${encodeURIComponent(n.id)}`}>
-            <span>{n.title}</span>
-            <span className="u2-sdev__pages">{n.pages} p</span>
-          </a>
+        <li key={n.id} className="u2-sdev__note">
+          <span>{n.title}</span>
+          <span className="u2-sdev__pages">{n.pages} p</span>
+          <span className="u2-sdev__acts">
+            <a href={`/whiteboard.html?note=${encodeURIComponent(n.id)}`} title="Open in DC Whiteboard" aria-label={`Open ${n.title} in DC Whiteboard`}><Presentation size={16} aria-hidden="true" /></a>
+            <button type="button" title="Download PDF" aria-label={`Download ${n.title}`} disabled={busy === n.id} onClick={() => download(n.id, n.title)}><Download size={16} aria-hidden="true" /></button>
+          </span>
         </li>
       ))}
     </ul>
@@ -85,8 +98,10 @@ export function StudyResourcesDev({ userId }: { userId: string }) {
     <section className="u2-sdev" aria-label="Study resources">
       <div className="u2-sdev__split">
         <div className="u2-sdev__side">
-          <input type="search" className="u2-search" placeholder={current ? "Search this subject…" : "Search all subjects…"} aria-label={current ? "Search this subject" : "Search all subjects"} value={find} onChange={(e) => setFind(e.target.value)} />
-          {kinds.length > 1 && <Combobox aria-label="Type of resource" value={kind} onChange={setKind} placeholder="All types" options={kinds.map((k) => ({ value: k, label: k }))} />}
+          <div className="u2-sdev__find">
+            <input type="search" className="u2-search" placeholder="Search…" aria-label={current ? "Search this subject" : "Search all subjects"} value={find} onChange={(e) => setFind(e.target.value)} />
+            {kinds.length > 1 && <Combobox aria-label="Type of resource" value={kind} onChange={setKind} placeholder="All types" options={kinds.map((k) => ({ value: k, label: k }))} />}
+          </div>
           {/* TKT-0582: below the search and type boxes, so those never move */}
           {current && <button type="button" className="u2-seg__btn u2-sdev__back" onClick={() => { pick(""); setFind(""); }}>← All subjects</button>}
           <nav className="u2-sdev__rail" aria-label={current ? "Parts of the subject" : "Subjects"}>
