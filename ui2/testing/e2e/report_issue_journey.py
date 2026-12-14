@@ -53,6 +53,13 @@ def report(width, touch):
         out["strokes"] = canvas.get_attribute("data-strokes")
         a.get_by_role("button", name="Undo").click()
         out["strokes_after_undo"] = canvas.get_attribute("data-strokes")
+        # the eraser rubs out a mark and leaves the picture as it was underneath; Undo brings the mark back
+        px = lambda: canvas.evaluate("c => Array.from(c.getContext('2d').getImageData(Math.round(c.width * 0.4), Math.round(c.height * 0.35), 1, 1).data)")
+        marked = px(); a.get_by_role("button", name="Eraser").click(); drag(0.36, 0.35, 0.44, 0.35); rubbed = px()
+        a.get_by_role("button", name="Undo").click(); back = px()
+        a.get_by_role("button", name="Undo").click(); a.get_by_role("button", name="Undo").click(); clean = px()
+        out["eraser_ok"] = marked != clean and rubbed == clean and back == marked
+        a.get_by_role("button", name="Pen", exact=True).click(); drag(0.2, 0.2, 0.6, 0.5)
         box = a.bounding_box()
         out["draw_view_fits"] = box["x"] >= 0 and box["y"] >= 0 and box["x"] + box["width"] <= pg.viewport_size["width"] + 1 and box["y"] + box["height"] <= pg.viewport_size["height"] + 1
         if SHOTS: pg.screenshot(path=f"{SHOTS}/draw_{width}.png")

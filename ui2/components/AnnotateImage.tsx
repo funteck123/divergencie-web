@@ -8,7 +8,7 @@ import { Button } from "./Button";
 import "./ConfirmDialog.css";
 import "./AnnotateImage.css";
 
-const TOOLS: { id: Tool; label: string }[] = [{ id: "pen", label: "Pen" }, { id: "box", label: "Box" }, { id: "arrow", label: "Arrow" }];
+const TOOLS: { id: Tool; label: string }[] = [{ id: "pen", label: "Pen" }, { id: "box", label: "Box" }, { id: "arrow", label: "Arrow" }, { id: "eraser", label: "Eraser" }];
 const COLORS = [{ label: "Red", token: "--u2-color-error" }, { label: "Amber", token: "--u2-color-accent" }, { label: "Navy", token: "--u2-color-brand" }];
 
 /** TKT-0459: draw on the picture of a ticket. Save hands back the picture with the drawing on it; Cancel leaves the picture as it was. */
@@ -27,7 +27,8 @@ export function AnnotateImage({ src, onSave, onClose }: { src: string; onSave: (
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx || !img) return;
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-    for (const s of list) drawStroke(ctx, s, lineWidthFor(canvas.width));
+    const under = list.some((s) => s.tool === "eraser") ? ctx.createPattern(img, "no-repeat") : null; // the canvas has the picture's own size, so the pattern lines up
+    for (const s of list) drawStroke(ctx, s, lineWidthFor(canvas.width), under);
   }, [canvas]);
 
   useEffect(() => {
@@ -69,7 +70,7 @@ export function AnnotateImage({ src, onSave, onClose }: { src: string; onSave: (
   function move(e: PointerEvent<HTMLCanvasElement>) {
     const s = drawing.current;
     if (!s) return;
-    s.points = s.tool === "pen" ? [...s.points, at(e)] : [s.points[0]!, at(e)];
+    s.points = s.tool === "pen" || s.tool === "eraser" ? [...s.points, at(e)] : [s.points[0]!, at(e)];
     paint([...strokes, s]);
   }
   function up() {
