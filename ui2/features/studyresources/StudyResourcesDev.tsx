@@ -39,7 +39,7 @@ function NoteTable({ row }: { row: ChapterRow }) {
       id: "open", header: "", width: 76, filterable: false,
       cell: (n) => (
         <span className="u2-sdev__acts">
-          <a href={`/whiteboard.html?note=${encodeURIComponent(n.id)}`} title="Open in DC Whiteboard" aria-label={`Open ${n.title} in DC Whiteboard`}><Presentation size={16} aria-hidden="true" /></a>
+          <a href={`/whiteboard.html?note=${encodeURIComponent(n.id)}&fresh=1`} target="_blank" rel="noopener noreferrer" title="Open a new board in DC Whiteboard (new tab)" aria-label={`Open ${n.title} in DC Whiteboard`}><Presentation size={16} aria-hidden="true" /></a>
           <button type="button" title="Download PDF" aria-label={`Download ${n.title}`} disabled={busy === n.id} onClick={() => download(n.id, n.title)}><Download size={16} aria-hidden="true" /></button>
         </span>
       ),
@@ -60,6 +60,16 @@ function LinkTable({ label, links }: { label: string; links: readonly OverallLin
   ];
   return <DataTable caption={`Links: ${label}`} rows={links} columns={columns} rowKey={(l) => l.key} initialSort={{ id: "title", dir: "asc" }} />;
 }
+
+// TKT-0594: a long name is trimmed to one line; while the pointer is on it, the line scrolls along to show the rest.
+const slideIn = (e: { currentTarget: HTMLElement }) => {
+  const l = e.currentTarget.querySelector<HTMLElement>(".u2-sdev__label");
+  if (l && l.scrollWidth > l.clientWidth) { l.style.textOverflow = "clip"; l.scrollTo({ left: l.scrollWidth, behavior: "smooth" }); }
+};
+const slideBack = (e: { currentTarget: HTMLElement }) => {
+  const l = e.currentTarget.querySelector<HTMLElement>(".u2-sdev__label");
+  if (l) { l.scrollTo({ left: 0, behavior: "smooth" }); l.style.textOverflow = ""; }
+};
 
 /**
  * The rebuilt DC Study Resources, on trial beside the current page (owner, 14 Dec 2026; TKT-0580, TKT-0581: one side bar with a back button, one layout).
@@ -106,8 +116,8 @@ export function StudyResourcesDev({ userId }: { userId: string }) {
   const openOverall = shownOverall.find((o) => o.id === openId);
 
   const entry = (id: string, label: string, count: number, on: boolean, go: () => void) => (
-    <button key={id} type="button" className="u2-sdev__subject" data-empty={count === 0} aria-current={on} onClick={go}>
-      <span>{label}</span><span className="u2-sdev__count">{count}</span>
+    <button key={id} type="button" className="u2-sdev__subject" data-empty={count === 0} aria-current={on} title={label} onClick={go} onMouseEnter={slideIn} onMouseLeave={slideBack} onFocus={slideIn} onBlur={slideBack}>
+      <span className="u2-sdev__label">{label}</span><span className="u2-sdev__count">{count}</span>
     </button>
   );
   const byLevel = LEVELS.map((level) => [level, subjects.filter((s) => levelOf(s.name) === level && (fits(s.name) || hits.some((h) => h.subject === s.name))).sort((a, b) => Number(b.notes > 0) - Number(a.notes > 0))] as const).filter(([, list]) => list.length);

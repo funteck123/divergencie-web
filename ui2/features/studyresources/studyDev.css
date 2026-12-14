@@ -81,3 +81,9 @@
   .u2-sdev__acts > *:hover { background: var(--u2-color-selected); }
   .u2-sdev__acts > *:disabled { opacity: 0.5; cursor: wait; }
 }
+:not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#) {
+  /* TKT-0594: names in the side bar never wrap; a long one is trimmed and scrolls along on hover */
+  .u2-sdev__side, .u2-sdev__side .u2-sdev__rail, .u2-sdev__side .u2-sdev__rail > div { min-width: 0; }
+  .u2-sdev__subject { overflow: hidden; }
+  .u2-sdev__label { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: left; }
+}
