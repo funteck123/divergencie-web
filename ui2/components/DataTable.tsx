@@ -59,6 +59,8 @@ export interface DataTableProps<T> {
    * `column` is the column that names the key (grouping by it turns nesting off, or each group would hold one closed line). `cell` fills the closed line.
    */
   nest?: { column: string; by: (row: T) => string; cell: (columnId: string, rows: T[]) => ReactNode };
+  /** The column the table starts grouped by when the person has saved no default of their own (TKT-0597). */
+  initialGroup?: string;
 }
 
 /**
@@ -163,7 +165,7 @@ function fitWide(box: HTMLElement, table: HTMLTableElement, pins: number) {
  * growing the table; the header stays pinned; sorting is by a typed accessor (blanks last, numbers numeric).
  * Rows are memoised so a keystroke in a filter re-renders only what changed.
  */
-export function DataTable<T>({ rows, columns, rowKey, caption, initialSort, loading, emptyText = "Nothing to show.", card, selected, onSelectedChange, activeKey, toolbarEnd, toolsInto, makeDefaultGroup = true, onGrouping, nest }: DataTableProps<T>) {
+export function DataTable<T>({ rows, columns, rowKey, caption, initialSort, loading, emptyText = "Nothing to show.", card, selected, onSelectedChange, activeKey, toolbarEnd, toolsInto, makeDefaultGroup = true, onGrouping, nest, initialGroup }: DataTableProps<T>) {
   const [sort, setSort] = useState(initialSort ?? null);
   const phone = useMediaQuery("(max-width: 767px)");
 
@@ -173,8 +175,8 @@ export function DataTable<T>({ rows, columns, rowKey, caption, initialSort, load
   const [defaultVersion, setDefaultVersion] = useState(0);
   const defaultGroup = useMemo(() => {
     void defaultVersion; // read again after "Make default" saved a new one
-    return readGroupDefault(typeof window === "undefined" ? null : window.localStorage, caption);
-  }, [caption, defaultVersion]);
+    return readGroupDefault(typeof window === "undefined" ? null : window.localStorage, caption) || initialGroup || "";
+  }, [caption, defaultVersion, initialGroup]);
   const groupBy = groupChoice && groupChoice.caption === caption ? groupChoice.id : defaultGroup;
   const [flipped, setFlipped] = useState<ReadonlySet<string>>(new Set()); // the groups the person has opened
   const getters = useMemo(() => {

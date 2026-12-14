@@ -30,6 +30,7 @@ All notable changes to this project will be documented in this file. See [commit
 - The classic UI is discontinued (owner decision, 5 Dec 2026): no new features there, every classic dashboard shows a notice, and the rule is written in README.md, AGENTS.md and docs/classic-ui-discontinued.md. Nothing is deleted yet and no end date is set. Last classic addition: the "DC Study Resources" button (TKT-0509).
 
 ### Added
+- DC Study Resources (dev): an All chapters view puts every chapter's notes in one table with a Chapter column, grouped by chapter to begin with; the chapter views stay. ZNotes show their full names again.
 - DC Study Resources (dev): the whiteboard button opens a new board in a new tab every time; long names in the side bar are trimmed to one line and scroll along on hover.
 - DC Study Resources (dev): the notes table has a Component column: ATP or Practical for 24 notes read as practical paper notes, Theory / MCQ for the others.
 - DC Study Resources (dev): notes and links are tables in the Accounts table style (sort, filter, group), and the side bar is narrower.

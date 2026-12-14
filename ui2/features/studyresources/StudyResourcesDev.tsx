@@ -22,7 +22,10 @@ const LEVELS = ["IGCSE", "A Level", "Other"] as const;
 
 // TKT-0589 (owner): the notes are a table in the same style as the Accounts table. A note opens nothing by itself; two small joined buttons open it in the whiteboard or download it (TKT-0584).
 const dateText = (ms: number) => (ms ? new Date(ms).toLocaleDateString("en-GB") : "—");
-function NoteTable({ row }: { row: ChapterRow }) {
+interface NoteRow extends DcNote { chapterLabel: string }
+/** The notes of one chapter, or (byChapter) all chapters in one table with a Chapter column, grouped by chapter to begin with (TKT-0595, TKT-0597). */
+function NoteTable({ rows, caption, byChapter = false }: { rows: readonly ChapterRow[]; caption: string; byChapter?: boolean }) {
+  const notes: NoteRow[] = rows.flatMap((r) => r.notes.map((n) => ({ ...n, chapterLabel: r.label })));
   const [busy, setBusy] = useState("");
   const download = async (id: string, title: string) => {
     setBusy(id);
@@ -30,7 +33,9 @@ function NoteTable({ row }: { row: ChapterRow }) {
     catch (e) { toast.error(`Could not download: ${e instanceof Error ? e.message : "try again"}`); }
     finally { setBusy(""); }
   };
-  const columns: Column<DcNote>[] = [
+  const order = (n: NoteRow) => String(rows.findIndex((r) => r.label === n.chapterLabel) + 100).padStart(4, "0"); // chapters stay in syllabus order
+  const columns: Column<NoteRow>[] = [
+    ...(byChapter ? [{ id: "chapter", header: "Chapter", width: 220, sortValue: order, filterValue: order, valueLabel: (v: string) => rows[Number(v) - 100]?.label ?? v, tip: (n: NoteRow) => n.chapterLabel, cell: (n: NoteRow) => n.chapterLabel }] : []),
     { id: "component", header: "Component", width: 110, sortValue: (n) => componentOf(n), cell: (n) => componentOf(n) },
     { id: "title", header: "Note", sortValue: (n) => n.title, tip: (n) => n.title, lines: 2, cell: (n) => n.title },
     { id: "kind", header: "Type", width: 90, sortValue: (n) => n.kind || "DC Notes", cell: (n) => n.kind || "DC Notes" },
@@ -45,17 +50,16 @@ function NoteTable({ row }: { row: ChapterRow }) {
       ),
     },
   ];
-  return <DataTable caption={`Notes: ${row.label}`} rows={row.notes} columns={columns} rowKey={(n) => n.id} initialSort={{ id: "title", dir: "asc" }} />;
+  return <DataTable caption={caption} rows={notes} columns={columns} rowKey={(n) => `${n.chapterLabel}|${n.id}`} initialSort={{ id: "title", dir: "asc" }} initialGroup={byChapter ? "chapter" : undefined} />;
 }
 
 interface OverallLink { key: string; title: string; href: string; component?: string }
 function LinkTable({ label, links }: { label: string; links: readonly OverallLink[] }) {
   // TKT-0592: where the links belong to a component (Theory, ATP ...), that is the first column and the name loses the part it repeats
   const hasComponent = links.some((l) => l.component);
-  const name = (l: OverallLink) => (l.component && label === "ZNotes" ? l.title.replace(/\s+(Theory|Alternative to Practical)$/, "") : l.title);
   const columns: Column<OverallLink>[] = [
     ...(hasComponent ? [{ id: "component", header: "Component", width: 110, sortValue: (l: OverallLink) => l.component ?? "", cell: (l: OverallLink) => l.component ?? "—" }] : []),
-    { id: "title", header: "Name", sortValue: (l) => name(l), tip: (l) => l.title, lines: 2, cell: (l) => name(l) },
+    { id: "title", header: "Name", sortValue: (l) => l.title, tip: (l) => l.title, lines: 2, cell: (l) => l.title },
     { id: "open", header: "", width: 60, filterable: false, cell: (l) => <a className="u2-sdev__go" href={l.href} target="_blank" rel="noreferrer" aria-label={`Open ${l.title}`} title="Open"><ExternalLink size={16} aria-hidden="true" /></a> },
   ];
   return <DataTable caption={`Links: ${label}`} rows={links} columns={columns} rowKey={(l) => l.key} initialSort={{ id: "title", dir: "asc" }} />;
@@ -111,7 +115,9 @@ export function StudyResourcesDev({ userId }: { userId: string }) {
   const rows = current ? (groups.find(([s]) => s === current.name)?.[1] ?? []) : [];
   const shownOverall = overall.filter((o) => fits(o.label) || o.links.some((l) => fits(l.title)));
   const shownChapters = rows.filter((r) => fits(r.label) || r.notes.some((n) => fits(n.title)));
-  const openId = [...shownChapters.map((r) => r.key), ...shownOverall.map((o) => o.id)].includes(part) ? part : (shownChapters.find((r) => r.notes.length > 0)?.key ?? shownOverall[0]?.id ?? "");
+  const ALL = "all:chapters";
+  const withNotes = shownChapters.filter((r) => r.notes.length > 0);
+  const openId = [ALL, ...shownChapters.map((r) => r.key), ...shownOverall.map((o) => o.id)].includes(part) ? part : (withNotes.length > 0 ? ALL : (shownOverall[0]?.id ?? ""));
   const openChapter = shownChapters.find((r) => r.key === openId);
   const openOverall = shownOverall.find((o) => o.id === openId);
 
@@ -136,7 +142,7 @@ export function StudyResourcesDev({ userId }: { userId: string }) {
             {current ? (
               <>
                 {shownOverall.length > 0 && <div><h2>Overall</h2>{shownOverall.map((o) => entry(o.id, o.label, o.links.length, openId === o.id, () => setPart(o.id)))}</div>}
-                {shownChapters.length > 0 && <div><h2>Chapters</h2>{shownChapters.map((r) => entry(r.key, r.label, r.notes.length, openId === r.key, () => setPart(r.key)))}</div>}
+                {shownChapters.length > 0 && <div><h2>Chapters</h2>{withNotes.length > 0 && entry(ALL, "All chapters", withNotes.reduce((n, r) => n + r.notes.length, 0), openId === ALL, () => setPart(ALL))}{shownChapters.map((r) => entry(r.key, r.label, r.notes.length, openId === r.key, () => setPart(r.key)))}</div>}
               </>
             ) : (
               byLevel.map(([level, list]) => <div key={level}><h2>{level}</h2>{list.map((s) => entry(s.name, s.short, s.notes, false, () => pick(s.name)))}</div>)
@@ -147,8 +153,9 @@ export function StudyResourcesDev({ userId }: { userId: string }) {
           {current && (
             <>
               <h2 className="u2-sdev__title">{current.name}</h2>
-              <h3 className="u2-sdev__part">{openChapter?.label ?? openOverall?.label ?? "Nothing matches"}</h3>
-              {openChapter && (openChapter.notes.length ? <NoteTable row={openChapter} /> : <p className="u2-muted">No lecture notes yet</p>)}
+              <h3 className="u2-sdev__part">{openId === ALL ? "All chapters" : (openChapter?.label ?? openOverall?.label ?? "Nothing matches")}</h3>
+              {openId === ALL && <NoteTable rows={withNotes} caption={`Notes: ${current.name}`} byChapter />}
+              {openChapter && (openChapter.notes.length ? <NoteTable rows={[openChapter]} caption={`Notes: ${openChapter.label}`} /> : <p className="u2-muted">No lecture notes yet</p>)}
               {openOverall && <LinkTable label={openOverall.label} links={openOverall.links} />}
             </>
           )}
