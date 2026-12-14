@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState, type ReactNode } from "react";
 import { formatInternationalNumber } from "@/lib/countryCodes";
-import { formatRate } from "@/lib/client";
+import { formatRate, getImpersonatorInfo } from "@/lib/client";
 import { timezoneLabel } from "@/lib/timezones";
 import { Button, LinkButton } from "@/ui2/components/Button";
 import { Combobox } from "@/ui2/components/Combobox";
@@ -173,7 +173,7 @@ export function ResourcesCard({ services, user, showExternalTools = false }: { s
         {showExternalTools && (
           <Link className="u2-pill" href="/v2/recordings">DC Recordings</Link>
         )}
-        {(user.UserType === "Teacher" || user.UserType === "Management") && (
+        {(user.UserType === "Teacher" || user.UserType === "Management" || !!getImpersonatorInfo()) && (
           <Link className="u2-pill" href="/v2/study-resources-dev">DC Study Resources (dev)</Link>
         )}
         <a className="u2-pill" href="/whiteboard.html">DC Whiteboard</a>
