@@ -78,7 +78,7 @@ export default function LoginPage() {
             ))}
           </div>
 
-          <div className="p-[1.5vh] px-6 border border-white/10 bg-white/5 backdrop-blur-sm">
+          <div className="mt-[3vh] p-[1.5vh] px-6 border border-white/10 bg-white/5 backdrop-blur-sm">
             <p className="text-white/80 italic mb-[1.5vh] leading-relaxed">&quot;The portal made it so easy to track my past paper scores and see exactly which topics I needed to fix. Went from a 6 to a 9 in IGCSE Maths.&quot;</p>
             <div className="flex items-center gap-4">
               <div className="w-10 h-10 bg-[var(--gold)]/20 border border-[var(--gold)] flex items-center justify-center font-black text-[var(--gold)] text-xs">AR</div>

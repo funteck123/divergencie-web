@@ -51,6 +51,7 @@ export const HOOKS = {
   "components/SessionAttendance.jsx": { maxAdded: 1, maxDeleted: 0, why: "TKT-0385: a comment-only lint suppression, owner agreed 2026-11-01" },
   "app/api/templates/route.js": { maxAdded: 5, maxDeleted: 9, why: "TKT-0409: templates are Management only, reading included (owner request 4 Nov 2026)" },
   "app/api/mcq/[...path]/route.js": { maxAdded: 45, maxDeleted: 20, why: "AS Level and A2 Level courses (owner request 24 Nov 2026): the library, search and saved copies follow the course level, the rules live in lib/solverLevels.js; TKT-0237: question search hits are limited to the student's enrolled subjects, like the library; TKT-0420 (owner request 14 Nov 2026): saved copies answer when the live service is off, logic in lib/solverSavedProxy.js" },
+  "app/login/page.js": { maxAdded: 1, maxDeleted: 1, why: "owner request 14 Dec 2026: a gap above the quote box on the sign-in page" },
   "app/api/invoices/pdf/route.js": { maxAdded: 14, maxDeleted: 6, why: "owner request 24 Nov 2026: an invoice opened without signing in shows a sign-in page, not raw JSON, and a signed link opens that one invoice without a login (lib/invoiceShare.js)" },
   "app/api/invoices/share/route.js": { maxAdded: 6, maxDeleted: 8, why: "owner request 24 Nov 2026: the invoice link made for the fee message does not expire" },
   "app/api/invoices/route.js": { maxAdded: 6, maxDeleted: 8, why: "TKT-0430 (owner ticket, 20 Nov 2026): an Inactive student account is never invoiced; the rule lives in lib/billing.js" },
