@@ -30,7 +30,7 @@ All notable changes to this project will be documented in this file. See [commit
 - The classic UI is discontinued (owner decision, 5 Dec 2026): no new features there, every classic dashboard shows a notice, and the rule is written in README.md, AGENTS.md and docs/classic-ui-discontinued.md. Nothing is deleted yet and no end date is set. Last classic addition: the "DC Study Resources" button (TKT-0509).
 
 ### Added
-- Question Solver: a worksheet with a saved copy opens from it first, Mistakes Mode opens a worksheet by id from it, and question and mark scheme pictures come from the cloud copies; none of these ask the PC. The page no longer warns "offline copy" for them.
+- Question Solver: the paper picker comes from the saved full list first, a worksheet with a saved copy opens from it first, Mistakes Mode opens a worksheet by id from it, and question and mark scheme pictures come from the cloud copies; none of these ask the PC. The page no longer warns "offline copy" for them.
 - Question Solver: the teacher's list of self-marked papers and saving a teacher check run on the website, and the yearly paper permission check uses the cloud list, so none of these need the PC.
 - DC Study Resources (dev): ZNotes, revision guides and other non-lecture notes are in an Overall Notes entry with their type, not under chapter Other. Grouped tables have Expand all and Collapse all.
 - Dashboard: where the trial Study Resources page is open (teachers, Management, view as), the per-subject Google Classroom buttons are hidden; students keep them.

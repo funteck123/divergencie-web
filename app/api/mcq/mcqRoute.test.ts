@@ -78,13 +78,14 @@ describe("worksheet reply", () => {
 });
 
 describe("library", () => {
-  it("carries cached: true on saved papers when the live library answers", async () => {
+  // TKT-0455 step 2 (owner: remove the PC dependency): the picker comes from the saved full list first, with its saved papers marked, whether or not the PC would answer.
+  it("comes from the saved list first, with saved papers carrying cached: true, even when the live library would answer", async () => {
     state.saved = saved(); live(200, LIB);
     const { GET } = await mod();
-    const j = await (await GET(req("https://x/api/mcq/library"), ctx(["library"]))).json();
-    const list = j.IGCSE.Physics["Paper 2"];
-    expect(list.find((p: { qpId: string }) => p.qpId === "QPID_PHYS_1").cached).toBe(true);
-    expect(list.find((p: { qpId: string }) => p.qpId === "QPID_PHYS_2").cached).toBeUndefined();
+    const r = await GET(req("https://x/api/mcq/library"), ctx(["library"]));
+    const j = await r.json();
+    expect(r.headers.get("X-Solver-Source")).toBe("cache");
+    expect(j.IGCSE.Physics["Paper 2"].find((p: { qpId: string }) => p.qpId === "QPID_PHYS_1").cached).toBe(true);
   });
   it("is the saved library, filtered to the student's subjects, when the live one is unreachable", async () => {
     state.saved = saved(); down();

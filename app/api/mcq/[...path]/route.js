@@ -200,6 +200,12 @@ export async function GET(req, { params }) {
     if (cloud) return cloud;
   }
 
+  // TKT-0455 step 2: the paper picker comes from the saved full list (the PC refreshes it whenever it is on and new worksheets are synced), so it needs no PC
+  if ((await params).path.join("/") === "library") {
+    const list = await saved.library(session).catch(() => null);
+    if (list) return NextResponse.json(withDcLibrary(list), FROM_CACHE);
+  }
+
   // TKT-0455 step 2: a question or mark scheme picture comes from the cloud copies (topical bundle, saved worksheet); the PC is asked only for papers not there
   if ((await params).path.join("/") === "question-image") {
     const q = new URL(req.url).searchParams;
