@@ -145,8 +145,9 @@ function Spacer({ height, span }: { height: number; span: number }) {
 /** Marks a box whose table does not fit (the stylesheet then draws the scrollbar), and places the pinned columns. */
 function fitWide(box: HTMLElement, table: HTMLTableElement, pins: number) {
   const wide = box.scrollWidth > box.clientWidth + 1;
-  if (!wide) { delete box.dataset.wide; delete box.dataset.pin; box.style.maxHeight = ""; return; }
+  if (!wide) { delete box.dataset.wide; delete box.dataset.pin; box.style.maxHeight = ""; box.style.removeProperty("--u2-box-w"); return; }
   box.dataset.wide = "1";
+  box.style.setProperty("--u2-box-w", `${box.clientWidth}px`); // the visible width: a group row label is pinned inside it (TKT-0587)
   // The scrollbar sits at the bottom of the box, so the box must end inside the window.
   box.style.maxHeight = `${Math.max(240, window.innerHeight - (box.getBoundingClientRect().top + window.scrollY) - 8)}px`;
   const heads = [...table.querySelectorAll<HTMLElement>("thead th")].slice(0, pins);

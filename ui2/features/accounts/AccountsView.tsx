@@ -306,7 +306,7 @@ export function AccountsView() {
           <span className="u2-tabgroup__title" id={`u2-tabgroup-${title.split(" ")[0]}`}>{title}</span>
           <div className="u2-seg" role="tablist" aria-labelledby={`u2-tabgroup-${title.split(" ")[0]}`}>
             {list.map((g) => (
-              <button key={g.id} type="button" role="tab" aria-selected={g.id === group.id} className="u2-seg__btn" onClick={() => { setSelected(new Set()); void setGroupId(g.id); }}>
+              <button key={g.id} type="button" role="tab" aria-selected={g.id === group.id} className="u2-seg__btn" title={g.showConvert ? g.label.replace(/^Pending /, "") : g.label} onClick={() => { setSelected(new Set()); void setGroupId(g.id); }}>
                 {g.showConvert ? g.label.replace(/^Pending /, "") : g.label}
                 <span className="u2-seg__count">{countByGroup.get(g.id) ?? 0}</span>
               </button>

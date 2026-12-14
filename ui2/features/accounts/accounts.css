@@ -34,6 +34,9 @@
   .u2-tabgroup { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: var(--u2-space-1); margin-bottom: var(--u2-space-2); }
   .u2-tabgroup .u2-seg { max-width: 100%; min-width: 0; }
   .u2-tabgroup .u2-seg { margin-bottom: 0; }
+  /* TKT-0586: every account button is the same width: 200 px, or a sixth of the row when the window is narrower, so the longest row of six always fits. */
+  .u2-tabgroup .u2-seg { width: 100%; }
+  .u2-tabgroup .u2-seg__btn { flex: 0 0 min(200px, calc((100% - 5 * var(--u2-space-1)) / 6)); justify-content: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .u2-tabgroup__title { flex: 0 0 auto; font-size: var(--u2-text-xs); font-weight: var(--u2-weight-bold); color: var(--u2-color-text-muted); }
   @media (max-width: 639px) { .u2-tabgroup { display: grid; gap: var(--u2-space-1); } .u2-tabgroup__title { min-width: 0; } }
 }

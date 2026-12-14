@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file. See [commit
 ## [Unreleased]
 
 ### Fixed
+- Accounts: all the account-type buttons are one width. Group rows in tables stay in view when the table scrolls sideways and stay frozen under the headings when it scrolls down.
 - Whiteboard: the typing box now stays on its text box when the board is scrolled or zoomed while typing.
 - DC Study Resources (dev): the search box stays put when a subject opens, and the section headings have more room.
 - Sign-in is much faster: it reads only the accounts and passwords, not the whole database.
