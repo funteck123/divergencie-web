@@ -30,6 +30,7 @@ All notable changes to this project will be documented in this file. See [commit
 - The classic UI is discontinued (owner decision, 5 Dec 2026): no new features there, every classic dashboard shows a notice, and the rule is written in README.md, AGENTS.md and docs/classic-ui-discontinued.md. Nothing is deleted yet and no end date is set. Last classic addition: the "DC Study Resources" button (TKT-0509).
 
 ### Added
+- DC Study Resources (dev): the notes table has a Component column: ATP or Practical for 24 notes read as practical paper notes, Theory / MCQ for the others.
 - DC Study Resources (dev): notes and links are tables in the Accounts table style (sort, filter, group), and the side bar is narrower.
 - Saved default views, saved groupings and the quiz layout now follow your account to every device.
 - DC Study Resources (dev): each note has buttons to open it in the whiteboard or download it as a PDF; a narrower side bar with search and type on one line.

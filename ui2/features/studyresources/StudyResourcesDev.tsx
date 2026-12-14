@@ -14,6 +14,7 @@ import { useDcNotes, type DcNote } from "@/ui2/queries/dcnotes";
 import { mergeResources, type ChapterRow } from "./resourceLogic";
 import { extraPapers, levelOf, libraryKey, searchRows, subjectList } from "./studyDevLogic";
 import { downloadNote } from "./noteDownload";
+import { componentOf } from "./noteComponents";
 import "./studyDev.css";
 
 const KEY = "dc_sres_subject";
@@ -30,6 +31,7 @@ function NoteTable({ row }: { row: ChapterRow }) {
     finally { setBusy(""); }
   };
   const columns: Column<DcNote>[] = [
+    { id: "component", header: "Component", width: 110, sortValue: (n) => componentOf(n), cell: (n) => componentOf(n) },
     { id: "title", header: "Note", sortValue: (n) => n.title, tip: (n) => n.title, lines: 2, cell: (n) => n.title },
     { id: "kind", header: "Type", width: 90, sortValue: (n) => n.kind || "DC Notes", cell: (n) => n.kind || "DC Notes" },
     { id: "updated", header: "Updated", width: 90, sortValue: (n) => n.updated, filterable: false, cell: (n) => dateText(n.updated) },
