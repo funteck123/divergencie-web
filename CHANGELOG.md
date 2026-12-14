@@ -22,6 +22,7 @@ All notable changes to this project will be documented in this file. See [commit
 - The classic UI is discontinued (owner decision, 5 Dec 2026): no new features there, every classic dashboard shows a notice, and the rule is written in README.md, AGENTS.md and docs/classic-ui-discontinued.md. Nothing is deleted yet and no end date is set. Last classic addition: the "DC Study Resources" button (TKT-0509).
 
 ### Added
+- DC Study Resources (dev): layout A is now three columns: subjects, then whole-subject material and chapters, then what the picked one holds.
 - Docs: handout covering the last 12 months (docs/session-notes).
 - Ticket drawing: "Add blank page" puts up to three white pages of the same size under the picture, to draw more in one ticket.
 - DC Study Resources (dev): each subject also shows its Google Classroom, ZNotes and sample responses. They stay in their old places for now.

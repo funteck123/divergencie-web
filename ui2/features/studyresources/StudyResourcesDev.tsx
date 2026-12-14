@@ -12,7 +12,7 @@ import { mergeResources, type ChapterRow } from "./resourceLogic";
 import { extraPapers, levelOf, libraryKey, searchRows, subjectList, type Design, type SubjectInfo } from "./studyDevLogic";
 import "./studyDev.css";
 
-const DESIGNS: { id: Design; label: string }[] = [{ id: "a", label: "A: side list" }, { id: "b", label: "B: compact rows" }, { id: "c", label: "C: subject tiles" }];
+const DESIGNS: { id: Design; label: string }[] = [{ id: "a", label: "A: three columns" }, { id: "b", label: "B: compact rows" }, { id: "c", label: "C: subject tiles" }];
 const KEY = "dc_sres_subject";
 const LEVELS = ["IGCSE", "A Level", "Other"] as const;
 
@@ -55,6 +55,8 @@ export function StudyResourcesDev({ design, onDesign, userId }: { design: Design
   const [find, setFind] = useState("");
   const [picked, setPicked] = useState(() => (typeof window === "undefined" ? "" : window.localStorage.getItem(KEY) || ""));
   const [kind, setKind] = useState("");
+  const [part, setPart] = useState(""); // layout A: what is open in the third column
+  const [narrow, setNarrow] = useState(""); // layout A: the second search, over the list of parts
   const items = useMemo(() => q.data?.notes ?? [], [q.data]);
   const chapters = useMemo(() => q.data?.chapters ?? [], [q.data]);
   const kinds = useMemo(() => [...new Set(items.map((n) => n.kind || "DC Notes"))].sort(), [items]);
@@ -82,12 +84,32 @@ export function StudyResourcesDev({ design, onDesign, userId }: { design: Design
       {extras.map((e) => <a key={e.paperId} className="u2-pill" href={yearlyPdfUrl(e.paperId)} target="_blank" rel="noreferrer">{e.title}</a>)}
     </div>
   );
+  // TKT-0578, layout A: the subject's parts (what covers the whole subject, then each chapter) and what the picked part holds
+  const overall = [
+    { id: "all:classroom", label: "Google Classroom", links: classrooms.map((s) => ({ key: s._key, title: `Google Classroom${s._myBatch ? ` · ${s._myBatch}` : ""}`, href: String(s.GCRLink) })) },
+    { id: "all:znotes", label: "ZNotes", links: extras.filter((e) => e.group === "ZNotes").map((e) => ({ key: e.paperId, title: e.title, href: yearlyPdfUrl(e.paperId) })) },
+    { id: "all:samples", label: "Sample responses", links: extras.filter((e) => e.group === "Sample responses").map((e) => ({ key: e.paperId, title: e.title, href: yearlyPdfUrl(e.paperId) })) },
+  ].filter((o) => o.links.length > 0);
+  const wanted = narrow.trim().toLowerCase();
+  const fits = (text: string) => !wanted || text.toLowerCase().includes(wanted);
+  const shownOverall = overall.filter((o) => fits(o.label) || o.links.some((l) => fits(l.title)));
+  const shownChapters = rows.filter((r) => fits(r.label) || r.notes.some((n) => fits(n.title)));
+  const openId = [...shownChapters.map((r) => r.key), ...shownOverall.map((o) => o.id)].includes(part)
+    ? part
+    : (shownChapters.find((r) => r.notes.length > 0)?.key ?? shownOverall[0]?.id ?? "");
+  const openChapter = shownChapters.find((r) => r.key === openId);
+  const openOverall = shownOverall.find((o) => o.id === openId);
+  const partButton = (id: string, label: string, count: number) => (
+    <button key={id} type="button" className="u2-sdev__subject" data-empty={count === 0} aria-current={openId === id} onClick={() => setPart(id)}>
+      <span>{label}</span><span className="u2-sdev__count">{count}</span>
+    </button>
+  );
   const chapterList = <div className={design === "c" ? "u2-sdev__list u2-sdev__list--two" : "u2-sdev__list"}>{rows.map((r) => <Chapter key={r.key} row={r} open={design === "a" && r.notes.length > 0 && r.notes.length <= 6} />)}</div>;
 
   return (
     <section className="u2-sdev" aria-label="Study resources">
       <div className="u2-toolbar">
-        <input type="search" className="u2-search" placeholder="Search all subjects…" aria-label="Search all subjects" value={find} onChange={(e) => setFind(e.target.value)} />
+        {design !== "a" && <input type="search" className="u2-search" placeholder="Search all subjects…" aria-label="Search all subjects" value={find} onChange={(e) => setFind(e.target.value)} />}
         {design === "b" && (
           <div className="u2-sdev__pick"><Combobox aria-label="Subject" value={current?.name ?? ""} onChange={pick} options={subjects.map((s) => ({ value: s.name, label: s.name }))} /></div>
         )}
@@ -101,7 +123,42 @@ export function StudyResourcesDev({ design, onDesign, userId }: { design: Design
         </div>
       </div>
 
-      {find.trim() ? (
+      {design === "a" ? (
+        <div className="u2-sdev__three">
+          <div className="u2-sdev__column">
+            <input type="search" className="u2-search" placeholder="Search all subjects…" aria-label="Search all subjects" value={find} onChange={(e) => setFind(e.target.value)} />
+            <nav className="u2-sdev__rail" aria-label="Subjects">
+              {byLevel.map(([level, list]) => (
+                <div key={level}>
+                  <h2>{level}</h2>
+                  {list.filter((s) => !find.trim() || s.name.toLowerCase().includes(find.trim().toLowerCase()) || hits.some((h) => h.subject === s.name)).map((s) => (
+                    <button key={s.name} type="button" className="u2-sdev__subject" data-empty={s.notes === 0} aria-current={current?.name === s.name} onClick={() => { pick(s.name); setPart(""); setNarrow(""); }}>
+                      <span>{s.short}</span><span className="u2-sdev__count">{s.notes}</span>
+                    </button>
+                  ))}
+                </div>
+              ))}
+            </nav>
+          </div>
+          <div className="u2-sdev__column">
+            <input type="search" className="u2-search" placeholder="Search this subject…" aria-label="Search this subject" value={narrow} onChange={(e) => setNarrow(e.target.value)} />
+            <nav className="u2-sdev__rail" aria-label="Parts of the subject">
+              {shownOverall.length > 0 && <div><h2>Overall</h2>{shownOverall.map((o) => partButton(o.id, o.label, o.links.length))}</div>}
+              {shownChapters.length > 0 && <div><h2>Chapters</h2>{shownChapters.map((r) => partButton(r.key, r.label, r.notes.length))}</div>}
+            </nav>
+          </div>
+          <div className="u2-sdev__column">
+            <h2 className="u2-sdev__title">{current?.name}</h2>
+            <h3 className="u2-sdev__part">{openChapter?.label ?? openOverall?.label ?? "Nothing matches"}</h3>
+            {openChapter && (openChapter.notes.length ? <div className="u2-sdev__list"><NoteLinks row={openChapter} /></div> : <p className="u2-muted">No lecture notes yet</p>)}
+            {openOverall && (
+              <div className="u2-checks">
+                {openOverall.links.map((l) => <a key={l.key} className="u2-pill" href={l.href} target="_blank" rel="noreferrer">{l.title}</a>)}
+              </div>
+            )}
+          </div>
+        </div>
+      ) : find.trim() ? (
         hits.length === 0 ? <p className="u2-muted">Nothing matches.</p> : (
           <div className="u2-sdev__list">
             {hits.map((h) => (
@@ -112,26 +169,6 @@ export function StudyResourcesDev({ design, onDesign, userId }: { design: Design
             ))}
           </div>
         )
-      ) : design === "a" ? (
-        <div className="u2-sdev__split">
-          <nav className="u2-sdev__rail" aria-label="Subjects">
-            {byLevel.map(([level, list]) => (
-              <div key={level}>
-                <h2>{level}</h2>
-                {list.map((s) => (
-                  <button key={s.name} type="button" className="u2-sdev__subject" data-empty={s.notes === 0} aria-current={current?.name === s.name} onClick={() => pick(s.name)}>
-                    <span>{s.short}</span><span className="u2-sdev__count">{s.notes}</span>
-                  </button>
-                ))}
-              </div>
-            ))}
-          </nav>
-          <div>
-            <h2 className="u2-sdev__title">{current?.name}</h2>
-            {also}
-            {chapterList}
-          </div>
-        </div>
       ) : design === "b" ? (
         <>
           {current && <p className="u2-muted u2-sdev__summary">{current.notes} notes · {current.withNotes} of {current.chapters} chapters</p>}
