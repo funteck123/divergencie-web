@@ -1,8 +1,5 @@
 import type { ChapterRow, SubjectGroup } from "./resourceLogic";
 
-export type Design = "a" | "b" | "c";
-export const designFrom = (v: string | null | undefined): Design => (v === "b" || v === "c" ? v : "a");
-
 export const levelOf = (subject: string): "IGCSE" | "A Level" | "Other" => (/^IGCSE\b/.test(subject) ? "IGCSE" : /^(AS\b|A2\b|A Level)/.test(subject) ? "A Level" : "Other");
 const shortName = (subject: string) => subject.replace(/^(IGCSE|AS and A Level|A Level|AS Level|A2 Level)\s+/, "");
 

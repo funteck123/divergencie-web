@@ -50,3 +50,19 @@
     .u2-sdev__pick { flex: 1 1 100%; }
   }
 }
+
+/* TKT-0580: one side bar (back, search, type, then subjects or the parts of the picked one) that scrolls on its own. */
+:not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#) {
+  .u2-sdev__split { grid-template-columns: 320px minmax(0, 1fr); }
+  .u2-sdev__side { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--u2-space-2); position: sticky; top: var(--u2-sticky-top, var(--u2-bar-height)); }
+  .u2-sdev__side > .u2-search { width: 100%; }
+  .u2-sdev__back { justify-self: start; }
+  .u2-sdev__side .u2-sdev__rail { position: static; max-height: calc(100vh - var(--u2-sticky-top, var(--u2-bar-height)) - 140px); }
+  .u2-sdev__main { min-width: 0; display: grid; gap: var(--u2-space-2); align-content: start; }
+  .u2-sdev__main .u2-sdev__notes { padding-top: var(--u2-space-3); }
+  @media (max-width: 700px) {
+    .u2-sdev__split { grid-template-columns: minmax(0, 1fr); }
+    .u2-sdev__side { position: static; }
+    .u2-sdev__side .u2-sdev__rail { max-height: 320px; }
+  }
+}

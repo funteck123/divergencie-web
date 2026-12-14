@@ -7,7 +7,7 @@
   }
   .u2-mytickets__row:hover { background: var(--u2-color-selected); }
   .u2-mytickets__row:focus-visible { outline: 2px solid var(--u2-color-focus); outline-offset: 2px; }
-  .u2-mytickets__top { display: grid; grid-template-columns: 8ch 10ch minmax(0, 1fr); align-items: center; gap: var(--u2-space-2); } /* TKT-0574: ID, status and date line up down the list */
+  .u2-mytickets__top { display: grid; grid-template-columns: 8ch 7.5ch minmax(0, 1fr); align-items: center; gap: var(--u2-space-2); } /* TKT-0574: ID, status and date line up down the list */
   .u2-mytickets__top > :nth-child(2) { justify-self: start; }
   .u2-mytickets__line { font-weight: var(--u2-weight-medium); overflow-wrap: anywhere; }
   .u2-mytickets__msg { display: grid; gap: var(--u2-space-1); padding: var(--u2-space-3); border: 1px solid var(--u2-color-border); border-radius: var(--u2-radius); }
