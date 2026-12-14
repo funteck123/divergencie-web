@@ -5,7 +5,8 @@
 const config = {
   plugins: {
     "@tailwindcss/postcss": {},
-    "@csstools/postcss-cascade-layers": {},
+    // Local dev only skips it: on this setup it dropped every responsive (md:, lg:) rule there, while the production build keeps them.
+    ...(process.env.NODE_ENV === "development" ? {} : { "@csstools/postcss-cascade-layers": {} }),
   },
 };
 
