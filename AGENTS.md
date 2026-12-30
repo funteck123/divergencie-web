@@ -14,7 +14,7 @@ without asking first — it auto-deploys straight to production.
 # Sign-in page (owner, 31 Dec 2026)
 
 The portal's sign-in page is `/login` (`app/login/page.js`). It is in use even though `app/login/` appears in the classic list below.
-`/v2/login` (`app/v2/login/`) is deprecated: never open, show, link to or build on it. Do not delete it.
+`/v2/login` (`app/v2/login/`) is deprecated: it only forwards to `/login`. Never link to or build on it. Do not delete it.
 
 # The classic UI is discontinued
 

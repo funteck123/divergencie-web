@@ -59,12 +59,12 @@ export function RegisterForm() {
   if (submitted)
     return (
       <AuthFrame title="Application submitted" intro={`Management will review your request. If approved, you'll be given login credentials separately to book a ${REQUESTED_TYPE_LABEL[v.requestedType] || v.requestedType.toLowerCase()} slot.`}>
-        <Link href="/v2/login" className="u2-pill">Back to sign in</Link>
+        <Link href="/login" className="u2-pill">Back to sign in</Link>
       </AuthFrame>
     );
 
   return (
-    <AuthFrame title="Apply" intro="Tell us a little about you. Management reviews every application." footer={<>Already have an account? <LinkButton href="/v2/login">Sign in</LinkButton></>}>
+    <AuthFrame title="Apply" intro="Tell us a little about you. Management reviews every application." footer={<>Already have an account? <LinkButton href="/login">Sign in</LinkButton></>}>
       <form className="u2-form" onSubmit={submit}>
         <Field label="I'm applying as"><Combobox value={v.requestedType} onChange={(x) => set("requestedType", x)} options={APPLY_AS} /></Field>
         {student ? (
