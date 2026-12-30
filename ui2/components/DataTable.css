@@ -48,7 +48,7 @@
   .u2-tt__level { display: grid; gap: 4px; font-size: var(--u2-text-sm); font-weight: var(--u2-weight-semibold); }
   .u2-tt__level select { min-height: var(--u2-control-h); width: 100%; font-weight: var(--u2-weight-regular); }
   .u2-tt__count { margin-left: auto; color: var(--u2-color-text-muted); font-size: var(--u2-text-sm); }
-  .u2-tt__end { margin-left: auto; }
+  .u2-tt__end { margin-left: auto; display: flex; flex-wrap: wrap; gap: var(--u2-space-2); }
   .u2-tt__count + .u2-tt__end { margin-left: 0; }
   .u2-tt--end-only { justify-content: flex-end; }
   .u2-toolbar .u2-tt { margin: 0; } /* drawn on a page toolbar (Billing): the toolbar already has its own spacing */
