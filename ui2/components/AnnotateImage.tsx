@@ -9,10 +9,9 @@ import "./ConfirmDialog.css";
 import "./AnnotateImage.css";
 
 const TOOLS: { id: Tool; label: string }[] = [{ id: "pen", label: "Pen" }, { id: "box", label: "Box" }, { id: "arrow", label: "Arrow" }, { id: "eraser", label: "Eraser" }];
-const MAX_PAGES = 3;
+export const MAX_PAGES = 3;
 const COLORS = [{ label: "Red", token: "--u2-color-error" }, { label: "Amber", token: "--u2-color-accent" }, { label: "Navy", token: "--u2-color-brand" }];
 
-/** TKT-0459: draw on the picture of a ticket. Save hands back the picture with the drawing on it; Cancel leaves the picture as it was. */
 /** The picture with `pages` blank white pages of the same size under it, each divided by a thin line. */
 function withPages(img: HTMLImageElement, pages: number): HTMLCanvasElement {
   const base = document.createElement("canvas");
@@ -28,8 +27,47 @@ function withPages(img: HTMLImageElement, pages: number): HTMLCanvasElement {
   return base;
 }
 
-export function AnnotateImage({ src, marks = [], pages: had = 0, onSave, onClose }: { src: string; marks?: Stroke[]; pages?: number; onSave: (dataUrl: string, marks: Stroke[], pages: number) => void; onClose: () => void }) {
-  const [pages, setPages] = useState(had);
+/** Puts the picture, its blank pages and the marks on the canvas. */
+function render(canvas: HTMLCanvasElement, img: HTMLImageElement, list: Stroke[], pages: number) {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  const base = withPages(img, pages);
+  if (canvas.width !== base.width) canvas.width = base.width; // changing the size clears it, so it is set before drawing
+  if (canvas.height !== base.height) canvas.height = base.height;
+  ctx.drawImage(base, 0, 0);
+  const under = list.some((s) => s.tool === "eraser") ? ctx.createPattern(base, "no-repeat") : null; // the canvas has the picture's own size, so the pattern lines up
+  for (const s of list) drawStroke(ctx, s, lineWidthFor(canvas.width), under);
+}
+
+const load = (src: string) => new Promise<HTMLImageElement>((resolve, reject) => {
+  const img = new Image();
+  img.onload = () => resolve(img);
+  img.onerror = () => reject(new Error("picture"));
+  img.src = src;
+});
+
+/** TKT-0603: the picture with its blank pages and marks, made without opening the drawing view. */
+export async function composePicture(src: string, marks: Stroke[], pages: number): Promise<string> {
+  const canvas = document.createElement("canvas");
+  render(canvas, await load(src), marks, pages);
+  return canvas.toDataURL("image/jpeg", 0.9);
+}
+
+/** A white picture to draw on when there is no screenshot or photo. */
+export function blankPicture(): string {
+  const canvas = document.createElement("canvas");
+  canvas.width = 800;
+  canvas.height = 1000;
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    ctx.fillStyle = "#ffffff"; // design-lint: allow
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
+  return canvas.toDataURL("image/jpeg", 0.9);
+}
+
+/** TKT-0459: draw on the picture of a ticket. Save hands back the picture with the drawing on it; Cancel leaves the picture as it was. */
+export function AnnotateImage({ src, marks = [], pages = 0, onSave, onClose }: { src: string; marks?: Stroke[]; pages?: number; onSave: (dataUrl: string, marks: Stroke[]) => void; onClose: () => void }) {
   const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null);
   const picture = useRef<HTMLImageElement | null>(null);
   const drawing = useRef<Stroke | null>(null);
@@ -40,14 +78,7 @@ export function AnnotateImage({ src, marks = [], pages: had = 0, onSave, onClose
   const [failed, setFailed] = useState(false);
 
   const paint = useCallback((list: Stroke[]) => {
-    const img = picture.current;
-    const ctx = canvas?.getContext("2d");
-    if (!canvas || !ctx || !img) return;
-    const base = withPages(img, pages);
-    if (canvas.height !== base.height) canvas.height = base.height; // changing the size clears it, so it is set before drawing
-    ctx.drawImage(base, 0, 0);
-    const under = list.some((s) => s.tool === "eraser") ? ctx.createPattern(base, "no-repeat") : null; // the canvas has the picture's own size, so the pattern lines up
-    for (const s of list) drawStroke(ctx, s, lineWidthFor(canvas.width), under);
+    if (canvas && picture.current) render(canvas, picture.current, list, pages);
   }, [canvas, pages]);
 
   useEffect(() => {
@@ -120,7 +151,6 @@ export function AnnotateImage({ src, marks = [], pages: had = 0, onSave, onClose
             </div>
             <Button size="sm" variant="ghost" disabled={!strokes.length} onClick={() => setStrokes((s) => s.slice(0, -1))}>Undo</Button>
             <Button size="sm" variant="ghost" disabled={!strokes.length} onClick={() => setStrokes([])}>Clear</Button>
-            <Button size="sm" variant="ghost" disabled={!ready || pages >= MAX_PAGES} onClick={() => setPages((n) => n + 1)}>Add blank page</Button>
           </div>
           {failed && <p role="alert" className="u2-dialog__error">That picture could not be opened.</p>}
           <div className="u2-annotate__stage">
@@ -128,7 +158,7 @@ export function AnnotateImage({ src, marks = [], pages: had = 0, onSave, onClose
           </div>
           <div className="u2-dialog__actions">
             <Button variant="ghost" onClick={onClose}>Cancel</Button>
-            <Button variant="primary" disabled={!ready} onClick={() => { paint(strokes); if (canvas) onSave(strokes.length || pages ? canvas.toDataURL("image/jpeg", 0.9) : src, strokes, pages); onClose(); }}>Save drawing</Button>
+            <Button variant="primary" disabled={!ready} onClick={() => { paint(strokes); if (canvas) onSave(strokes.length || pages ? canvas.toDataURL("image/jpeg", 0.9) : src, strokes); onClose(); }}>Save drawing</Button>
           </div>
         </DialogContent>
       </Dialog.Portal>

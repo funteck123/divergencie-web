@@ -10,7 +10,7 @@ import { collectTicketMeta } from "@/ui2/lib/ticketMeta";
 import { apiFetch } from "@/ui2/queries/client";
 import { keys } from "@/ui2/queries/keys";
 import type { Stroke } from "@/ui2/lib/annotate";
-import { AnnotateImage } from "./AnnotateImage";
+import { AnnotateImage, MAX_PAGES, blankPicture, composePicture } from "./AnnotateImage";
 import { Button } from "./Button";
 import { Field, TextArea, TextInput, useFieldControl } from "./Field";
 import "./ConfirmDialog.css";
@@ -46,6 +46,27 @@ export function ReportIssueDialog({ open, onOpenChange, shot = null, meta }: { o
     }
     try {
       setImage(await shrinkToDataUrl(file));
+      setError("");
+    } catch {
+      setError("That picture could not be read.");
+    }
+  }
+
+  // the unmarked picture, marks and page count behind the picture now shown, if it was made here
+  const again = drawn && drawn.out === image ? drawn : null;
+
+  async function addBlankPage() {
+    if (!image) {
+      setImage(blankPicture());
+      return;
+    }
+    const base = again?.base ?? image;
+    const marks = again?.marks ?? [];
+    const pages = (again?.pages ?? 0) + 1;
+    try {
+      const out = await composePicture(base, marks, pages);
+      setImage(out);
+      setDrawn({ base, marks, pages, out });
       setError("");
     } catch {
       setError("That picture could not be read.");
@@ -122,6 +143,9 @@ export function ReportIssueDialog({ open, onOpenChange, shot = null, meta }: { o
                     Add a picture
                   </Button>
                 )}
+                <Button size="sm" variant="ghost" disabled={(again?.pages ?? 0) >= MAX_PAGES} onClick={() => void addBlankPage()}>
+                  Add blank page
+                </Button>
                 <input
                   ref={fileInput}
                   type="file"
@@ -147,11 +171,9 @@ export function ReportIssueDialog({ open, onOpenChange, shot = null, meta }: { o
               </div>
             </>
           )}
-          {annotating && image && (() => {
-            const again = drawn?.out === image ? drawn : null;
-            const base = again?.base ?? image;
-            return <AnnotateImage src={base} marks={again?.marks} pages={again?.pages} onSave={(out, marks, pages) => { setImage(out); setDrawn({ base, marks, pages, out }); }} onClose={() => setAnnotating(false)} />;
-          })()}
+          {annotating && image && (
+            <AnnotateImage src={again?.base ?? image} marks={again?.marks} pages={again?.pages} onSave={(out, marks) => { setImage(out); setDrawn({ base: again?.base ?? image, marks, pages: again?.pages ?? 0, out }); }} onClose={() => setAnnotating(false)} />
+          )}
         </DialogContent>
       </Dialog.Portal>
     </Dialog.Root>
