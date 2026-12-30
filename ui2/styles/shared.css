@@ -16,7 +16,7 @@
   /* TKT-0485 to 0495: from a tablet up, a toolbar is ONE line. The search and the selects shrink; Filter and Group by sit in the slot on the same line; a phone wraps. */
   .u2-box > * { min-width: 0; } /* TKT-0425: a box is a grid; its children may shrink below their content, so a wide row scrolls inside itself instead of widening the page */
   .u2-tools-slot { display: inline-flex; flex: none; align-items: center; }
-  @media (max-width: 639px) { .u2-tools-slot { flex: 0 1 auto; min-width: 0; } } /* TKT-0603: the table tools wrap on a phone instead of widening the page */
+  @media (max-width: 639px) { .u2-tools-slot { flex: 0 1 auto; min-width: 0; } .u2-tools-slot .u2-tt { flex-wrap: nowrap; overflow-x: auto; padding: 3px; margin-inline: -3px; } .u2-tools-slot .u2-tt > * { flex-shrink: 0; } } /* TKT-0603: the table tools stay one line and scroll inside it instead of widening the page */
   .u2-toolbar > h1 ~ .u2-tools-slot, .u2-toolbar > h2 ~ .u2-tools-slot, .u2-toolbar > h3 ~ .u2-tools-slot { margin-left: auto; }
   @media (min-width: 640px) {
     .u2-toolbar { flex-wrap: nowrap; gap: var(--u2-space-2); }
