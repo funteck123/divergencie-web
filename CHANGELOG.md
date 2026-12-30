@@ -6,6 +6,7 @@ All notable changes to this project will be documented in this file. See [commit
 
 ### Changed
 - Report an Issue: "Add blank page" is now in the report dialog, not the drawing view. With no picture it adds a white one to draw on.
+- Report an Issue: a pen (top left) and a cross (top right) on the picture replace the "Draw on it" and "Remove picture" buttons.
 
 ### Deprecated
 - `/v2/login`: it now forwards to `/login`, the sign-in page, and nothing links to it.

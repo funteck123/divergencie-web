@@ -2,6 +2,7 @@
 
 import { DialogContent } from "@/ui2/components/DialogContent";
 import * as Dialog from "@radix-ui/react-dialog";
+import { Pencil, X } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState, type ClipboardEvent } from "react";
 import { shrinkToDataUrl } from "@/ui2/lib/shrinkImage";
@@ -127,16 +128,18 @@ export function ReportIssueDialog({ open, onOpenChange, shot = null, meta }: { o
               <div className="u2-report__pic">
                 {image ? (
                   <>
-                    <button type="button" className="u2-report__open" aria-label="Draw on the picture" title="Draw on the picture" onClick={() => setAnnotating(true)}>
-                      {/* eslint-disable-next-line @next/next/no-img-element -- a data URL from this browser, nothing for the image optimiser to do */}
-                      <img className="u2-report__preview" src={image} alt={image === shot ? "Screenshot of the screen you were on" : "Picture to send with the ticket"} />
-                    </button>
-                    <Button size="sm" variant="secondary" onClick={() => setAnnotating(true)}>
-                      Draw on it
-                    </Button>
-                    <Button size="sm" variant="ghost" onClick={() => setImage(null)}>
-                      Remove picture
-                    </Button>
+                    <div className="u2-report__shot">
+                      <button type="button" className="u2-report__open" aria-label="Draw on the picture" title="Draw on the picture" onClick={() => setAnnotating(true)}>
+                        {/* eslint-disable-next-line @next/next/no-img-element -- a data URL from this browser, nothing for the image optimiser to do */}
+                        <img className="u2-report__preview" src={image} alt={image === shot ? "Screenshot of the screen you were on" : "Picture to send with the ticket"} />
+                      </button>
+                      <button type="button" className="u2-report__corner u2-report__corner--draw" aria-label="Draw on it" title="Draw on it" onClick={() => setAnnotating(true)}>
+                        <Pencil size={16} aria-hidden="true" />
+                      </button>
+                      <button type="button" className="u2-report__corner u2-report__corner--remove" aria-label="Remove picture" title="Remove picture" onClick={() => setImage(null)}>
+                        <X size={16} aria-hidden="true" />
+                      </button>
+                    </div>
                   </>
                 ) : (
                   <Button size="sm" variant="secondary" onClick={() => fileInput.current?.click()}>
