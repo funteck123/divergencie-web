@@ -42,8 +42,6 @@
 @media (max-width: 340px) { :global(:not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#)) .brand img { width: 26px; height: auto; } :global(:not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#)) .wordmark { font-size: var(--u2-text-sm); } :global(:not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#)) .bar { gap: var(--u2-space-2); padding: 0 var(--u2-space-3); } }
 /* Phones: a compact top bar and section strip (owner, 31 Dec 2026). Buttons stay above the 24 px minimum target. */
 @media (max-width: 480px) {
-  :global(:not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#)) .bar { height: 42px; }
-  :global(:not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#)) .tabs { top: 42px; }
   :global(:not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#)) .bar, :global(:not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#)) .tabs { --u2-control-h: 32px; --u2-chip-h: 32px; --u2-touch-target: 32px; }
   :global(:not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#)) .actions button, :global(:not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#)) .tabs .tab { font-size: var(--u2-text-xs); }
   :global(:not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#)) .tabs { padding-block: 6px; }
