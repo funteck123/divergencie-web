@@ -8,6 +8,7 @@ All notable changes to this project will be documented in this file. See [commit
 - Solver: yearly mark totals and question guidance moved into shared modules, with a yearly bundle exporter and the Hugging Face digitize Space source.
 
 ### Fixed
+- Phones: a more compact top bar and section strip.
 - Phones: the screenshot button sits low in the corner instead of over the middle of the list.
 - Phones: the Accounts page no longer widens the screen when the list is grouped (which also pushed the Report an Issue box off screen), and the account-type buttons show their full labels in smaller text, two a row.
 - The DC Classroom button is the same height as the controls beside it. DC Study Resources (dev): ZNotes and sample responses have a Component column (Theory, ATP).
