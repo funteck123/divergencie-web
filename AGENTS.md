@@ -11,6 +11,11 @@ Follow `CONTRIBUTING.md` for every commit: Conventional Commits format
 `[Unreleased]` section in the same commit, and never push to `origin`
 without asking first — it auto-deploys straight to production.
 
+# Sign-in page (owner, 31 Dec 2026)
+
+The portal's sign-in page is `/login` (`app/login/page.js`). It is in use even though `app/login/` appears in the classic list below.
+`/v2/login` (`app/v2/login/`) is deprecated: never open, show, link to or build on it. Do not delete it.
+
 # The classic UI is discontinued
 
 Owner decision, 5 Dec 2026. Do not add features, pages, buttons or texts to the classic UI (`app/dashboard/`, `app/login/`, `app/register/`, `components/`, `public/mcq-digitizer/`, `prototypes/syllabus-digitizer/`). Build in the new UI (`ui2/`, `app/v2/`). Fix a classic file only when a bug loses data, money or access, and say why in the commit. Details: `docs/classic-ui-discontinued.md`. `scripts/guard-classic.mjs` enforces it.

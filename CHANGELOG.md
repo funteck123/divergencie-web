@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file. See [commit
 
 ## [Unreleased]
 
+### Deprecated
+- `/v2/login`. The sign-in page is `/login`.
+
 ### Changed
 - Solver: yearly mark totals and question guidance moved into shared modules, with a yearly bundle exporter and the Hugging Face digitize Space source.
 
