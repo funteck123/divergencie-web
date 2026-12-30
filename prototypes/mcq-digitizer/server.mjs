@@ -82,6 +82,8 @@ import { listSelfMarked, recordTeacherCheck, InvalidCheckError } from "./selfMar
 import { SUBJECT_COMPONENTS } from "./subjectComponents.mjs";
 import { Worker } from "node:worker_threads";
 import { isYearlyReadyComponent } from "./yearlyReady.mjs";
+import { yearlyGradingFor } from "./yearlyMarks.mjs";
+import { detectQuestionTypeGuidance, buildGuidanceInstructions } from "./questionGuidance.mjs";
 
 const execFileAsync = promisify(execFile);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -126,11 +128,6 @@ const STRUCTURED_DATABASE_PATH = path.join(REPO_ROOT, "data", "mcq-digitizer", "
 // real local filesystem paths already, so digitizing one never needs a
 // download step at all -- see the yearly-digitize handler below.
 const YEARLY_LIBRARY_PATH = path.join(REPO_ROOT, "data", "mcq-digitizer", "yearly-library", "yearly-papers.json");
-// Fixed paper totals for 9709 (all years): Papers 1 and 3 are 75 marks, the other four are 50.
-const MATHS_9709_TOTALS = {
-  "Paper 1: Pure Mathematics 1": 75, "Paper 2: Pure Mathematics 2": 50, "Paper 3: Pure Mathematics 3": 75,
-  "Paper 4: Mechanics": 50, "Paper 5: Probability & Statistics 1": 50, "Paper 6: Probability & Statistics 2": 50,
-};
 // Yearly components that are real A-D multiple choice: digitized through
 // extract_mcq.py's MCQ path (with answer-key grading), not the structured
 // question cropper. Matches subjectComponents.mjs's per-subject mcqComponent.
@@ -376,34 +373,7 @@ function structuredFromDatabaseEntry(entry) {
 // not just this first one. Add more entries here for other question
 // types later -- the detection/prompt/UI plumbing below is already
 // generic, not hardcoded to email writing.
-const QUESTION_TYPE_GUIDANCE = [
-  {
-    id: "esl-email-writing",
-    // Real, confirmed wording from actual 0510 past papers (e.g.
-    // 0510_m19_qp_22 Exercise 5: "Write an email to your friend about
-    // the party..."). "write a message" covers the syllabus's other
-    // real phrasing for the same task type.
-    match: (subject, component, taskText) =>
-      subject === "English as a Second Language" &&
-      component === "Paper 2: Reading and Writing (Extended)" &&
-      /\bwrite an? (email|message)\b/i.test(taskText || ""),
-    criteria: [
-      "Simile", "Metaphor", "Participle", "Gerund",
-      "Variety of sentence type and length", "Variety of punctuation",
-      "Variety of vocabulary", "Phrasal verb", "Linking word",
-      "Organisation and paragraphing", "Call to action", "Adjective",
-      "Sound words", "Imagery", "Idioms",
-    ],
-  },
-];
-
-function detectQuestionTypeGuidance(subject, component, taskText) {
-  return QUESTION_TYPE_GUIDANCE.find((g) => g.match(subject, component, taskText)) || null;
-}
-
-function buildGuidanceInstructions(guidance) {
-  return `\n\nADDITIONAL MARKING GUIDANCE for this question type (human-supplied, apply IN ADDITION to everything above -- this never changes marksAwarded/marksAvailable, it is separate craft feedback): check the student's answer for each of the following writing devices/techniques. For each one, decide if it is genuinely present (quoting the exact word/phrase that shows it) or absent. Fill the "styleChecklist" field in your JSON response with one entry per item below, in this order:\n${guidance.criteria.map((c) => `- ${c}`).join("\n")}\nEach styleChecklist entry: {"device": "<the item name, exactly as listed>", "present": <true/false>, "evidence": "<if present: the exact word/phrase from the student's answer that shows it. If absent: empty string>"}.`;
-}
+// QUESTION_TYPE_GUIDANCE, detectQuestionTypeGuidance and buildGuidanceInstructions live in questionGuidance.mjs (shared with the bundle exporter).
 
 const STRUCTURED_QUESTION_GRADING_SYSTEM_PROMPT = `You are a strict, experienced Cambridge International Examinations (CAIE) examiner marking one student's free-text working for ONE exam-style question, against the real official mark scheme image provided for that same question.
 
@@ -990,64 +960,14 @@ async function gradeYearlyQuestion(paperId, questionNumber, studentAnswer) {
     digitized = await digitizeStructuredFromPaths(paper.qpPath, paper.msPath, paper.subject, paper.component, { cache: true });
     rememberYearlyDigitize(paperId, digitized);
   }
-  const answer = (digitized.answers || []).find((a) => String(a.questionNumber) === questionNumber);
-  // Official yearly mark schemes list marks as bare numbers in a table, so
-  // the answer block's own bracket count reads 0. Try, in order: that count;
-  // the scheme's own "Max total for Exercise N : X marks" line (English); the
-  // "[N]" marks printed in the question paper (Physics/Chemistry/Maths
-  // Theory: per-paper totals match the real totals, 80/80/130); then the
-  // question paper's prose "up to N marks for ..." (English writing tasks,
-  // where content and language marks are stated separately).
-  const question = (digitized.questions || []).find((q) => String(q.questionNumber) === questionNumber);
-  const maxTotal = /Max(?:imum)?\s+(?:overall\s+)?total\s+for\s+exercises?\s*\d+\s*:?\s*(\d+)\s*marks?/i.exec((answer && answer.text) || "");
-  const totalTag = (t) => { const m = /\[\s*Total\s*:?\s*(\d+)/i.exec(t || ""); return m ? Number(m[1]) : 0; };
-  const proseMarks = ((question && question.text) || "").match(/up to (\d+) marks?/gi);
-  // A Level Paper 3 is always 40 marks. Its MS marks column is often read
-  // as 0, a partial sum or a doubled sum, so trust a figure only when the
-  // whole paper adds up to 40: QP first, then MS, else refuse to grade.
-  const paper3Marks = () => {
-    const sum = (list, key) => list.reduce((s, x) => s + (x[key] || 0), 0);
-    const qs = digitized.questions || [];
-    const as = digitized.answers || [];
-    if (question && qs.length && sum(qs, "marks") === 40 && qs.every((q) => q.marks > 0)) return question.marks;
-    if (answer && as.length && sum(as, "marks") === 40 && as.every((a) => a.marks > 0)) return answer.marks;
-    return 0;
-  };
-  // A Level Maths: trust the question paper marks only when the paper adds up to its fixed total, else refuse (never the MS marks).
-  const mathsMarks = () => {
-    const total = MATHS_9709_TOTALS[paper.component];
-    const qs = digitized.questions || [];
-    const sum = qs.reduce((t, x) => t + (x.marks || 0), 0);
-    return question && total && qs.length && sum === total && qs.every((q) => q.marks > 0) ? question.marks : 0;
-  };
-  const marks = /Advanced Practical Skills/.test(paper.component)
-    ? paper3Marks()
-    : MATHS_9709_TOTALS[paper.component] && paper.board === "A Levels"
-    ? mathsMarks()
-    : (answer && answer.marks)
-    || (maxTotal && Number(maxTotal[1]))
-    || totalTag(answer && answer.text)
-    || (question && question.marks)
-    || totalTag(question && question.text)
-    || (proseMarks ? proseMarks.reduce((sum, m) => sum + Number(/\d+/.exec(m)[0]), 0) : 0);
-  if (!answer || !marks || !answer.image) {
+  // Job 50: the mark rules live in yearlyMarks.mjs, shared with the exporter that builds the website's yearly bundles.
+  const g = yearlyGradingFor(paper, digitized, questionNumber);
+  if (g.ungradable) {
     return { ungradable: true, reason: "This question's mark allocation couldn't be reliably read for auto-grading." };
   }
-  // A scheme block that is only a heading (English Exercise 6 shares
-  // Exercise 7's criteria table, "apply to both exercises") carries no
-  // rubric of its own: grade against the next block's image instead.
-  let rubricImage = answer.image;
-  // Only for writing tasks (the question paper states "up to N marks for
-  // ..."): short scheme blocks elsewhere, like Listening's one-line answer
-  // lists, are real answers and must not be swapped for a neighbour's.
-  if (proseMarks && ((answer.text || "").trim().length < 150)) {
-    const idx = digitized.answers.indexOf(answer);
-    const next = digitized.answers[idx + 1];
-    if (next && next.image) rubricImage = next.image;
-  }
+  const { marks, rubricImage, taskText } = g;
   const m = /^data:([^;]+);base64,(.*)$/.exec(rubricImage);
   if (!m) return { ungradable: true, reason: "This question's mark scheme image could not be read." };
-  const taskText = ((question && question.text) || "").replace(/\s+\n/g, "\n").trim().slice(0, 3000);
   const guidance = detectQuestionTypeGuidance(paper.subject, paper.component, taskText);
   const extraInstructions = guidance ? buildGuidanceInstructions(guidance) : "";
   const parsed = await gradeStructuredQuestionAnswer(m[2], m[1], marks, studentAnswer, taskText, extraInstructions);

@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file. See [commit
 
 ## [Unreleased]
 
+### Changed
+- Solver: yearly mark totals and question guidance moved into shared modules, with a yearly bundle exporter and the Hugging Face digitize Space source.
+
 ### Fixed
 - The DC Classroom button is the same height as the controls beside it. DC Study Resources (dev): ZNotes and sample responses have a Component column (Theory, ATP).
 - DC Study Resources (dev): the page count is no longer shown.
