@@ -1,36 +1,13 @@
 import { NextResponse } from "next/server";
-import { getMcqExtractionUrl, getSyllabusViewerUrl, getHealthState, setHealthState } from "@/lib/mcqConfig";
+import { getHealthState, setHealthState } from "@/lib/mcqConfig";
 import { sendEmail } from "@/lib/googleMail";
+import { checkServices } from "@/lib/serviceStatus";
 
-// Daily uptime check for the two standalone-prototype services students
-// reach through Question Solver / Syllabus Viewer (mcq-digitizer,
-// syllabus-digitizer) -- both run on a Cloudflare quick tunnel that has
-// no uptime guarantee and dies outright if the underlying process/session
-// isn't kept alive, with no automatic recovery (see study/agent-notes/
-// 16-prototype-server-port-and-tunnel-gotchas.md and 22-tunnel-outage-*.md).
-// This can't catch an outage the moment it happens -- Vercel Cron on the
-// Hobby plan only allows once-daily schedules, not minute-level checks
-// (confirmed against the live Vercel API 2026-09-14, not assumed) -- so an
-// outage can run up to ~24h before this fires. Accepted tradeoff, per
-// explicit direction, over paying for Vercel Pro or standing up a second
-// scheduler (e.g. GitHub Actions) just for finer-grained polling.
+// Daily uptime check of what students use (lib/serviceStatus.js): the Question
+// Solver's online copies and the Syllabus Viewer's tunnel. Vercel Cron on the
+// Hobby plan only allows once-daily schedules, so an outage can run up to ~24h
+// before this fires.
 const ALERT_EMAIL = "divergenciecoaching@gmail.com";
-const CHECK_TIMEOUT_MS = 15000;
-
-async function checkService(name, url, pingPath) {
-  if (!url) return { name, up: false, reason: "No URL configured in mcqconfig." };
-  try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), CHECK_TIMEOUT_MS);
-    const res = await fetch(`${url}${pingPath}`, { signal: controller.signal });
-    clearTimeout(timeout);
-    if (!res.ok) return { name, up: false, reason: `HTTP ${res.status}`, url };
-    return { name, up: true, url };
-  } catch (e) {
-    return { name, up: false, reason: e.name === "AbortError" ? "Timed out" : e.message, url };
-  }
-}
-
 export async function GET(req) {
   // Vercel sends `Authorization: Bearer $CRON_SECRET` on scheduled
   // invocations when CRON_SECRET is set -- rejects anyone else from
@@ -40,12 +17,7 @@ export async function GET(req) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const [mcqUrl, syllabusUrl] = await Promise.all([getMcqExtractionUrl(), getSyllabusViewerUrl()]);
-
-  const results = await Promise.all([
-    checkService("DC Question Solver", mcqUrl, "/api/library"),
-    checkService("Syllabus Viewer (syllabus-digitizer)", syllabusUrl, "/"),
-  ]);
+  const results = await checkServices();
 
   const priorState = (await getHealthState()) || {};
   const newState = {};
@@ -59,7 +31,7 @@ export async function GET(req) {
     if (!r.up) {
       // Down: alert every day this stays true (once-daily check means
       // this is at most one email/day per service, not spam).
-      emails.push(`DOWN: ${r.name}\nReason: ${r.reason}${r.url ? `\nConfigured URL: ${r.url}` : "\n(No URL configured at all.)"}`);
+      emails.push(`DOWN: ${r.name}\nReason: ${r.reason}`);
     } else if (r.up && wasUp === false) {
       // Recovered: was down on the last check, now up.
       emails.push(`RECOVERED: ${r.name} is back up.`);

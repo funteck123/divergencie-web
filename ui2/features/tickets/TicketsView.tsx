@@ -349,7 +349,7 @@ function UptimePanel() {
     <section className="u2-box">
       <div className="u2-toolbar" style={{ flexWrap: "nowrap" }}>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <h2>Prototype Service Status</h2>
+          <h2>Service Status</h2>
         </div>
         <Button variant="ghost" className="u2-toolbar__new" loading={check.isPending} onClick={() => check.mutate()}>
           Check Uptime
