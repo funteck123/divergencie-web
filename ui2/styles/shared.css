@@ -118,7 +118,16 @@
   @media (max-width: 639px) {
     .u2 .u2-ticketbar, .u2 .u2-auditbar { gap: var(--u2-space-2); }
     .u2 .u2-ticketbar > .u2-tools-slot { margin-left: auto; }
-    .u2 .u2-pipehead > .u2-seg { display: none; } /* TKT-0609: no Table / By step switch on a phone */
+    .u2 .u2-pipehead { flex-wrap: nowrap; } /* TKT-0609: title left, view switch at the right edge */
+    .u2 .u2-pipehead > .u2-seg { flex: none; margin-left: auto; }
+    .u2 .u2-pipefilters > .u2-tools-slot { flex: 1 1 100%; margin: 0; }
+    .u2 .u2-pipefilters .u2-tt { display: grid; grid-template-columns: 1fr 1fr; gap: var(--u2-space-2); width: 100%; padding: 0; }
+    .u2 .u2-pipefilters .u2-tt > * { justify-content: center; }
+    .u2 .u2-pipefilters .u2-tt .u2-tt__end { display: flex; grid-column: 1 / -1; margin: 0; }
+    .u2 .u2-pipefilters .u2-tt .u2-tt__end > * { flex: 1; }
+    .u2 .u2-agenda__acts { flex-direction: column; align-items: stretch; flex-wrap: nowrap; }
+    .u2 .u2-swipe { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; } /* TKT-0615: one row that swipes */
+    .u2 .u2-swipe > * { flex: none; }
     .u2 .u2-pipefilters > .u2-search, .u2 .u2-pipefilters > .u2-minw { flex: 1 1 100%; max-width: none; }
     .u2 .u2-poolbar > .u2-seg { margin-left: auto; } /* TKT-0611: switch at the right, month arrows at the left below it */
     .u2 .u2-poolbar > .u2-tools-slot { flex: 1 1 100%; }

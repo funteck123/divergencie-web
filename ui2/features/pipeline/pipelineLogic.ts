@@ -144,5 +144,10 @@ Duration: ${durationStr}
 ${TRIAL_ZOOM_BLOCK}`;
 }
 
+/** TKT-0606: the same invitation for an ordinary scheduled class. */
+export function buildClassMessage(args: Parameters<typeof buildTrialMessage>[0]): string {
+  return buildTrialMessage(args).replace(`*${args.serviceName} Trial Class*`, `*${args.serviceName} Class*`);
+}
+
 /** Booking type the schedule API wants, from a pending interview's requester type. */
 export const bookingTypeOfInterview = (requesterType?: string) => (requesterType ? requesterType.replace(/Acc$/, "") : "StaffInterview");

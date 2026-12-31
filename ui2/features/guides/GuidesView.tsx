@@ -132,7 +132,7 @@ function GuideForm({ initial, onSubmit, submitLabel, resetOnSave }: { initial?: 
       <Field label="Button name"><TextInput placeholder="e.g. Student Handbook" value={name} onChange={(e) => setName(e.target.value)} required /></Field>
       <Field label="URL"><TextInput type="url" placeholder="https://..." value={url} onChange={(e) => setUrl(e.target.value)} required /></Field>
       <FieldGroup legend="Show on">
-        <div className="u2-checks">
+        <div className="u2-checks u2-swipe">
           {AUDIENCES.map((a) => (
             <CheckField key={a.key} label={a.label} checked={keys.includes(a.key)} onChange={(on) => setKeys((p) => (on ? [...p, a.key] : p.filter((k) => k !== a.key)))} />
           ))}

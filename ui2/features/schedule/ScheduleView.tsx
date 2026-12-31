@@ -19,6 +19,10 @@ import { Sheet } from "@/ui2/components/Sheet";
 import { useEnrollments } from "@/ui2/queries/enrollments";
 import { useAllAttendance, useOfferSlot, useRescheduleRequests, useReviewReschedule, useSchedule } from "@/ui2/queries/schedule";
 import { useServices } from "@/ui2/queries/services";
+import { useUsers } from "@/ui2/queries/users";
+import { convertScheduleDateTime } from "@/lib/timezones";
+import { copyToClipboard } from "@/ui2/lib/clipboard";
+import { buildClassMessage } from "@/ui2/features/pipeline/pipelineLogic";
 import type { RescheduleRequest, ScheduleItem } from "@/ui2/queries/types";
 import "@/ui2/features/accounts/accounts.css";
 import "@/ui2/features/billing/billing.css";
@@ -213,6 +217,17 @@ function ServiceSchedule({ items, attendance, enrollments, requests, conflictIds
   }, [slots, showPast, conflictsOnly, conflictIds, q]);
   const count = (id: string) => attendance.filter((a) => a.ScheduleItemID === id).length;
 
+  const users = useUsers();
+  // TKT-0606: the WhatsApp message with the meeting link, in Indian time. It names the student when the class has exactly one, else "everyone".
+  const copyMessage = async (s: ScheduleItem) => {
+    const day = new Date().toISOString().slice(0, 10);
+    const ids = new Set(enrollments.filter((e) => e.ServiceID === s.ServiceID && !e.PausedAt && (!e.StartDate || e.StartDate <= day) && (!e.EndDate || e.EndDate >= day)).map((e) => e.UserID));
+    const students = (users.data ?? []).filter((u) => u.UserType === "Student" && ids.has(u.UserID));
+    const at = convertScheduleDateTime(s.RescheduledDate || s.Date, s.RescheduledTime || s.Time, normalizeTimezone(s.Timezone), "Asia/Kolkata") as { date: string; time: string };
+    const text = buildClassMessage({ studentName: students.length === 1 ? students[0]!.Name ?? "everyone" : "everyone", serviceName: s.ServiceName ?? "", slot: { Date: at.date, Time: at.time, Timezone: "Asia/Kolkata", Duration: s.Duration } });
+    try { await copyToClipboard(text); toast.success("Class message copied."); } catch { toast.error("Could not copy the message."); }
+  };
+
   const columns: Column<ScheduleItem>[] = [
     { id: "service", header: "Service", lines: 2, sortValue: (s) => s.ServiceName ?? "", tip: (s) => s.ServiceName, cell: (s) => <>{swatch(s)}{s.ServiceName}</> },
     { id: "date", header: "Date", width: 96, sortValue: (s) => s.Date, cell: (s) => formatDate(s.Date) as string },
@@ -264,7 +279,10 @@ function ServiceSchedule({ items, attendance, enrollments, requests, conflictIds
                     <strong className="u2-strong">{swatch(s)}{s.ServiceName}</strong>
                     <span className="u2-muted">{s.Duration}h</span>
                     <span className="u2-muted">{s.Facilitator}</span>
-                    <Button size="sm" variant="ghost" onClick={() => onOpen(s.ScheduleID)}>{count(s.ScheduleID) > 0 ? `${count(s.ScheduleID)} logged` : "Attendance"}{conflictIds.has(s.ScheduleID) ? " ⚠" : ""}</Button>
+                    <span className="u2-rowactions u2-agenda__acts">
+                      <Button size="sm" variant="ghost" onClick={() => onOpen(s.ScheduleID)}>{count(s.ScheduleID) > 0 ? `${count(s.ScheduleID)} logged` : "Attendance"}{conflictIds.has(s.ScheduleID) ? " ⚠" : ""}</Button>
+                      <Button size="sm" variant="ghost" onClick={() => void copyMessage(s)}>Copy message</Button>
+                    </span>
                   </div>
                 ))}
               </section>
