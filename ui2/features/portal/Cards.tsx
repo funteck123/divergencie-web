@@ -149,7 +149,6 @@ const DEFAULT_TOGGLES: Record<string, boolean> = { recordings: false, syllabus: 
 /** Resource buttons for the person and for each enrolled service, switched on and off by Management for everyone. */
 export function ResourcesCard({ services, user, showExternalTools = false }: { services: readonly EnrolledService[]; user: UserRecord; showExternalTools?: boolean }) {
   const toggles = useQuery({ queryKey: ["resource-toggles-public"] as const, queryFn: async () => (await apiFetch<{ toggles: Record<string, boolean> }>("/api/resource-toggles")).toggles, retry: false });
-  const syllabus = useQuery({ queryKey: ["syllabus-config"] as const, enabled: showExternalTools, retry: false, queryFn: async () => (await apiFetch<{ url?: string }>("/api/syllabus-config")).url || null });
   const t = toggles.data ?? DEFAULT_TOGGLES; // a failed fetch keeps the all-on-except-recordings default
   // TKT-0600 (owner): where the trial DC Study Resources page is open (teachers, Management, "view as"), the Google Classroom and Recordings buttons per subject live there, so
   // they are hidden here. The code stays: students cannot open the trial page yet, so they keep these buttons until it replaces the current page.
@@ -161,7 +160,7 @@ export function ResourcesCard({ services, user, showExternalTools = false }: { s
           const ext = (user[f.linkField] as string | undefined) || "";
           return <Link key={f.slug} className="u2-pill" href={`/v2/resources/${f.slug}${ext ? `?${new URLSearchParams({ link: ext })}` : ""}`}>{f.label}</Link>;
         })}
-        {showExternalTools && syllabus.data && (
+        {showExternalTools && (
           <Link className="u2-pill" href="/v2/syllabus">DC Syllabus Viewer</Link>
         )}
         {showExternalTools && (

@@ -5,6 +5,9 @@ All notable changes to this project will be documented in this file. See [commit
 ## [Unreleased]
 
 ### Changed
+- Phone: tab rows swipe on one line, the pool calendar puts its switch right and arrows left, Send and Unsend match (TKT-0610 to 0614).
+- Phone: the Pipeline has no Table / By step switch, and its status filter is as wide as the search box (TKT-0609).
+- Syllabus Viewer works with the PC off: its syllabi and pictures are read from the private dataset (`scripts/ops/syllabus_to_hf.py`), and ticked topics go straight to the database.
 - Service status (Tickets card and daily alert email) checks the online Question Solver instead of the old PC address; the Syllabus Viewer is still checked at its tunnel.
 - Phone: Tickets, Pipeline and Audit Log use one row where two were wasted; "Show on hold", "Show closed" and "Show past" read "On hold", "Closed" and "Past".
 - Phone pass: no page runs off the screen; bigger tap targets and inputs; the schedule shows a week at a time; the uptime card sits under the tickets.

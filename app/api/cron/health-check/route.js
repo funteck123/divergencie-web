@@ -4,7 +4,7 @@ import { sendEmail } from "@/lib/googleMail";
 import { checkServices } from "@/lib/serviceStatus";
 
 // Daily uptime check of what students use (lib/serviceStatus.js): the Question
-// Solver's online copies and the Syllabus Viewer's tunnel. Vercel Cron on the
+// Solver's online copies and the Syllabus Viewer's store. Vercel Cron on the
 // Hobby plan only allows once-daily schedules, so an outage can run up to ~24h
 // before this fires.
 const ALERT_EMAIL = "divergenciecoaching@gmail.com";

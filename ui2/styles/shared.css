@@ -99,8 +99,9 @@
   @media (max-width: 639px) {
     .u2 .u2-input, .u2 .u2-search, .u2 select, .u2 textarea, .u2-portal .u2-input { font-size: var(--u2-text-lg); }
     .u2 .u2-search { min-width: 0; flex: 1 1 100%; }
-    .u2 .u2-seg { flex-wrap: wrap; overflow: visible; min-width: 0; } /* every tab in view, none cut at the edge */
-    .u2 .u2-sres .u2-seg { flex-wrap: nowrap; overflow: auto; } /* owner, 1 Jan 2027: Study Resources stays as it was */
+    .u2 .u2-seg { flex-wrap: nowrap; overflow-x: auto; min-width: 0; max-width: 100%; } /* TKT-0610, 0612, 0613: tabs are one row that swipes */
+    .u2 .u2-seg__btn { flex: none; white-space: nowrap; }
+    .u2 .u2-sres .u2-search { min-width: 260px; flex: 0 1 360px; } /* owner, 1 Jan 2027: Study Resources stays as it was */
     .u2 .u2-sres .u2-search { min-width: 260px; flex: 0 1 360px; }
     .u2 .u2-card, .u2 .u2-box, .u2 .u2-rows > * { min-width: 0; overflow-wrap: anywhere; }
     .u2 .u2-table [data-size="sm"], .u2 .u2-cards [data-size="sm"], .u2 .u2-card [data-size="sm"], .u2 .u2-rowactions [data-size="sm"], .u2 .u2-cards .u2-pill { min-height: var(--u2-touch-target); min-width: var(--u2-touch-target); }
@@ -117,6 +118,12 @@
   @media (max-width: 639px) {
     .u2 .u2-ticketbar, .u2 .u2-auditbar { gap: var(--u2-space-2); }
     .u2 .u2-ticketbar > .u2-tools-slot { margin-left: auto; }
+    .u2 .u2-pipehead > .u2-seg { display: none; } /* TKT-0609: no Table / By step switch on a phone */
+    .u2 .u2-pipefilters > .u2-search, .u2 .u2-pipefilters > .u2-minw { flex: 1 1 100%; max-width: none; }
+    .u2 .u2-poolbar > .u2-seg { margin-left: auto; } /* TKT-0611: switch at the right, month arrows at the left below it */
+    .u2 .u2-poolbar > .u2-tools-slot { flex: 1 1 100%; }
+    .u2 .u2-poolbar .u2-cal__nav { flex: 1; justify-content: flex-start; }
+    .u2 .u2-rowactions > .u2-lead { min-width: 6rem; } /* TKT-0614: Send and Unsend are the same size */
     .u2 .u2-auditbar > .u2-minw { flex: 1 1 40%; min-width: 0; } /* the two filters share a row */
     .u2 .u2-ticketbar .u2-tools-slot button { padding-inline: var(--u2-space-2); }
     .u2 .u2-ticketbar .u2-check { gap: var(--u2-space-1); }

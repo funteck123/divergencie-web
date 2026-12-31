@@ -200,8 +200,8 @@ export function PipelineView() {
       <div className="u2-toolbar"><h1>Pipeline</h1><span className="u2-toolbar__new"><TrialMessageMaker /></span></div>
 
       <section className="u2-box">
-        <div className="u2-toolbar"><h2>Trial Pipeline</h2><ModeSwitch mode={modeTrial} onChange={setModeTrial} /></div>
-        <div className="u2-toolbar">
+        <div className="u2-toolbar u2-pipehead"><h2>Trial Pipeline</h2><ModeSwitch mode={modeTrial} onChange={setModeTrial} /></div>
+        <div className="u2-toolbar u2-pipefilters">
           <input type="search" className="u2-search" placeholder="Search name or service…" aria-label="Search trials" value={tSearch} onChange={(e) => setTSearch(e.target.value)} />
           <div className="u2-minw"><Combobox aria-label="Trial status" value={tStatus} onChange={setTStatus} options={Object.entries(TRIAL_STATUS_FILTER_LABEL).map(([value, label]) => ({ value, label }))} /></div>
           {trialTools.slotEl}
@@ -210,8 +210,8 @@ export function PipelineView() {
       </section>
 
       <section className="u2-box">
-        <div className="u2-toolbar"><h2>Interview Pipeline</h2><ModeSwitch mode={modeInterview} onChange={setModeInterview} /></div>
-        <div className="u2-toolbar">
+        <div className="u2-toolbar u2-pipehead"><h2>Interview Pipeline</h2><ModeSwitch mode={modeInterview} onChange={setModeInterview} /></div>
+        <div className="u2-toolbar u2-pipefilters">
           <input type="search" className="u2-search" placeholder="Search name or service…" aria-label="Search interviews" value={iSearch} onChange={(e) => setISearch(e.target.value)} />
           <div className="u2-minw"><Combobox aria-label="Interview status" value={iStatus} onChange={setIStatus} options={Object.entries(INTERVIEW_STATUS_FILTER_LABEL).map(([value, label]) => ({ value, label }))} /></div>
           {interviewTools.slotEl}

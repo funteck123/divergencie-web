@@ -170,7 +170,7 @@ function OfferSlot({ items, openIds, services, loading }: { items: readonly Sche
           <Button type="submit" variant="primary" loading={offer.isPending} disabled={!serviceId} disabledReason="Select a service first.">Offer slot</Button>
         </div>
       </form>
-      <div className="u2-toolbar">
+      <div className="u2-toolbar u2-poolbar">
         <h3>Open pool slots</h3>
         <div className="u2-seg" role="group" aria-label="Pool view">
           <button type="button" className="u2-seg__btn" aria-pressed={view === "list"} data-on={view === "list"} onClick={() => setView("list")}>List</button>
