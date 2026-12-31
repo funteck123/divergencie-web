@@ -140,7 +140,7 @@ export function ScheduleCard({ user, services, scheduleItems, attendance, resche
           {rangeMode === "select" ? (
             <div className="u2-minw"><Combobox aria-label="Date range" value={range} onChange={(v) => setRange(v as Range)} options={RANGES} /></div>
           ) : (
-            <CheckField label="Show past" checked={showPast} onChange={setShowPast} />
+            <CheckField label="Past" checked={showPast} onChange={setShowPast} />
           )}
           <input type="search" className="u2-search u2-search--end" style={barWidth ? { flex: `0 1 ${barWidth}px`, maxWidth: barWidth } : undefined} placeholder="Search service or instructor…" aria-label="Search schedule" value={q} onChange={(e) => setQ(e.target.value)} />
         </div>
@@ -160,7 +160,7 @@ export function ScheduleCard({ user, services, scheduleItems, attendance, resche
           renderExpanded={attendanceMode === "panel" && !readOnly ? (id, s) => <SessionAttendance scheduleId={id} duration={s.Duration} viewerUserId={user.UserID} viewerType={user.UserType} onLogged={onChanged} /> : undefined}
         />
       ) : (
-        <DataTable toolsInto={toolsSlot} caption="Schedule" rows={rows} columns={cols} rowKey={(s) => s.ScheduleID} initialSort={{ id: "date", dir: "asc" }} emptyText={scheduleItems.length === 0 ? "No sessions yet. Ask Management to enroll you in a Service." : q.trim() ? "No matches." : rangeMode === "select" ? "No upcoming sessions. Try a wider date range above." : 'No upcoming sessions. Tick "Show past" to see history.'} />
+        <DataTable toolsInto={toolsSlot} caption="Schedule" rows={rows} columns={cols} rowKey={(s) => s.ScheduleID} initialSort={{ id: "date", dir: "asc" }} emptyText={scheduleItems.length === 0 ? "No sessions yet. Ask Management to enroll you in a Service." : q.trim() ? "No matches." : rangeMode === "select" ? "No upcoming sessions. Try a wider date range above." : 'No upcoming sessions. Tick "Past" to see history.'} />
       )}
 
       <Sheet open={!!open} onOpenChange={(o) => !o && setOpenId(null)} title="Attendance" subtitle={open ? `${open.ServiceName} · ${formatDate(open.Date) as string}` : undefined} wide>

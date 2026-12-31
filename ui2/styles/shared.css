@@ -112,3 +112,13 @@
     .u2 .u2-tpl__head .u2-rowactions > :last-child { margin-left: auto; } /* Delete sits apart from the everyday Copy and Edit */
   }
 }
+/* Owner, 1 Jan 2027: no wasted rows on a phone. */
+:not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#) {
+  @media (max-width: 639px) {
+    .u2 .u2-ticketbar, .u2 .u2-auditbar { gap: var(--u2-space-2); }
+    .u2 .u2-ticketbar > .u2-tools-slot { margin-left: auto; }
+    .u2 .u2-auditbar > .u2-minw { flex: 1 1 40%; min-width: 0; } /* the two filters share a row */
+    .u2 .u2-ticketbar .u2-tools-slot button { padding-inline: var(--u2-space-2); }
+    .u2 .u2-ticketbar .u2-check { gap: var(--u2-space-1); }
+  }
+}

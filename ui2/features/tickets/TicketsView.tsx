@@ -91,14 +91,14 @@ export function TicketsView() {
 
   return (
     <section className="u2-accounts">
-      <h1>Tickets</h1>
       <div className="u2-toolbar">
-        <h2>
-          {open > 0 && <Badge kind="warning">{open} open</Badge>} {hold > 0 && <Badge kind="neutral">{hold} on hold</Badge>}
-        </h2>
+        <h1>Tickets</h1>
+        <span className="u2-rowactions">{open > 0 && <Badge kind="warning">{open} open</Badge>} {hold > 0 && <Badge kind="neutral">{hold} on hold</Badge>}</span>
+      </div>
+      <div className="u2-toolbar u2-ticketbar">
         <input type="search" className="u2-search" placeholder="Search sender or message…" aria-label="Search tickets" value={search} onChange={(e) => setSearch(e.target.value)} />
-        <CheckField label="Show on hold" checked={showOnHold} onChange={setShowOnHold} />
-        <CheckField label="Show closed" checked={showClosed} onChange={setShowClosed} />
+        <CheckField label="On hold" checked={showOnHold} onChange={setShowOnHold} />
+        <CheckField label="Closed" checked={showClosed} onChange={setShowClosed} />
         {tools.slotEl}
       </div>
       {tickets.error ? (
@@ -347,8 +347,8 @@ function UptimePanel() {
   const data = check.data;
   return (
     <section className="u2-box">
-      <div className="u2-toolbar">
-        <div>
+      <div className="u2-toolbar" style={{ flexWrap: "nowrap" }}>
+        <div style={{ flex: 1, minWidth: 0 }}>
           <h2>Prototype Service Status</h2>
         </div>
         <Button variant="ghost" className="u2-toolbar__new" loading={check.isPending} onClick={() => check.mutate()}>

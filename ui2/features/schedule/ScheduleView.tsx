@@ -239,7 +239,7 @@ function ServiceSchedule({ items, attendance, enrollments, requests, conflictIds
       {(view === "list" || view === "agenda") && (
         <div className="u2-toolbar">
           <input type="search" className="u2-search" placeholder="Search service or instructor…" aria-label="Search schedule" value={q} onChange={(e) => setQ(e.target.value)} />
-          <CheckField label="Show past" checked={showPast} onChange={setShowPast} />
+          <CheckField label="Past" checked={showPast} onChange={setShowPast} />
           <CheckField label={`Conflicts only${conflictIds.size > 0 ? ` (${conflictIds.size})` : ""}`} checked={conflictsOnly} onChange={setConflictsOnly} />
           {svcTools.slotEl}
         </div>
@@ -252,7 +252,7 @@ function ServiceSchedule({ items, attendance, enrollments, requests, conflictIds
         <ScheduleCalendar scheduleItems={slots} attendanceItems={attendance} readOnly colorByGroup renderExpanded={(id, s) => <SessionAttendance scheduleId={id} duration={s.Duration} isManagement />} />
       ) : view === "agenda" ? (
         rows.length === 0 ? (
-          <p className="u2-muted">{slots.length === 0 ? "No sessions." : 'No upcoming sessions. Tick "Show past" to see history.'}</p>
+          <p className="u2-muted">{slots.length === 0 ? "No sessions." : 'No upcoming sessions. Tick "Past" to see history.'}</p>
         ) : (
           <div className="u2-agenda">
             {agenda(rows).slice(0, dayCount).map((d) => (
@@ -273,7 +273,7 @@ function ServiceSchedule({ items, attendance, enrollments, requests, conflictIds
           </div>
         )
       ) : (
-        <DataTable toolsInto={svcTools.slot} caption="Service schedule" rows={rows} columns={columns} rowKey={(s) => s.ScheduleID} loading={loading} initialSort={{ id: "date", dir: "asc" }} emptyText={slots.length === 0 ? "No sessions." : 'No upcoming sessions. Tick "Show past" to see history.'} />
+        <DataTable toolsInto={svcTools.slot} caption="Service schedule" rows={rows} columns={columns} rowKey={(s) => s.ScheduleID} loading={loading} initialSort={{ id: "date", dir: "asc" }} emptyText={slots.length === 0 ? "No sessions." : 'No upcoming sessions. Tick "Past" to see history.'} />
       )}
     </section>
   );

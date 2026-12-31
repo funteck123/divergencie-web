@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file. See [commit
 ## [Unreleased]
 
 ### Changed
+- Phone: Tickets, Pipeline and Audit Log use one row where two were wasted; "Show on hold", "Show closed" and "Show past" read "On hold", "Closed" and "Past".
 - Phone pass: no page runs off the screen; bigger tap targets and inputs; the schedule shows a week at a time; the uptime card sits under the tickets.
 
 ### Added

@@ -197,8 +197,7 @@ export function PipelineView() {
 
   return (
     <section className="u2-accounts">
-      <h1>Pipeline</h1>
-      <div><TrialMessageMaker /></div>
+      <div className="u2-toolbar"><h1>Pipeline</h1><span className="u2-toolbar__new"><TrialMessageMaker /></span></div>
 
       <section className="u2-box">
         <div className="u2-toolbar"><h2>Trial Pipeline</h2><ModeSwitch mode={modeTrial} onChange={setModeTrial} /></div>

@@ -52,7 +52,7 @@ export function AuditView() {
   return (
     <section className="u2-accounts">
       <h1>Audit Log</h1>
-      <div className="u2-toolbar">
+      <div className="u2-toolbar u2-auditbar">
         <div className="u2-minw">
           <Combobox aria-label="Entity type" value={entityType} onChange={(v) => { void setEntityType(v || null); void setOffset(null); }} placeholder="All entity types" options={ENTITY_TYPES.map((t) => ({ value: t, label: t }))} />
         </div>
