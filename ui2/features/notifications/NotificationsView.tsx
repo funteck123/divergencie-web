@@ -6,7 +6,6 @@ import Link from "next/link";
 import { Badge } from "@/ui2/components/Badge";
 import { LinkButton } from "@/ui2/components/Button";
 import { DataTable, type Column } from "@/ui2/components/DataTable";
-import { Skeleton } from "@/ui2/components/Skeleton";
 import { useLeads, usePendingRequests, useRegForms } from "@/ui2/queries/pipeline";
 import { useRescheduleRequests } from "@/ui2/queries/schedule";
 import { useTickets } from "@/ui2/queries/tickets";
@@ -30,10 +29,11 @@ export function NotificationsView() {
   const leads = useLeads(), regs = useRegForms(), pending = usePendingRequests(), resched = useRescheduleRequests(), tickets = useTickets();
   const failed = [leads, regs, pending, resched, tickets].find((q) => q.error);
   if (failed?.error) return <p role="alert" className="u2-errorbox">Could not load the notifications: {failed.error.message}</p>;
-  if (!leads.data || !regs.data || !pending.data || !resched.data || !tickets.data) return <Skeleton height={160} />;
-  const items = buildNotifications({
-    leads: leads.data, regForms: regs.data, pendingTrials: pending.data.pendingTrials ?? [], pendingInterviews: pending.data.pendingInterviews ?? [],
-    rescheduleRequests: resched.data, tickets: tickets.data,
+  // the page is drawn at once; only the counts and the list wait for the data
+  const loading = !leads.data || !regs.data || !pending.data || !resched.data || !tickets.data;
+  const items = loading ? [] : buildNotifications({
+    leads: leads.data!, regForms: regs.data!, pendingTrials: pending.data!.pendingTrials ?? [], pendingInterviews: pending.data!.pendingInterviews ?? [],
+    rescheduleRequests: resched.data!, tickets: tickets.data!,
   });
   const counts = countByKind(items);
   return (
@@ -42,12 +42,12 @@ export function NotificationsView() {
       <div className="u2-toolbar">
       <ul className="u2-notes__chips" aria-label="Waiting by type">
         {KINDS.map((k) => (
-          <li key={k} className="u2-notes__chip"><strong>{counts[k]}</strong> {KIND_LABEL[k]}</li>
+          <li key={k} className="u2-notes__chip"><strong>{loading ? "…" : counts[k]}</strong> {KIND_LABEL[k]}</li>
         ))}
       </ul>
         {tools.slotEl}
       </div>
-      <DataTable toolsInto={tools.slot} rows={items} columns={columns} rowKey={(n) => n.id} caption="Waiting for Management" emptyText="Nothing is waiting. All caught up." card={(n) => (
+      <DataTable toolsInto={tools.slot} loading={loading} rows={items} columns={columns} rowKey={(n) => n.id} caption="Waiting for Management" emptyText="Nothing is waiting. All caught up." card={(n) => (
         <div className="u2-notes__card">
           <Badge kind={n.kind === "ticket" ? "warning" : "info"}>{KIND_LABEL[n.kind]}</Badge>
           <strong>{n.title}</strong>

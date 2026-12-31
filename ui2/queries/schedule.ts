@@ -11,14 +11,17 @@ export interface ScheduleData {
 }
 
 /** The unfiltered schedule (every service's sessions plus the open trial/interview pool). */
+export const scheduleQuery = { queryKey: keys.schedule, queryFn: () => apiFetch<ScheduleData>("/api/schedule") };
 export function useSchedule() {
-  return useQuery({ queryKey: keys.schedule, queryFn: () => apiFetch<ScheduleData>("/api/schedule") });
+  return useQuery(scheduleQuery);
 }
+export const rescheduleRequestsQuery = { queryKey: ["reschedule-requests"] as const, queryFn: async () => await apiList<RescheduleRequest>("/api/schedule/reschedule-requests", "rescheduleRequests") };
 export function useRescheduleRequests() {
-  return useQuery({ queryKey: ["reschedule-requests"] as const, queryFn: async () => await apiList<RescheduleRequest>("/api/schedule/reschedule-requests", "rescheduleRequests") });
+  return useQuery(rescheduleRequestsQuery);
 }
+export const allAttendanceQuery = { queryKey: ["attendance", "all"] as const, queryFn: async () => await apiList<AttendanceItem>("/api/attendance", "attendanceItems") };
 export function useAllAttendance() {
-  return useQuery({ queryKey: ["attendance", "all"] as const, queryFn: async () => await apiList<AttendanceItem>("/api/attendance", "attendanceItems") });
+  return useQuery(allAttendanceQuery);
 }
 
 /** Everyone in one session and what was logged for them. */

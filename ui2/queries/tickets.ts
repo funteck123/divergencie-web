@@ -5,8 +5,9 @@ import { apiFetch, apiList } from "./client";
 import { keys } from "./keys";
 import type { MyTicket, TicketRecord } from "./types";
 
+export const ticketsQuery = { queryKey: keys.tickets, queryFn: async () => await apiList<TicketRecord>("/api/tickets", "tickets") };
 export function useTickets() {
-  return useQuery({ queryKey: keys.tickets, queryFn: async () => await apiList<TicketRecord>("/api/tickets", "tickets") });
+  return useQuery(ticketsQuery);
 }
 
 /** The signed-in person's own tickets (GET /api/tickets?mine=1), newest first, with the replies on them. Loaded only while the screen is open. */

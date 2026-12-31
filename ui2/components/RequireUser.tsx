@@ -59,8 +59,10 @@ export function RequireUser({ allow, children }: { allow?: readonly string[]; ch
   // saved views belong to the account: they are fetched before the page is drawn, so it opens the way the person left it on any device
   const [ready, setReady] = useState("");
   const id = user && allowed ? user.UserID : "";
-  useEffect(() => { if (id) void syncPreferences(id).then(() => setReady(id)); }, [id]);
+  useEffect(() => { if (id) void syncPreferences(id).then(() => { window.localStorage.setItem(`u2.synced:${id}`, "1"); setReady(id); }); }, [id]);
+  // A browser that has had them once draws at once from its own copy; the account's copy still arrives behind the page.
 
-  if (!user || !allowed || ready !== user.UserID) return <Skeleton height="var(--u2-bar-height)" />;
+  const hasCopy = !!id && window.localStorage.getItem(`u2.synced:${id}`) === "1";
+  if (!user || !allowed || (ready !== user.UserID && !hasCopy)) return <Skeleton height="var(--u2-bar-height)" />;
   return <>{children(user)}</>;
 }

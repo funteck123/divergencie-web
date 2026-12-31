@@ -9,11 +9,12 @@ import { KINDS, type BillKind, type PaymentOption } from "@/ui2/features/billing
 const keyOf = (kind: BillKind) => (kind === "invoice" ? keys.invoices : keys.paychecks);
 const listKey = (kind: BillKind) => (kind === "invoice" ? "invoices" : "paychecks");
 
+export const billsQuery = (kind: BillKind) => ({
+  queryKey: keyOf(kind),
+  queryFn: async () => (await apiFetch<Record<string, BillRecord[]>>(KINDS[kind].endpoint))[listKey(kind)] ?? [],
+});
 export function useBills(kind: BillKind) {
-  return useQuery({
-    queryKey: keyOf(kind),
-    queryFn: async () => (await apiFetch<Record<string, BillRecord[]>>(KINDS[kind].endpoint))[listKey(kind)] ?? [],
-  });
+  return useQuery(billsQuery(kind));
 }
 
 /** Replace one bill in the cache with the server's reply (the server recomputes totals, so never patch locally). */

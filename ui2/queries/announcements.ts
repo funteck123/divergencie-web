@@ -7,8 +7,9 @@ import type { AnnouncementRecord } from "./types";
 const ANNOUNCEMENTS = ["announcements"] as const;
 
 /** What was sent to the signed-in person, newest first (Management gets every one). */
+export const announcementsQuery = { queryKey: ANNOUNCEMENTS, queryFn: async () => await apiList<AnnouncementRecord>("/api/announcements", "announcements") };
 export function useAnnouncements() {
-  return useQuery({ queryKey: ANNOUNCEMENTS, queryFn: async () => await apiList<AnnouncementRecord>("/api/announcements", "announcements") });
+  return useQuery(announcementsQuery);
 }
 
 export interface AnnouncementInput {

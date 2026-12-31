@@ -6,8 +6,9 @@ import { keys } from "./keys";
 import type { Credentials, LeadRecord, PendingRequest, RegForm, ScheduleItem, UserRecord } from "./types";
 import type { InterviewItem, TrialItem } from "@/ui2/features/pipeline/pipelineLogic";
 
+export const regFormsQuery = { queryKey: ["regforms"] as const, queryFn: async () => await apiList<RegForm>("/api/regforms", "regForms") };
 export function useRegForms() {
-  return useQuery({ queryKey: ["regforms"] as const, queryFn: async () => await apiList<RegForm>("/api/regforms", "regForms") });
+  return useQuery(regFormsQuery);
 }
 export function useAutoApprove() {
   return useQuery({ queryKey: ["register-settings"] as const, queryFn: async () => (await apiFetch<{ autoApprove: boolean }>("/api/register-settings")).autoApprove });
@@ -38,11 +39,13 @@ export function useActOnRegForm() {
   });
 }
 
+export const leadsQuery = { queryKey: ["leads"] as const, queryFn: async () => await apiList<LeadRecord>("/api/leads", "leads") };
 export function useLeads() {
-  return useQuery({ queryKey: ["leads"] as const, queryFn: async () => await apiList<LeadRecord>("/api/leads", "leads") });
+  return useQuery(leadsQuery);
 }
+export const pendingRequestsQuery = { queryKey: ["schedule-requests"] as const, queryFn: () => apiFetch<{ pendingTrials: PendingRequest[]; pendingInterviews: PendingRequest[] }>("/api/schedule/requests") };
 export function usePendingRequests() {
-  return useQuery({ queryKey: ["schedule-requests"] as const, queryFn: () => apiFetch<{ pendingTrials: PendingRequest[]; pendingInterviews: PendingRequest[] }>("/api/schedule/requests") });
+  return useQuery(pendingRequestsQuery);
 }
 
 interface MeBundle {
@@ -51,12 +54,13 @@ interface MeBundle {
 }
 
 /** Trial and interview items of every pending account (one /api/me request per account, in parallel, cached per account). */
+export const meBundleQuery = (id: string) => ({ queryKey: ["me", id] as const, queryFn: () => apiFetch<MeBundle>(`/api/me?userId=${id}`) });
 export function usePipelineItems(users: readonly UserRecord[]) {
   const trialAccs = users.filter((u) => u.UserType === "TrialAcc" || u.UserType === "TeacherInterviewAcc");
   const interviewAccs = users.filter((u) => ["TeacherInterviewAcc", "StaffInterviewAcc", "AmbassadorInterviewAcc"].includes(u.UserType));
   const ids = [...new Set([...trialAccs, ...interviewAccs].map((u) => u.UserID))];
   const results = useQueries({
-    queries: ids.map((id) => ({ queryKey: ["me", id] as const, queryFn: () => apiFetch<MeBundle>(`/api/me?userId=${id}`) })),
+    queries: ids.map(meBundleQuery),
   });
   const byId = new Map(ids.map((id, i) => [id, results[i]?.data] as const));
   return {

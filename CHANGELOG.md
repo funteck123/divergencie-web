@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file. See [commit
 ## [Unreleased]
 
 ### Changed
+- Faster tabs: Management data for the other tabs is fetched ahead, kept for 30 minutes, a reload draws from this browser's copy without waiting, and Notifications shows its layout while the list loads.
 - Schedule agenda: "Copy message" gives each session's WhatsApp message with the meeting link (TKT-0606).
 - Phone: the Pipeline switch is back, at the right edge, with table buttons two by two (TKT-0609); Guides "Show on" swipes on one row (TKT-0615).
 - Phone: tab rows swipe on one line, the pool calendar puts its switch right and arrows left, Send and Unsend match (TKT-0610 to 0614).

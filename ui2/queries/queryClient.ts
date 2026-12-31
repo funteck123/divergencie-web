@@ -13,7 +13,7 @@ export function makeQueryClient(): QueryClient {
     defaultOptions: {
       queries: {
         staleTime: 30_000,
-        gcTime: 5 * 60_000,
+        gcTime: 30 * 60_000, // a tab opened again within half an hour draws from memory, then refreshes behind the screen
         refetchOnWindowFocus: true,
         retry: (failureCount, error) => !(error instanceof ApiError && error.status >= 400 && error.status < 500) && failureCount < 2,
       },

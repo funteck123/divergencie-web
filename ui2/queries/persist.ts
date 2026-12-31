@@ -21,10 +21,13 @@ export function accountKey(local: Pick<Storage, "getItem">): string | null {
 
 export function saveCache(client: QueryClient, store: Store, key: string, now = Date.now()) {
   const state = dehydrate(client, { shouldDehydrateQuery: (q) => q.state.status === "success" && !SKIP.has(String(q.queryKey[0])) });
+  // over the limit, the biggest tables are left out (they are fetched again) so the rest still opens at once
+  const sized = state.queries.map((q) => ({ q, n: JSON.stringify(q).length })).sort((a, b) => a.n - b.n);
+  let total = 0;
+  state.queries = sized.filter((x) => (total += x.n) <= MAX_CHARS).map((x) => x.q);
   const text = JSON.stringify({ at: now, state });
   try {
-    if (text.length > MAX_CHARS) store.removeItem(key);
-    else store.setItem(key, text);
+    store.setItem(key, text);
   } catch {
     try { store.removeItem(key); } catch { /* storage is off: nothing is kept */ }
   }

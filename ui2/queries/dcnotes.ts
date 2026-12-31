@@ -9,8 +9,7 @@ export interface DcChapter { scope: string; subject: string; chapter: string; ti
 export interface DcNotesReply { notes: DcNote[]; chapters: DcChapter[] }
 
 /** TKT-0449: the notes DivergenCIE shares and the syllabus chapters around them. A fault shows a plain message, never a crash. */
-export function useDcNotes() {
-  return useQuery({
+export const dcNotesQuery = {
     queryKey: ["dcnotes"] as const,
     queryFn: async (): Promise<DcNotesReply> => {
       const r = await apiFetch<Partial<DcNotesReply> | null>("/api/dcnotes");
@@ -19,5 +18,7 @@ export function useDcNotes() {
     },
     staleTime: 5 * 60_000,
     retry: false,
-  });
+  };
+export function useDcNotes() {
+  return useQuery(dcNotesQuery);
 }

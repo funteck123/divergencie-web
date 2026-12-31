@@ -22,8 +22,9 @@ export interface RecordingRecord {
   Hidden?: boolean;
 }
 
+export const recordingsQuery = { queryKey: ["recordings"] as const, queryFn: async () => await apiList<RecordingRecord>("/api/recordings", "recordings") };
 export function useRecordings() {
-  return useQuery({ queryKey: ["recordings"] as const, queryFn: async () => await apiList<RecordingRecord>("/api/recordings", "recordings") });
+  return useQuery(recordingsQuery);
 }
 
 type Watched = Record<string, string>;
