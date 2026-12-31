@@ -18,3 +18,8 @@
   }
   @media (prefers-reduced-motion: reduce) { .u2-shotfab { transition: none; } }
 }
+:not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#) {
+  @media (max-width: 639px) {
+    .u2-shotfab { left: 0; width: 28px; height: var(--u2-touch-target); border-left: 0; border-radius: 0 var(--u2-radius) var(--u2-radius) 0; }
+  }
+}

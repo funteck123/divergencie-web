@@ -37,8 +37,9 @@ export function StudyResourcesView() {
       </div>
       {groups.length === 0 && <p className="u2-muted">Nothing matches.</p>}
       {groups.map(([subject, rows]) => (
-        <div key={subject} className="u2-sres__group">
-          <h2>{subject}</h2>
+        // Subjects start folded so the page is a short list to choose from; a search, or a single match, opens them.
+        <details key={`${subject}-${find ? "find" : "all"}`} className="u2-sres__group" open={find.trim() !== "" || groups.length === 1}>
+          <summary><h2>{subject}</h2><span className="u2-muted">{rows.reduce((n, r) => n + r.notes.length, 0)}</span></summary>
           {rows.map(({ key, label, notes, missing }) => (
             <div key={key} className="u2-sres__chapter">
               <h3>{label}</h3>
@@ -53,7 +54,7 @@ export function StudyResourcesView() {
               </ul>
             </div>
           ))}
-        </div>
+        </details>
       ))}
     </section>
   );

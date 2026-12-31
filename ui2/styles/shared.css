@@ -94,3 +94,22 @@
   .u2-namebtn { padding: 0; border: 0; background: none; font: inherit; font-weight: var(--u2-weight-semibold); color: var(--u2-color-text); cursor: pointer; text-align: left; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
   .u2-namebtn:hover { color: var(--u2-color-brand); }
 }
+/* Phone pass (1 Jan 2027): nothing wider than the screen, everything comfortable to tap, no input small enough to make iPhone zoom. Same colours and controls. */
+:not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#) {
+  @media (max-width: 639px) {
+    .u2 .u2-input, .u2 .u2-search, .u2 select, .u2 textarea, .u2-portal .u2-input { font-size: var(--u2-text-lg); }
+    .u2 .u2-search { min-width: 0; flex: 1 1 100%; }
+    .u2 .u2-seg { flex-wrap: wrap; overflow: visible; min-width: 0; } /* every tab in view, none cut at the edge */
+    .u2 .u2-tools-slot .u2-tt { gap: var(--u2-space-1); }
+    .u2 .u2-tools-slot .u2-tt button { padding-inline: var(--u2-space-2); font-size: var(--u2-text-xs); } /* the four table tools fit one line */
+    .u2 .u2-box .u2-tools-slot .u2-tt { flex-wrap: wrap; overflow: visible; } /* inside a box there is less room: wrap, never clip */
+    .u2 .u2-card, .u2 .u2-box, .u2 .u2-rows > * { min-width: 0; overflow-wrap: anywhere; }
+    .u2 .u2-table [data-size="sm"], .u2 .u2-cards [data-size="sm"], .u2 .u2-card [data-size="sm"], .u2 .u2-rowactions [data-size="sm"], .u2 .u2-cards .u2-pill { min-height: var(--u2-touch-target); min-width: var(--u2-touch-target); }
+    .u2 .u2-group__head { min-height: var(--u2-touch-target); }
+    .u2 .u2-cards { gap: var(--u2-space-2); }
+    .u2 input[type="checkbox"], .u2 input[type="radio"] { width: 20px; height: 20px; }
+    .u2 .u2-checks label, .u2 .u2-check { min-height: var(--u2-touch-target); display: inline-flex; align-items: center; gap: var(--u2-space-2); }
+    .u2 .u2-tpl__head .u2-rowactions { width: 100%; }
+    .u2 .u2-tpl__head .u2-rowactions > :last-child { margin-left: auto; } /* Delete sits apart from the everyday Copy and Edit */
+  }
+}

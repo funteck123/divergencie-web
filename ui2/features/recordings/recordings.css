@@ -74,3 +74,6 @@
   .u2-rec__stat dt { font-size: var(--u2-text-xs); color: var(--u2-color-text-muted); }
   .u2-rec__stat dd { margin: 0; font-size: var(--u2-text-xl); font-weight: var(--u2-weight-bold); font-variant-numeric: tabular-nums; }
 }
+:not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#) {
+  @media (max-width: 639px) { .u2-rec__stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } .u2-rec__stat { padding: var(--u2-space-2); } .u2-rec__stat dd { font-size: var(--u2-text-lg); } }
+}

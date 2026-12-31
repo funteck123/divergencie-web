@@ -21,3 +21,6 @@
   .u2-ln__missing { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: var(--u2-text-sm); }
   .u2-ln__no { display: inline-block; min-width: 2.5em; color: var(--u2-color-text-muted); font-variant-numeric: tabular-nums; }
 }
+:not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#) {
+  @media (max-width: 639px) { .u2 .u2-ln__heading { font-size: var(--u2-text-lg); } }
+}

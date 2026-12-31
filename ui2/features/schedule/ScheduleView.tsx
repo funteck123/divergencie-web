@@ -204,6 +204,7 @@ function ServiceSchedule({ items, attendance, enrollments, requests, conflictIds
   const [showPast, setShowPast] = useState(false);
   const [conflictsOnly, setConflictsOnly] = useState(false);
   const [q, setQ] = useState("");
+  const [dayCount, setDayCount] = useState(7);
   const slots = useMemo(() => serviceSlots(items, enrollments), [items, enrollments]);
   const rows = useMemo(() => {
     let r = dropPast(slots, showPast);
@@ -254,7 +255,7 @@ function ServiceSchedule({ items, attendance, enrollments, requests, conflictIds
           <p className="u2-muted">{slots.length === 0 ? "No sessions." : 'No upcoming sessions. Tick "Show past" to see history.'}</p>
         ) : (
           <div className="u2-agenda">
-            {agenda(rows).map((d) => (
+            {agenda(rows).slice(0, dayCount).map((d) => (
               <section key={d.date} className="u2-agenda__day" aria-label={d.date}>
                 <h3 className="u2-agenda__date">{formatDate(d.date) as string}</h3>
                 {d.items.map((s) => (
@@ -268,6 +269,7 @@ function ServiceSchedule({ items, attendance, enrollments, requests, conflictIds
                 ))}
               </section>
             ))}
+            {agenda(rows).length > dayCount && <Button variant="ghost" onClick={() => setDayCount((n) => n + 7)}>Show 7 more days ({agenda(rows).length - dayCount} left)</Button>}
           </div>
         )
       ) : (

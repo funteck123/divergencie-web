@@ -159,10 +159,10 @@ function GuideRow({ guide }: { guide: GuideRecord }) {
       </div>
     );
   return (
-    <div className="u2-box u2-box--inner" style={{ gridTemplateColumns: "1fr auto", alignItems: "center" }}>
+    <div className="u2-box u2-box--inner" style={{ gridTemplateColumns: "minmax(0, 1fr) auto", alignItems: "center" }}>
       <div>
         <strong className="u2-strong">{guide.Name}</strong>
-        <div className="u2-muted">{guide.Url}</div>
+        <div className="u2-muted" style={{ overflowWrap: "anywhere" }}>{guide.Url}</div>
         <div className="u2-muted">Shown on: {labels.join(", ") || "none"}</div>
       </div>
       <span className="u2-rowactions">

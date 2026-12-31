@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file. See [commit
 
 ## [Unreleased]
 
+### Changed
+- Phone pass: no page runs off the screen; bigger tap targets and inputs; Study Resources subjects fold; the schedule shows a week at a time; notifications open grouped; the uptime card sits under the tickets.
+
 ### Added
 - Pipeline: "Trial message" makes the WhatsApp trial invitation from name, subject, date and time, to copy or open in WhatsApp. Times can show in our zone (IST or UK), the student's zone, or both.
 

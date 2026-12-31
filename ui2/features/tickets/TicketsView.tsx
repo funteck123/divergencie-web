@@ -92,7 +92,6 @@ export function TicketsView() {
   return (
     <section className="u2-accounts">
       <h1>Tickets</h1>
-      <UptimePanel />
       <div className="u2-toolbar">
         <h2>
           {open > 0 && <Badge kind="warning">{open} open</Badge>} {hold > 0 && <Badge kind="neutral">{hold} on hold</Badge>}
@@ -110,6 +109,7 @@ export function TicketsView() {
       ) : (
         <DataTable toolsInto={tools.slot} caption="Tickets" rows={rows} columns={columns} rowKey={(t) => t.TicketID} card={card} loading={tickets.isPending} initialSort={{ id: "created", dir: "desc" }} emptyText={`No ${showClosed ? "" : "open "}tickets.`} />
       )}
+      <UptimePanel />
       <ThreadSheet ticketId={openId} label={label} onClose={() => setOpenId(null)} />
     </section>
   );

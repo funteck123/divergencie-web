@@ -279,7 +279,7 @@ export function DataTable<T>({ rows, columns, rowKey, caption, initialSort, load
       </div>
     );
   }
-  const groupLabel = (level: number, key: string) => { const c = columns.find((x) => x.id === levels[level]); return `${c?.header}: ${c?.valueLabel?.(key) ?? key}`; };
+  const groupLabel = (level: number, key: string) => { const c = columns.find((x) => x.id === levels[level]); return `${c?.header}: ${c?.valueLabel?.(key) ?? readableKey(key)}`; };
   const tools = toolColumns.length > 0 && rows.length > 1 ? (
     <TableTools caption={caption} columns={toolColumns} rows={rows} filters={filters} onFilters={setFilters} group={grouping} onGroup={(id) => { setGroupChoice({ caption, id }); setFlipped(new Set()); }} shown={sorted.length}
       defaultGroup={defaultGroup} onMakeDefault={makeDefaultGroup ? () => { writeGroupDefault(window.localStorage, caption, grouping); pushPreference(groupDefaultKey(caption), grouping); setDefaultVersion((v) => v + 1); } : undefined}
@@ -452,6 +452,13 @@ export function DataTable<T>({ rows, columns, rowKey, caption, initialSort, load
     </div>
     </>
   );
+}
+
+/** "StaffInterview" reads as "Staff interview"; an empty value as "Not set". Names with other shapes are left alone. */
+function readableKey(key: string): string {
+  if (key === "" || key === "(blank)") return "Not set";
+  if (!/^(Staff|Teacher|Ambassador|Feedback|Offer|Task)[A-Z][a-z]+$/.test(key)) return key;
+  return key.replace(/([a-z])([A-Z])/g, (_, a: string, b: string) => `${a} ${b.toLowerCase()}`);
 }
 
 function GroupHeader({ label, level = 0, count, open, onToggle }: { label: string; level?: number; count: number; open: boolean; onToggle: () => void }) {
