@@ -24,6 +24,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { keys } from "@/ui2/queries/keys";
 import type { Credentials } from "@/ui2/queries/types";
 import "@/ui2/features/accounts/accounts.css";
+import { TrialMessageMaker } from "./TrialMessageMaker";
 import { OfferSentControls, OutcomeForm, SlotAssign, StepIndicator } from "./PipelineParts";
 import {
   INTERVIEW_STATUS_FILTER_LABEL, INTERVIEW_STEPS, TRIAL_STATUS_FILTER_LABEL, TRIAL_STEPS, bookingTypeOfInterview, buildTrialMessage, conversionEligible, interviewDeadEnd, interviewMatches, interviewStepIndex,
@@ -197,6 +198,7 @@ export function PipelineView() {
   return (
     <section className="u2-accounts">
       <h1>Pipeline</h1>
+      <div><TrialMessageMaker /></div>
 
       <section className="u2-box">
         <div className="u2-toolbar"><h2>Trial Pipeline</h2><ModeSwitch mode={modeTrial} onChange={setModeTrial} /></div>

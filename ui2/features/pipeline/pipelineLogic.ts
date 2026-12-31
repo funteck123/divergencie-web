@@ -119,7 +119,7 @@ export function buildTrialMessage({ studentName, serviceName, slot }: { studentN
   const durationStr = formatTrialDuration(Number(slot.Duration));
   return `Hello ${studentName} ✨
 
-I hope you're doing great. We are hoping to see you in the classes on the following day and time:
+I hope you're doing great. We are hoping to see you in the class on the following day and time:
 
 *${serviceName} Trial Class*
 Day: ${weekday}, ${fullDate}

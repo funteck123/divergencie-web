@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file. See [commit
 
 ## [Unreleased]
 
+### Added
+- Pipeline: "Trial message" makes the WhatsApp trial invitation from name, subject, date and time, to copy or open in WhatsApp.
+
 ### Changed
 - Report an Issue: "Add blank page" is now in the report dialog, not the drawing view. With no picture it adds a white one to draw on.
 - Report an Issue: a pen (top left) and a cross (top right) on the picture replace the "Draw on it" and "Remove picture" buttons.
