@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
 import { AnnouncementsManager } from "@/ui2/features/announcements/AnnouncementsManager";
 import { useToolsSlot } from "@/ui2/components/ToolsSlot";
+import Link from "next/link";
 import { Badge } from "@/ui2/components/Badge";
 import { LinkButton } from "@/ui2/components/Button";
 import { DataTable, type Column } from "@/ui2/components/DataTable";
@@ -11,7 +11,6 @@ import { useLeads, usePendingRequests, useRegForms } from "@/ui2/queries/pipelin
 import { useRescheduleRequests } from "@/ui2/queries/schedule";
 import { useTickets } from "@/ui2/queries/tickets";
 import { KIND_LABEL, buildNotifications, countByKind, type NotificationItem, type NotificationKind } from "./notificationsLogic";
-import { readGroupDefault, writeGroupDefault } from "@/ui2/components/tableTools";
 import "./notifications.css";
 
 const KINDS = Object.keys(KIND_LABEL) as NotificationKind[];
@@ -28,8 +27,6 @@ const columns: Column<NotificationItem>[] = [
 /** What waits for Management right now, from data the portal already loads. Read only: it sends nothing. */
 export function NotificationsView() {
   const tools = useToolsSlot();
-  // Opens grouped by type, a short list, until the person saves another grouping.
-  useState(() => { try { if (typeof window !== "undefined" && !readGroupDefault(window.localStorage, "Waiting for Management")) writeGroupDefault(window.localStorage, "Waiting for Management", "kind"); } catch { /* storage off: flat list */ } });
   const leads = useLeads(), regs = useRegForms(), pending = usePendingRequests(), resched = useRescheduleRequests(), tickets = useTickets();
   const failed = [leads, regs, pending, resched, tickets].find((q) => q.error);
   if (failed?.error) return <p role="alert" className="u2-errorbox">Could not load the notifications: {failed.error.message}</p>;
@@ -56,7 +53,7 @@ export function NotificationsView() {
           <strong>{n.title}</strong>
           <span>{n.detail}</span>
           <span className="u2-muted">Since {n.at ? when(n.at) : "—"}</span>
-          <LinkButton href={n.href} size="sm" variant="ghost">Open</LinkButton>
+          <Link href={n.href}>Open</Link>
         </div>
       )} />
       <AnnouncementsManager />
