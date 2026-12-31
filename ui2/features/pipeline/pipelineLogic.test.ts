@@ -59,3 +59,9 @@ describe("trial message", () => {
     expect(bookingTypeOfInterview(undefined)).toBe("StaffInterview");
   });
 });
+
+it("shows the student's time beside ours, with their date when it differs", () => {
+  const base = { studentName: "A", serviceName: "CS", slot: { Date: "2027-01-03", Time: "01:00", Timezone: "Asia/Kolkata", Duration: 0.5 } };
+  expect(buildTrialMessage({ ...base, also: "Asia/Muscat" })).toContain("Time: 1:00 AM Indian Time / 11:30 PM Muscat Time (Saturday 2 January)");
+  expect(buildTrialMessage(base)).toContain("Time: 1:00 AM Indian Time\n");
+});

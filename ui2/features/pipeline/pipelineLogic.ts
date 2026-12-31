@@ -1,4 +1,4 @@
-import { timezoneLabel } from "@/lib/timezones";
+import { timezoneLabel, convertScheduleDateTime } from "@/lib/timezones";
 
 export interface TrialItem {
   TrialID: string;
@@ -97,6 +97,12 @@ Note: If there is any technical problem with the meeting, please inform us withi
 
 const TZ_ADJECTIVE: Record<string, string> = { India: "Indian", UK: "British", Saudi: "Saudi", Pakistan: "Pakistani", UAE: "UAE" };
 
+/** "Indian Time", "British Time"; for a zone outside the school's common ones, its city: "Muscat Time". */
+function zoneName(tz: string): string {
+  const noun = timezoneLabel(tz) as string;
+  return `${TZ_ADJECTIVE[noun] || noun.split("/").pop()} Time`;
+}
+
 export function formatTrialTime(time24: string): string {
   const [h = 0, m = 0] = time24.split(":").map(Number);
   const period = h >= 12 ? "PM" : "AM";
@@ -109,13 +115,19 @@ export function formatTrialDuration(hours: number): string {
 }
 
 /** The WhatsApp message for a booked trial class. Kept character for character: staff paste it as it is. */
-export function buildTrialMessage({ studentName, serviceName, slot }: { studentName: string; serviceName: string; slot: { Date: string; Time: string; Timezone?: string; Duration: number | string } }): string {
+export function buildTrialMessage({ studentName, serviceName, slot, also }: { studentName: string; serviceName: string; slot: { Date: string; Time: string; Timezone?: string; Duration: number | string }; also?: string }): string {
   const date = new Date(`${slot.Date}T00:00:00`);
   const weekday = date.toLocaleDateString("en-GB", { weekday: "long" });
   const fullDate = date.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
   const timeStr = formatTrialTime(slot.Time);
-  const tzNoun = slot.Timezone ? (timezoneLabel(slot.Timezone) as string) : "";
-  const tzWord = tzNoun ? `${TZ_ADJECTIVE[tzNoun] || tzNoun} Time` : "";
+  const tzWord = slot.Timezone ? zoneName(slot.Timezone) : "";
+  // TKT-0607: the student's own time beside ours, with its date when that differs.
+  let second = "";
+  if (also && slot.Timezone && also !== slot.Timezone) {
+    const there = convertScheduleDateTime(slot.Date, slot.Time, slot.Timezone, also) as { date: string; time: string };
+    const day = there.date === slot.Date ? "" : ` (${new Date(`${there.date}T00:00:00`).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })})`;
+    second = ` / ${formatTrialTime(there.time)} ${zoneName(also)}${day}`;
+  }
   const durationStr = formatTrialDuration(Number(slot.Duration));
   return `Hello ${studentName} ✨
 
@@ -123,7 +135,7 @@ I hope you're doing great. We are hoping to see you in the class on the followin
 
 *${serviceName} Trial Class*
 Day: ${weekday}, ${fullDate}
-Time: ${timeStr}${tzWord ? ` ${tzWord}` : ""}
+Time: ${timeStr}${tzWord ? ` ${tzWord}` : ""}${second}
 Duration: ${durationStr}
 
 *The meeting link will be the same for all your classes.*

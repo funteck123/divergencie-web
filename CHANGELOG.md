@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file. See [commit
 ## [Unreleased]
 
 ### Added
-- Pipeline: "Trial message" makes the WhatsApp trial invitation from name, subject, date and time, to copy or open in WhatsApp.
+- Pipeline: "Trial message" makes the WhatsApp trial invitation from name, subject, date and time, to copy or open in WhatsApp. Times can show in our zone (IST or UK), the student's zone, or both.
 
 ### Changed
 - Report an Issue: "Add blank page" is now in the report dialog, not the drawing view. With no picture it adds a white one to draw on.
