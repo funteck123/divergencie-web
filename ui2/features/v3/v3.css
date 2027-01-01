@@ -37,4 +37,6 @@
   .v3-tag { padding: 0 var(--u2-space-2); background: var(--u2-color-selected); border-radius: var(--u2-radius); font-size: var(--u2-text-xs); }
   .v3 .v3-pills > .v3-pill { display: inline-flex; align-items: center; gap: var(--u2-space-1); font-size: var(--u2-text-xs); }
   .v3-pills { align-items: center; }
+  .v3-bar button { white-space: nowrap; }
+  @media (max-width: 379px) { .v3-avatar { display: none; } }
 }
