@@ -96,7 +96,7 @@ export function BillsCard({ kind, title, bills, services, currency, email, stude
         <div ref={setToolsSlot} />
         <input type="search" className="u2-search u2-search--end" placeholder={compact ? "Search month or year…" : "Search service…"} aria-label={`Search ${title}`} value={q} onChange={(e) => setQ(e.target.value)} />
       </div>
-      <DataTable toolsInto={toolsSlot} caption={title} peek={2.5} rows={rows} columns={cols} rowKey={idOf} initialSort={{ id: "period", dir: "desc" }} emptyText={shown.length === 0 ? `No ${kind}s yet.` : "No matches."} />
+      <DataTable toolsInto={toolsSlot} caption={title} peek={kind === "invoice" ? 1.5 : 2.5} rows={rows} columns={cols} rowKey={idOf} initialSort={{ id: "period", dir: "desc" }} emptyText={shown.length === 0 ? `No ${kind}s yet.` : "No matches."} />
     </Card>
   );
 }

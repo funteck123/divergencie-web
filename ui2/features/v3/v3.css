@@ -30,8 +30,7 @@
   .v3-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--u2-space-2); }
   .v3 .v3-item { display: grid; gap: var(--u2-space-1); font-size: var(--u2-text-sm); box-shadow: none; }
   .v3-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--u2-space-2); }
-  /* one height for My Schedule and My Invoices: two class cards and half of the next */
-  .v3-scroll { height: 344px; overflow-y: auto; }
+  .v3 .u2-peek { overflow-y: auto; }
   .v3-period { display: flex; align-items: center; gap: var(--u2-space-2); width: 100%; min-height: var(--u2-control-h); padding: 0 var(--u2-space-3); background: var(--u2-color-bg-subtle); border: 1px solid var(--u2-color-border); border-radius: var(--u2-radius); font: inherit; font-size: var(--u2-text-sm); font-weight: var(--u2-weight-semibold); color: var(--u2-color-text); cursor: pointer; }
   .v3-period[aria-expanded="true"] { margin-bottom: var(--u2-space-2); }
   .v3-period[aria-expanded="true"] .u2-topic__arrow { transform: rotate(90deg); }

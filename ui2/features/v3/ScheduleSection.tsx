@@ -2,6 +2,7 @@
 
 import { ClipboardList } from "lucide-react";
 import { useState } from "react";
+import { PeekBox } from "@/ui2/components/DataTable";
 import { formatDate, formatDay } from "@/lib/formatDate";
 import { GROUP_COLORS } from "@/lib/client";
 import { normalizeTimezone, tzAbbrFor } from "@/lib/timezones";
@@ -59,7 +60,7 @@ export function ScheduleSection({ user, services, scheduleItems, attendance, req
           {rows.length === 0 ? (
             <p className="u2-muted">{scheduleItems.length === 0 ? "No sessions yet. Ask Management to enroll you in a Service." : "No sessions in this date range."}</p>
           ) : (
-            <div className="v3-scroll">
+            <PeekBox count={2.5}>
               <ul className="v3-list" aria-label="Sessions">
                 {rows.map((s) => {
                   const a = myAttendance(attendance, s.ScheduleID, user.UserID);
@@ -82,7 +83,7 @@ export function ScheduleSection({ user, services, scheduleItems, attendance, req
                   );
                 })}
               </ul>
-            </div>
+            </PeekBox>
           )}
         </>
       )}
