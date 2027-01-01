@@ -8,7 +8,7 @@ import { announcementsQuery } from "./announcements";
 import { auditLogQuery } from "./audit";
 import { billsQuery } from "./billing";
 import { dcNotesQuery } from "./dcnotes";
-import { leadsQuery, meBundleQuery, pendingRequestsQuery, regFormsQuery } from "./pipeline";
+import { leadsQuery, pendingRequestsQuery, pipelineItemsQuery, regFormsQuery } from "./pipeline";
 import { recordingsQuery } from "./recordings";
 import { allAttendanceQuery, rescheduleRequestsQuery, scheduleQuery } from "./schedule";
 import { templatesQuery } from "./templates";
@@ -21,12 +21,7 @@ export const prefetchKinds = (userType: string): PrefetchKind[] => (userType ===
 /** The other Management tabs, smallest wait first. Fetched after the page in front has had its turn, two at a time, so the first visit to a tab shows its data at once. */
 async function warmTabs(qc: QueryClient) {
   const jobs = [scheduleQuery, leadsQuery, regFormsQuery, pendingRequestsQuery, rescheduleRequestsQuery, billsQuery("invoice"), allAttendanceQuery, billsQuery("paycheck"),
-    ticketsQuery, announcementsQuery, templatesQuery, recordingsQuery, auditLogQuery(50, 0, "", ""), dcNotesQuery].map((q) => () => qc.prefetchQuery(q as Parameters<QueryClient["prefetchQuery"]>[0]));
-  // the Pipeline asks for each trial and interview account on its own
-  jobs.push(async () => {
-    const users = await qc.ensureQueryData(usersQuery).catch(() => []);
-    for (const u of users) if (/^(TrialAcc|(Teacher|Staff|Ambassador)InterviewAcc)$/.test(u.UserType)) await qc.prefetchQuery(meBundleQuery(u.UserID));
-  });
+    ticketsQuery, announcementsQuery, templatesQuery, recordingsQuery, auditLogQuery(50, 0, "", ""), dcNotesQuery, pipelineItemsQuery].map((q) => () => qc.prefetchQuery(q as Parameters<QueryClient["prefetchQuery"]>[0]));
   const next = async (): Promise<void> => { const job = jobs.shift(); if (job) { await job(); await next(); } };
   await Promise.all([next(), next()]);
 }

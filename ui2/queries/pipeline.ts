@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiFetch, apiList } from "./client";
 import { keys } from "./keys";
 import type { Credentials, LeadRecord, PendingRequest, RegForm, ScheduleItem, UserRecord } from "./types";
@@ -53,20 +53,18 @@ interface MeBundle {
   interviewItems?: InterviewItem[];
 }
 
-/** Trial and interview items of every pending account (one /api/me request per account, in parallel, cached per account). */
-export const meBundleQuery = (id: string) => ({ queryKey: ["me", id] as const, queryFn: () => apiFetch<MeBundle>(`/api/me?userId=${id}`) });
+/** Every trial and interview item, in one request. The key starts with "me" so the same changes refresh it. */
+export const pipelineItemsQuery = { queryKey: ["me", "pipeline-items"] as const, queryFn: () => apiFetch<MeBundle>("/api/pipeline-items") };
+
+/** Trial and interview items of the pending accounts. */
 export function usePipelineItems(users: readonly UserRecord[]) {
-  const trialAccs = users.filter((u) => u.UserType === "TrialAcc" || u.UserType === "TeacherInterviewAcc");
-  const interviewAccs = users.filter((u) => ["TeacherInterviewAcc", "StaffInterviewAcc", "AmbassadorInterviewAcc"].includes(u.UserType));
-  const ids = [...new Set([...trialAccs, ...interviewAccs].map((u) => u.UserID))];
-  const results = useQueries({
-    queries: ids.map(meBundleQuery),
-  });
-  const byId = new Map(ids.map((id, i) => [id, results[i]?.data] as const));
+  const q = useQuery(pipelineItemsQuery);
+  const trialIds = new Set(users.filter((u) => u.UserType === "TrialAcc" || u.UserType === "TeacherInterviewAcc").map((u) => u.UserID));
+  const interviewIds = new Set(users.filter((u) => ["TeacherInterviewAcc", "StaffInterviewAcc", "AmbassadorInterviewAcc"].includes(u.UserType)).map((u) => u.UserID));
   return {
-    loading: results.some((r) => r.isPending),
-    trialItems: trialAccs.flatMap((u) => byId.get(u.UserID)?.trialItems ?? []),
-    interviewItems: interviewAccs.flatMap((u) => byId.get(u.UserID)?.interviewItems ?? []),
+    loading: q.isPending,
+    trialItems: (q.data?.trialItems ?? []).filter((t) => trialIds.has(t.TrialAccID)),
+    interviewItems: (q.data?.interviewItems ?? []).filter((i) => interviewIds.has(i.InterviewAccID)),
   };
 }
 

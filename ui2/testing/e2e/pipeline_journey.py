@@ -26,6 +26,7 @@ def mk_state():
     return {"users": users, "me": me, "schedule": items, "pend": pend, "regs": regs, "auto": False, "services": SV.mk_services()}
 
 def handler(method, path, body, st):
+    if path.startswith("/api/pipeline-items"): return 200, {k: [x for m in st["me"].values() for x in m.get(k, [])] for k in ("trialItems", "interviewItems")}
     if path.startswith("/api/me?userId="): return 200, st["me"][path.split("=")[1]]
     if path.startswith("/api/users") and method == "GET": return 200, {"users": st["users"]}
     if path.startswith("/api/services") and method == "GET": return 200, {"services": st["services"]}
