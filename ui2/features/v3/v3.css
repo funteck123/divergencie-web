@@ -27,4 +27,9 @@
   .v3-facts dd, .v3-more dd { margin: 0; font-size: var(--u2-text-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .v3-more { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--u2-space-2); margin: 0; }
   .v3-pills { display: flex; flex-wrap: wrap; gap: var(--u2-space-2); }
+  .v3-range { max-width: 180px; }
+  .v3-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--u2-space-2); }
+  .v3 .v3-item { display: grid; gap: var(--u2-space-1); font-size: var(--u2-text-sm); box-shadow: none; }
+  .v3-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--u2-space-2); }
+  .v3 .u2-peek { overflow-y: auto; }
 }
