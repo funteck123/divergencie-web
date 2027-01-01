@@ -52,7 +52,7 @@
     /* TKT-0639: Resources and Guides in two columns of one width */
     .v3 .u2-checks:has(> .u2-pill) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: var(--u2-space-2); }
     /* one line each; a long name is cut with "…" (TKT-0642) */
-    .v3 .u2-checks > .u2-pill { display: block; align-content: center; width: 100%; min-width: 0; margin: 0; padding-inline: var(--u2-space-2); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .v3 .u2-checks > .u2-pill { display: block; align-content: center; width: 100%; min-width: 0; margin: 0; padding-inline: var(--u2-space-3); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   }
   @media (max-width: 767px) {
     /* TKT-0640: the search box beside "My Enrollments" (unless the state picker is there too, which needs its own line) */
