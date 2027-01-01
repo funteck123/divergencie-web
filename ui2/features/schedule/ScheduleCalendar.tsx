@@ -24,7 +24,7 @@ const VISIBLE_PER_CELL = 3;
 const fmt = (y: number, m: number, d: number) => `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
 
 export interface ScheduleCalendarProps {
-  /** The class popup shows a greyed-out "Open recording" marked "Coming soon", in one row with the other two (the trial student page). */
+  /** The class popup shows a greyed-out "Recording" marked "Coming soon", in one row with the other two (the trial student page). */
   recordingSoon?: boolean;
   scheduleItems: readonly ScheduleItem[];
   attendanceItems: readonly AttendanceItem[];
@@ -209,12 +209,11 @@ export function ScheduleCalendar({ navInto, scheduleItems, attendanceItems, onLo
                   {/* TKT-0443: each person has their own whiteboard for this class session; the page opens it, or makes it the first time */}
                   <div className={recordingSoon ? "u2-dialog__trio" : "u2-dialog__pass"}>
                     {reminderBody && <Button variant="secondary" onClick={() => void copyReminder([panelItem], panelItem.Date)}>Copy reminder</Button>}
-                    <LinkButton variant="secondary" href={`/whiteboard.html?${new URLSearchParams({ session: panelItem.ScheduleID, title: `${panelItem.ServiceName} ${panelItem.Date}` })}`}>Open whiteboard</LinkButton>
+                    <LinkButton variant="secondary" href={`/whiteboard.html?${new URLSearchParams({ session: panelItem.ScheduleID, title: `${panelItem.ServiceName} ${panelItem.Date}` })}`}>{recordingSoon ? "Whiteboard" : "Open whiteboard"}</LinkButton>
                     {recordingSoon && (
-                      <>
-                        <span className="u2-dialog__soon">Coming soon</span>
-                        <Button variant="secondary" disabled disabledReason="Recordings are coming soon.">Open recording</Button>
-                      </>
+                      <Button variant="secondary" disabled disabledReason="Recordings are coming soon.">
+                        <span className="u2-dialog__soon"><small>Coming soon</small> Recording</span>
+                      </Button>
                     )}
                   </div>
                   <Dialog.Close asChild>
