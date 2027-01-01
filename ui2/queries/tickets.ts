@@ -28,8 +28,8 @@ export function useReplyTicket() {
 }
 
 /** A link to one ticket's picture that works for 5 minutes. */
-export async function fetchTicketImageUrl(ticketId: string): Promise<string> {
-  return (await apiFetch<{ url: string }>(`/api/tickets?image=${encodeURIComponent(ticketId)}`)).url;
+export async function fetchTicketImageUrls(ticketId: string): Promise<string[]> {
+  return (await apiFetch<{ urls: string[] }>(`/api/tickets?image=${encodeURIComponent(ticketId)}`)).urls;
 }
 
 export type TicketAction = "close" | "reopen" | "edit" | "hold" | "unhold" | "note";

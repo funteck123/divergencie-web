@@ -1,31 +1,35 @@
 "use client";
 
 import { useState } from "react";
-import { fetchTicketImageUrl } from "@/ui2/queries/tickets";
+import { fetchTicketImageUrls } from "@/ui2/queries/tickets";
 import { Button } from "./Button";
 import "./TicketPicture.css";
 
-/** The picture on a ticket. It is only fetched when asked for: the link is private and works for 5 minutes. */
+/** The pictures on a ticket. They are only fetched when asked for: the links are private and work for 5 minutes. */
 export function TicketPicture({ ticketId, label = "Show picture" }: { ticketId: string; label?: string }) {
-  const [url, setUrl] = useState("");
+  const [urls, setUrls] = useState<string[]>([]);
   const [state, setState] = useState<"idle" | "loading" | "failed">("idle");
 
   async function show() {
     setState("loading");
     try {
-      setUrl(await fetchTicketImageUrl(ticketId));
+      setUrls(await fetchTicketImageUrls(ticketId));
       setState("idle");
     } catch {
       setState("failed");
     }
   }
 
-  if (url) {
+  if (urls.length) {
     return (
-      <a className="u2-ticketpic" href={url} target="_blank" rel="noreferrer" title="Open the picture in a new tab">
-        {/* eslint-disable-next-line @next/next/no-img-element -- a private, short-lived link: nothing for the image optimiser to cache */}
-        <img src={url} alt={`Picture attached to ${ticketId}`} />
-      </a>
+      <>
+        {urls.map((url, i) => (
+          <a key={url} className="u2-ticketpic" href={url} target="_blank" rel="noreferrer" title="Open the picture in a new tab">
+            {/* eslint-disable-next-line @next/next/no-img-element -- a private, short-lived link: nothing for the image optimiser to cache */}
+            <img src={url} alt={urls.length > 1 ? `Picture ${i + 1} attached to ${ticketId}` : `Picture attached to ${ticketId}`} />
+          </a>
+        ))}
+      </>
     );
   }
   return (

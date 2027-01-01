@@ -1,5 +1,7 @@
 /* Specificity lift: see DESIGN_RULES.md ("CSS specificity lift"). */
 :not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#) {
+  .u2-report__shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--u2-space-2); align-items: start; }
+  .u2-report__shots .u2-report__shot:only-child { grid-column: 1 / -1; }
   .u2-report__pic { display: flex; flex-wrap: wrap; align-items: center; gap: var(--u2-space-2); }
   .u2-report__preview { display: block; width: 100%; max-height: 200px; object-fit: contain; object-position: left top; background: var(--u2-color-bg-subtle); border: 1px solid var(--u2-color-border); border-radius: var(--u2-radius); }
 }
@@ -8,8 +10,9 @@
   .u2-dialog.u2-report { max-height: calc(100dvh - 32px); overflow-y: auto; }
   .u2-report__open { display: block; width: 100%; padding: 0; background: none; border: 0; cursor: pointer; }
   /* TKT-0603: pen on the top left of the picture, cross on the top right */
-  .u2-report__shot { position: relative; width: fit-content; min-width: calc(var(--u2-touch-target) * 3); max-width: 100%; }
-  .u2-report__shot .u2-report__preview { width: auto; min-width: 100%; max-width: 100%; }
+  .u2-report__shot { position: relative; min-width: 0; }
+  .u2-report__shot .u2-report__preview { height: 140px; }
+  .u2-report__shot:only-child .u2-report__preview { height: auto; min-height: var(--u2-touch-target); }
   .u2-report__corner { position: absolute; top: var(--u2-space-2); display: grid; place-items: center; width: var(--u2-touch-target); height: var(--u2-touch-target); padding: 0; color: var(--u2-color-brand); background: var(--u2-color-bg); border: 1px solid var(--u2-color-border-strong); border-radius: var(--u2-radius-round); box-shadow: var(--u2-shadow-sm); cursor: pointer; }
   .u2-report__corner--draw { left: var(--u2-space-2); }
   .u2-report__corner--remove { right: var(--u2-space-2); }

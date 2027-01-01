@@ -2,9 +2,9 @@ import { NextResponse } from "next/server";
 import { readDB, readCollections, writeDB, nextId } from "@/lib/db";
 import { requireSession, requireManagement } from "@/lib/authz";
 import { logAudit } from "@/lib/logging";
-import { parseImage, compressImage, saveTicketImage, ticketImageUrl } from "@/lib/ticketImage";
+import { parseImage, compressImage, saveTicketImage, ticketImageUrls } from "@/lib/ticketImage";
 import { sanitizeMeta, serverMeta } from "@/lib/ticketMeta";
-import { cleanCategory, cleanTitle } from "@/lib/ticketFields";
+import { cleanCategory, cleanTitle, MAX_PICTURES } from "@/lib/ticketFields";
 import { ticketOwner, canOpen, senderView, ticketsFor, MAX_REPLY, MAX_REPLIES } from "@/lib/ticketView";
 
 // Generic issue-reporting ticket — any authenticated account (any UserType,
@@ -17,7 +17,7 @@ import { ticketOwner, canOpen, senderView, ticketsFor, MAX_REPLY, MAX_REPLIES } 
 
 // GET /api/tickets                 -> Management: every ticket as stored. Anyone else: their own tickets, newest first, in sender view.
 // GET /api/tickets?mine=1          -> only the tickets this person raised, in sender view, whatever their role (the "My tickets" screen).
-// GET /api/tickets?image=TKT-0001  -> { url }, a link to that ticket's picture that works for 5 minutes. Management, or the sender of that ticket.
+// GET /api/tickets?image=TKT-0001  -> { url, urls }, links to that ticket's pictures (url is the first) that work for 5 minutes. Management, or the sender of that ticket.
 export async function GET(req) {
   const { session, error } = requireSession(req);
   if (error) return error;
@@ -32,16 +32,16 @@ export async function GET(req) {
     if (!ticket || !canOpen(session, ticket) || !ticket.HasImage) {
       return NextResponse.json({ error: "No picture for that ticket." }, { status: 404 });
     }
-    const url = await ticketImageUrl(ticket.TicketID);
-    if (!url) return NextResponse.json({ error: "The picture could not be opened." }, { status: 502 });
-    return NextResponse.json({ url });
+    const urls = await ticketImageUrls(ticket.TicketID);
+    if (!urls.length) return NextResponse.json({ error: "The picture could not be opened." }, { status: 502 });
+    return NextResponse.json({ url: urls[0], urls });
   }
 
   return NextResponse.json({ tickets: ticketsFor(session, tickets, { mine: params.get("mine") === "1" }) });
 }
 
-// body (new ticket): { message, attachmentUrl?, image?, meta? }
-//   image: a data URL (JPEG, PNG or WebP), shrunk and saved as a small JPEG. A picture that cannot be read refuses the whole request, a picture that cannot be
+// body (new ticket): { message, attachmentUrl?, images?, image?, meta? }
+//   images: up to MAX_PICTURES data URLs (JPEG, PNG or WebP), each shrunk and saved as its own small JPEG (image: one of them, the older form). A picture that cannot be read refuses the whole request, a picture that cannot be
 //   stored does not lose the ticket (the answer says imageSaved: false). meta: what the browser knows about the screen the ticket was raised on (lib/ticketMeta.js).
 // body (reply):      { ticketId, reply }  -- the sender or Management adds a reply that both can read. The sender cannot reply to a closed ticket.
 export async function POST(req) {
@@ -71,19 +71,21 @@ export async function POST(req) {
     return NextResponse.json({ ticket: isManagement ? ticket : senderView(ticket) });
   }
 
-  const { message, attachmentUrl, image, meta, title, category } = body;
+  const { message, attachmentUrl, image, images, meta, title, category } = body;
   // TKT-0461: a title or a description is enough; one of the two must be there.
   const text = typeof message === "string" ? message.trim() : "";
   if (!text && !cleanTitle(title)) {
     return NextResponse.json({ error: "Add a title or say what went wrong." }, { status: 400 });
   }
 
-  let jpeg = null;
-  if (image) {
-    const raw = parseImage(image);
+  const pictures = Array.isArray(images) ? images : image ? [image] : [];
+  if (pictures.length > MAX_PICTURES) return NextResponse.json({ error: `Up to ${MAX_PICTURES} pictures on one ticket.` }, { status: 400 });
+  const jpegs = [];
+  for (const picture of pictures) {
+    const raw = parseImage(picture);
     if (!raw) return NextResponse.json({ error: "Picture not accepted (JPG, PNG or WebP, up to 6 MB)." }, { status: 400 });
     try {
-      jpeg = await compressImage(raw);
+      jpegs.push(await compressImage(raw));
     } catch {
       return NextResponse.json({ error: "Picture could not be read." }, { status: 400 });
     }
@@ -111,14 +113,16 @@ export async function POST(req) {
     OnHold: false,
     OnHoldReason: "",
   };
-  // The picture is stored before the record is written so the flag is true or false for a reason; a failure here never loses the ticket.
-  const imageSaved = jpeg ? await saveTicketImage(ticket.TicketID, jpeg) : undefined;
-  ticket.HasImage = imageSaved === true;
+  // The pictures are stored before the record is written so the flag is true or false for a reason; a failure here never loses the ticket.
+  const saved = [];
+  for (const [i, jpeg] of jpegs.entries()) saved.push(await saveTicketImage(ticket.TicketID, jpeg, i + 1));
+  const imageSaved = jpegs.length ? saved.every(Boolean) : undefined;
+  ticket.HasImage = saved.some(Boolean);
   db.tickets = db.tickets || [];
   db.tickets.push(ticket);
   await writeDB(db, ["tickets"]);
 
-  return NextResponse.json({ ticket: session.userType === "Management" ? ticket : senderView(ticket), ...(session.impersonatorUserId ? { asAdmin: true } : {}), ...(jpeg ? { imageSaved } : {}) });
+  return NextResponse.json({ ticket: session.userType === "Management" ? ticket : senderView(ticket), ...(session.impersonatorUserId ? { asAdmin: true } : {}), ...(jpegs.length ? { imageSaved } : {}) });
 }
 
 // body: { ticketId, action?: "close" | "reopen" | "edit" | "hold" | "unhold", message?, attachmentUrl?, closeMessage?, holdReason? }
