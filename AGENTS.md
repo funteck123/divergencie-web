@@ -15,6 +15,10 @@ without asking first — it auto-deploys straight to production.
 
 Whenever tickets come in, check them: list the newest tickets and open their pictures at the start of a task and again before finishing.
 
+# Buttons (owner, 1 Jan 2027)
+
+Never style a button or action as a text hyperlink (underlined or bare coloured text). Every button looks like a button.
+
 # Sign-in page (owner, 31 Dec 2026)
 
 The portal's sign-in page is `/login` (`app/login/page.js`). It is in use even though `app/login/` appears in the classic list below.

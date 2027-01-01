@@ -44,7 +44,6 @@
   .u2-pay { display: flex; flex-direction: column; align-items: center; gap: var(--u2-space-3); padding: var(--u2-space-4); border: 1px solid var(--u2-color-border); border-radius: var(--u2-radius); }
   .u2-pay__qr { width: 240px; max-width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; background: var(--u2-color-surface); }
   .u2-pay__manual { display: flex; flex-direction: column; align-items: center; gap: var(--u2-space-3); align-self: stretch; padding: var(--u2-space-4); text-align: center; background: var(--u2-color-warning-bg); border: 2px solid var(--u2-color-accent); border-radius: var(--u2-radius); }
-  .u2-pay__manual button { border-color: transparent; background: transparent; text-decoration: underline; } /* TKT-0620: Copy stays quiet */
   .u2-pay__number { font-size: var(--u2-text-display); font-variant-numeric: tabular-nums; user-select: all; max-width: 100%; overflow-wrap: anywhere; }
 }
 
