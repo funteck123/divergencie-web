@@ -68,7 +68,7 @@ export function BillsCard({ kind, title, bills, services, currency, email, compa
             ),
         }] satisfies Column<BillRecord>[])),
     {
-      id: "actions", header: "", title: "Actions", width: compact ? 260 : 180,
+      id: "actions", header: kind === "invoice" ? "Payment method" : "", title: kind === "invoice" ? "Payment method" : "Actions", width: compact ? 260 : 180, // TKT-0620: the last line says what the buttons are for
       cell: (b) => {
         const canPay = kind === "invoice" && !(b as Record<string, unknown>)[flag] && b.Status === "Sent";
         return (

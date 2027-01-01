@@ -138,3 +138,26 @@
     .u2 .u2-ticketbar .u2-check { gap: var(--u2-space-1); }
   }
 }
+.u2-auditbar__rows { display: inline-flex; align-items: center; gap: var(--u2-space-2); }
+/* TKT-0616 to 0619: one phone layout for every table, as on Pipeline */
+:not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#) {
+  @media (max-width: 639px) {
+    .u2 .u2-tools-slot:not(.u2-ticketbar .u2-tools-slot) { flex: 1 1 100%; width: 100%; margin: 0; }
+    .u2 .u2-tt:not(.u2-tt--end-only, .u2-ticketbar .u2-tt) { display: grid; grid-template-columns: 1fr 1fr; gap: var(--u2-space-2); width: 100%; padding: 0; overflow: visible; }
+    .u2 .u2-tt:not(.u2-ticketbar .u2-tt) > * { justify-content: center; }
+    .u2 .u2-tt:not(.u2-tt--end-only, .u2-ticketbar .u2-tt) .u2-tt__end { display: flex; flex-wrap: wrap; gap: var(--u2-space-2); grid-column: 1 / -1; margin: 0; }
+    .u2 .u2-tt:not(.u2-tt--end-only, .u2-ticketbar .u2-tt) .u2-tt__end > * { flex: 1; }
+    .u2 .u2-toolbar:not(.u2-ticketbar):has(> * > .u2-tt:not(.u2-tt--end-only)) { flex-wrap: wrap; } /* TKT-0619: a table's buttons take the full width */
+    .u2 .u2-toolbar:not(.u2-ticketbar) > :has(> .u2-tt:not(.u2-tt--end-only)) { flex: 1 1 100%; margin-inline: 0; }
+    .u2 .u2-group__head .u2-muted { flex: none; white-space: nowrap; }
+    .u2 .u2-group { margin-bottom: 0; }
+    .u2 .u2-group + .u2-group { margin-top: calc(-1 * var(--u2-space-2)); } /* TKT-0618: group rows sit close, as on Services */
+    .u2 .u2-auditbar { flex-wrap: nowrap; }
+    .u2 .u2-auditbar > .u2-minw { flex: 1 1 0; min-width: 0; }
+    .u2 .u2-auditbar__rows { flex: none; }
+    .u2 .u2-auditbar__rows > span { display: none; }
+    .u2 .u2-slotacts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--u2-space-2); width: 100%; }
+    .u2 .u2-slotacts > :first-child, .u2 .u2-slotacts > :last-child { grid-column: 1 / -1; }
+    .u2 .u2-slotacts > * { min-width: 0; justify-content: center; }
+  }
+}

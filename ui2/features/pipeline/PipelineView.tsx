@@ -234,6 +234,7 @@ export function PipelineView() {
                 <SlotAssign
                   serviceId={row.ServiceID}
                   openSlots={openSlots}
+                  reject={<Button size="sm" variant="ghost" className="u2-danger-text" loading={busy.has(row._id)} onClick={() => void withBusy(row._id, () => decide(row, "reject"), "Rejected.")}>Reject</Button>}
                   onApprove={async (scheduleId) => { await withBusy(row._id, () => decide(row, "approve", scheduleId), "Approved."); }}
                   onCreateAndApprove={async (date, time, duration, facilitator) => {
                     await withBusy(row._id, async () => {
@@ -244,7 +245,6 @@ export function PipelineView() {
                 />
               ),
             },
-            { id: "actions", header: "", title: "Actions", width: 100, cell: (row) => <Button size="sm" variant="ghost" className="u2-danger-text" loading={busy.has(row._id)} onClick={() => void withBusy(row._id, () => decide(row, "reject"), "Rejected.")}>Reject</Button> },
           ]}
         />
       </section>

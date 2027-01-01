@@ -59,9 +59,9 @@ export function AuditView() {
         <div className="u2-minw">
           <Combobox aria-label="Actor" value={actor} onChange={(v) => { void setActor(v || null); void setOffset(null); }} placeholder="Any actor" options={(users.data ?? []).filter((u) => u.UserType === "Management" || u.UserType === "Staff").map((u) => ({ value: u.UserID, label: u.Name }))} />
         </div>
-        <label className="u2-muted" style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-          Rows per page
-          <select className="u2-input" style={{ width: 80 }} value={limit} onChange={(e) => { void setSize(Number(e.target.value)); void setOffset(null); }}>
+        <label className="u2-muted u2-auditbar__rows">
+          <span>Rows per page</span>
+          <select aria-label="Rows per page" className="u2-input" style={{ width: 80 }} value={limit} onChange={(e) => { void setSize(Number(e.target.value)); void setOffset(null); }}>
             {PAGE_SIZES.map((n) => (
               <option key={n} value={n}>{n}</option>
             ))}

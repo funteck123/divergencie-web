@@ -11,6 +11,10 @@ Follow `CONTRIBUTING.md` for every commit: Conventional Commits format
 `[Unreleased]` section in the same commit, and never push to `origin`
 without asking first — it auto-deploys straight to production.
 
+# Tickets (owner, 1 Jan 2027)
+
+Whenever tickets come in, check them: list the newest tickets and open their pictures at the start of a task and again before finishing.
+
 # Sign-in page (owner, 31 Dec 2026)
 
 The portal's sign-in page is `/login` (`app/login/page.js`). It is in use even though `app/login/` appears in the classic list below.
