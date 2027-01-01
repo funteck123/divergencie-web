@@ -26,7 +26,7 @@ const key = (userId: string) => `u2.tour.seen:${userId}`;
  * The "How to use" button, and a one-time invitation for a person who has not seen the guide on this device. The guide never starts by itself:
  * studies of forced walkthroughs found they do not help people finish tasks, so the person chooses, and can open it again at any time.
  */
-export function StudentGuide({ userId, action }: { userId: string; action?: ReactNode }) {
+export function StudentGuide({ userId, action, portalLine = false }: { userId: string; action?: ReactNode; /** "Student Portal" under a smaller title (the trial page). */ portalLine?: boolean }) {
   const [open, setOpen] = useState(false);
   // This is drawn in the browser only (after the dashboard has loaded), so the device's memory can be read straight away.
   const [invite, setInvite] = useState(() => {
@@ -42,11 +42,15 @@ export function StudentGuide({ userId, action }: { userId: string; action?: Reac
   return (
     <>
       <div className="u2-toolbar">
-        {/* both lines together are no taller than the buttons beside them, which stretch to the row's height */}
-        <div className="u2-pagetitle">
+        {portalLine ? (
+          // both lines together are no taller than the buttons beside them, which stretch to the row's height
+          <div className="u2-pagetitle">
+            <h1>My Dashboard</h1>
+            <span className="u2-muted">Student Portal</span>
+          </div>
+        ) : (
           <h1>My Dashboard</h1>
-          <span className="u2-muted">Student Portal</span>
-        </div>
+        )}
         <span className="u2-toolbar__new u2-titlebar-actions">
           {action}
           {SHOW_HOW_TO && <Button size="sm" variant="secondary" data-guide-open onClick={start}>How to use</Button>}

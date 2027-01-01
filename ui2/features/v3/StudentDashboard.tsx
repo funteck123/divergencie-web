@@ -33,7 +33,7 @@ export function StudentDashboard({ user }: { user: SessionUser }) {
         <Skeleton height={240} />
       ) : (
         <>
-          <StudentGuide userId={user.UserID} action={<ClassroomButton inBar />} />
+          <StudentGuide userId={user.UserID} portalLine action={<ClassroomButton inBar />} />
           <AnnouncementsCard />
           <InfoSection user={data.user} />
           {/* TKT-0631: enrollments, resources, guides and the schedule are the current page's own cards */}
