@@ -1,5 +1,6 @@
 "use client";
 
+import * as Popover from "@radix-ui/react-popover";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { formatDate, formatDay } from "@/lib/formatDate";
@@ -8,6 +9,7 @@ import { normalizeTimezone, tzAbbrFor } from "@/lib/timezones";
 import { Badge } from "@/ui2/components/Badge";
 import { Button } from "@/ui2/components/Button";
 import { Combobox } from "@/ui2/components/Combobox";
+import { usePortalContainer } from "@/ui2/components/DialogContent";
 import { DefaultViewButton, useDefaultView } from "@/ui2/lib/defaultView";
 import { DataTable, type Column } from "@/ui2/components/DataTable";
 import { CheckField } from "@/ui2/components/Field";
@@ -44,6 +46,8 @@ export interface ScheduleCardProps {
   ownTimezone?: boolean;
   /** The list keeps one height (two and a half sessions) on wide screens as well as on phones. */
   fixedList?: boolean;
+  /** One "Change view" button that opens like Group by, in place of the row of view buttons. */
+  viewMenu?: boolean;
   onChanged: () => void;
 }
 
@@ -51,7 +55,7 @@ const RANGES: { value: Range; label: string }[] = [{ value: "upcoming", label: "
 const VIEWS: { id: View; label: string }[] = [{ id: "weekly", label: "Weekly" }, { id: "calendar", label: "Calendar" }, { id: "list", label: "List" }, { id: "image", label: "Schedule Image" }];
 
 /** "My Schedule": weekly slots, month calendar, a list with attendance and reschedule, and the schedule image. */
-export function ScheduleCard({ user, services, scheduleItems, attendance, rescheduleRequests, subject, readOnly = false, rangeMode = "select", attendanceMode = "panel", showImage = true, showDay = false, ownTimezone = true, fixedList = false, onChanged }: ScheduleCardProps) {
+export function ScheduleCard({ user, services, scheduleItems, attendance, rescheduleRequests, subject, readOnly = false, rangeMode = "select", attendanceMode = "panel", showImage = true, showDay = false, ownTimezone = true, fixedList = false, viewMenu = false, onChanged }: ScheduleCardProps) {
   const [view, setView] = useState<View>("calendar");
   const defaultView = useDefaultView(`schedule-${user.UserType}`, view, "calendar", (v) => setView(v as View)); // TKT-0470
   const [range, setRange] = useState<Range>("upcoming");
@@ -60,6 +64,7 @@ export function ScheduleCard({ user, services, scheduleItems, attendance, resche
   const [openId, setOpenId] = useState<string | null>(null);
   const [toolsSlot, setToolsSlot] = useState<HTMLElement | null>(null);
   const who = subject ?? user;
+  const portalContainer = usePortalContainer();
   const viewerTz = ownTimezone ? normalizeTimezone(user.Timezone) : undefined;
   const tz = (s: ScheduleItem) => tzAbbrFor(s.Date, viewerTz ?? normalizeTimezone(s.Timezone));
 
@@ -125,7 +130,29 @@ export function ScheduleCard({ user, services, scheduleItems, attendance, resche
   return (
     <Card
       title={subject ? `Schedule: ${subject.Name}` : "My Schedule"}
-      actions={
+      actions={viewMenu ? (
+        <Popover.Root>
+          <Popover.Trigger asChild>
+            <Button size="sm" variant="ghost" aria-haspopup="dialog">Change view</Button>
+          </Popover.Trigger>
+          <Popover.Portal container={portalContainer}>
+            <Popover.Content className="u2-portal u2-tt__panel u2-tt__panel--group" align="end" sideOffset={4} collisionPadding={8} aria-label="Change schedule view">
+              <div className="u2-tt__sections u2-tt__levels">
+                <label className="u2-tt__level">
+                  <span>View</span>
+                  <select className="u2-input" value={view} onChange={(e) => setView(e.target.value as View)}>
+                    {views.map((v) => <option key={v.id} value={v.id}>{v.label}</option>)}
+                  </select>
+                </label>
+              </div>
+              <div className="u2-tt__foot">
+                <DefaultViewButton state={defaultView} />
+                <Popover.Close asChild><Button size="sm" variant="secondary">Done</Button></Popover.Close>
+              </div>
+            </Popover.Content>
+          </Popover.Portal>
+        </Popover.Root>
+      ) : (
         <span className="u2-viewbar" ref={setBar}>
           <DefaultViewButton state={defaultView} />
           <div className="u2-seg" role="group" aria-label="Schedule view">
@@ -134,7 +161,7 @@ export function ScheduleCard({ user, services, scheduleItems, attendance, resche
             ))}
           </div>
         </span>
-      }
+      )}
     >
       {view === "list" && (
         <div className="u2-toolbar u2-schedbar">

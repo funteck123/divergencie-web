@@ -61,4 +61,14 @@
     .v3 .u2-enrolbar:not(:has(.u2-enrolbar__state)) .u2-search { flex: 1 1 0; width: 100%; min-width: 0; }
     .v3 .u2-enrolbar .u2-search::placeholder { font-size: var(--u2-text-sm); }
   }
+  @media (max-width: 767px) {
+    /* the list's tools: three equal columns, then the search box across all of them */
+    .v3 .u2-toolbar.u2-schedbar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--u2-space-2); align-items: stretch; }
+    .v3 .u2-schedbar > div:first-child, .v3 .u2-schedbar .u2-tt:not(#\#):not(#\#):not(#\#) { display: contents; }
+    .v3 .u2-schedbar .u2-minw { order: -1; min-width: 0; }
+    .v3 .u2-schedbar .u2-minw *:not(svg) { min-width: 0; }
+    .v3 .u2-schedbar .u2-tt > button:not(.u2-tt__chip) { width: 100%; min-width: 0; margin: 0; padding-inline: var(--u2-space-2); }
+    .v3 .u2-schedbar .u2-tt__chip, .v3 .u2-schedbar .u2-tt__count, .v3 .u2-schedbar .u2-tt__end { order: 1; grid-column: 1 / -1; }
+    .v3 .u2-schedbar > .u2-search, .v3 .u2-schedbar > label { order: 2; grid-column: 1 / -1; width: 100%; max-width: none; margin: 0; }
+  }
 }
