@@ -51,7 +51,8 @@
     .v3 .u2-sessions__who { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     /* TKT-0639: Resources and Guides in two columns of one width */
     .v3 .u2-checks:has(> .u2-pill) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: var(--u2-space-2); }
-    .v3 .u2-checks > .u2-pill { display: flex; align-items: center; justify-content: center; width: 100%; height: auto; margin: 0; padding-inline: var(--u2-space-2); text-align: center; white-space: normal; }
+    /* one line each; a long name is cut with "…" (TKT-0642) */
+    .v3 .u2-checks > .u2-pill { display: block; align-content: center; width: 100%; min-width: 0; margin: 0; padding-inline: var(--u2-space-2); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   }
   @media (max-width: 767px) {
     /* TKT-0640: the search box beside "My Enrollments" (unless the state picker is there too, which needs its own line) */
@@ -72,9 +73,9 @@
     .v3 .u2-schedbar > .u2-search, .v3 .u2-schedbar > label { order: 2; grid-column: 1 / -1; width: 100%; max-width: none; margin: 0; }
   }
   /* TKT-0641: the calendar on the trial page */
-  .v3 .u2-toolbar > .u2-toolbar__new:has(> [aria-haspopup="dialog"]) { margin-inline: 0 auto; }
   .v3 .u2-cal__nav { margin-bottom: var(--u2-space-3); }
   .v3 .u2-cal__dow { text-align: left; }
   .v3 .u2-cal__dow > * { padding-left: var(--u2-space-1); }
   .v3 .u2-cal__cell--out { opacity: 0.5; }
+  @media (max-width: 379px) { .v3 .u2-checks > .u2-pill { font-size: var(--u2-text-xs); padding-inline: var(--u2-space-1); } }
 }
