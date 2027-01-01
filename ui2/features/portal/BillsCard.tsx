@@ -54,7 +54,7 @@ export function BillsCard({ kind, title, bills, services, currency, email, compa
     ...(compact
       ? ([{ id: "status", header: "Status", width: 80, cell: (b: BillRecord) => <Badge kind={b.Status === "Sent" || b.Status === "Paid" ? "success" : "neutral"}>{b.Status}</Badge> }] satisfies Column<BillRecord>[])
       : ([{
-          id: "paid", header: kind === "invoice" ? "Paid" : "Received", width: kind === "invoice" ? 300 : 150,
+          id: "paid", header: kind === "invoice" ? "Payment status" : "Received", width: kind === "invoice" ? 300 : 150,
           cell: (b: BillRecord) =>
             kind === "invoice" ? (
               <InvoicePaid invoice={b} onMarkUnpaid={onMarkUnpaid!} onConfirmPaid={onConfirmPaid!} />

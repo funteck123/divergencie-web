@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file. See [commit
 ## [Unreleased]
 
 ### Changed
-- Invoices (TKT-0620): the last line is labelled Payment method; the UPI box shows only the UPI ID, with a quiet Copy.
+- Invoices (TKT-0620): the Paid line is renamed Payment status, the last line is labelled Payment method; the UPI box shows only the UPI ID, with a quiet Copy.
 - Phone (TKT-0616 to 0619): table buttons sit two per row on every page, group counts stay on one line, Approve and Reject share a row, and the Audit Log filters fit one row.
 - Pay online (INR): the UPI QR is made for the invoice, with the amount and invoice number filled in. The person picks UPI ID (GPay, the UPI ID shown large with Copy), QR code, or International card.
 - Pipeline loads all trial and interview items in one request (`/api/pipeline-items`) instead of one 400 KB account bundle per applicant, which the fetch-ahead was also downloading.
