@@ -23,7 +23,8 @@
   .v3 .v3-sheet > button { grid-row: 2; grid-column: 3 / -1; justify-self: end; align-self: center; }
   .v3 .v3-sheet--open > button { grid-row: auto; grid-column: 1 / -1; }
   @media (max-width: 767px) { .v3-infohead { margin-bottom: var(--u2-space-3); } }
-  @media (max-width: 420px) { .v3 .v3-infohead > :not(h2) { padding-inline: var(--u2-space-1); } }
+  /* one line from 380 wide, with the buttons keeping their side padding; below that "My Info" takes a line of its own */
+  @media (min-width: 380px) { .v3-infohead { flex-wrap: nowrap; } .v3-infohead h2 { white-space: nowrap; } .v3 .v3-infohead > :not(h2) { min-width: 0; white-space: nowrap; } }
   @media (max-width: 379px) { .v3-infohead { justify-content: flex-end; } .v3-infohead h2 { flex-basis: 100%; } }
   @media (min-width: 768px) {
     .v3-sheet { grid-template-columns: auto auto auto auto minmax(0, 1fr); column-gap: var(--u2-space-6); }
