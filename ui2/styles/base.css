@@ -90,5 +90,7 @@ html, body, * { scrollbar-width: none; }
 @media (prefers-reduced-motion: reduce) { .u2-scrollind, .u2-scrollind[data-on="1"] { transition: none; } }
 /* Owner, 1 Jan 2027: pop-up messages are large and in the middle of the screen. Specificity lift: see DESIGN_RULES.md. */
 :not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#) {
-  .u2 [data-sonner-toast].u2-toast { justify-content: center; gap: var(--u2-space-3); padding: var(--u2-space-6) var(--u2-space-4); text-align: center; font-size: var(--u2-text-xl); font-weight: var(--u2-weight-bold); box-shadow: var(--u2-shadow-lg); }
+  .u2 [data-sonner-toast].u2-toast { justify-content: center; gap: var(--u2-space-3); padding: var(--u2-space-6) var(--u2-space-4); text-align: center; font-size: var(--u2-text-xl); font-weight: var(--u2-weight-bold); box-shadow: var(--u2-shadow-lg); border: 2px solid var(--u2-color-brand); }
+  .u2 [data-sonner-toast].u2-toast [data-title] { font-weight: var(--u2-weight-bold); }
+  .u2 [data-sonner-toast].u2-toast [data-close-button] { left: auto; right: var(--u2-space-2); top: var(--u2-space-2); transform: none; width: var(--u2-space-8); height: var(--u2-space-8); }
 }

@@ -19,6 +19,10 @@ Whenever tickets come in, check them: list the newest tickets and open their pic
 
 Never style a button or action as a text hyperlink (underlined or bare coloured text). Every button looks like a button.
 
+# No AI attribution (owner, 1 Jan 2027, standing rule)
+
+Never add `Co-Authored-By`, session links or any other Claude or Anthropic attribution to commits, pull requests or files.
+
 # Sign-in page (owner, 31 Dec 2026)
 
 The portal's sign-in page is `/login` (`app/login/page.js`). It is in use even though `app/login/` appears in the classic list below.
