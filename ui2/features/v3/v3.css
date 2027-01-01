@@ -1,0 +1,9 @@
+/* TKT-0630: the trial student page. Specificity lift: see DESIGN_RULES.md. */
+:not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#) {
+  .v3 { min-height: 100dvh; background: var(--u2-color-bg-subtle); }
+  .v3-main { max-width: 560px; margin: 0 auto; padding: var(--u2-space-3); display: grid; gap: var(--u2-space-3); }
+  .v3-card { background: var(--u2-color-surface); border: 1px solid var(--u2-color-border); border-radius: var(--u2-radius); box-shadow: var(--u2-shadow-sm); padding: var(--u2-space-3); display: grid; gap: var(--u2-space-2); min-width: 0; }
+  .v3-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--u2-space-2); }
+  .v3 h2 { margin: 0; font-size: var(--u2-text-lg); font-weight: var(--u2-weight-bold); }
+  .v3-block { border: 1px dashed var(--u2-color-border-strong); border-radius: var(--u2-radius); padding: var(--u2-space-6); text-align: center; color: var(--u2-color-text-muted); }
+}
