@@ -28,19 +28,19 @@ export function InfoSection({ user }: { user: UserRecord }) {
       <dl className="v3-facts">
         {facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd title={v}>{v}</dd></div>)}
       </dl>
-      {/* the button is first and one width, so "Less" is exactly where "More details" was; what it opens comes below */}
+      {/* closed: the button ends the timezone row. Open: it wraps below what it opened, so it is always at the card's bottom right */}
       <div className="v3-foot">
-        <Button size="sm" variant="ghost" aria-expanded={more} onClick={() => setMore(!more)}>{more ? "Less details" : "More details"}</Button>
         <dl className="v3-region">
           <div><dt>Timezone</dt><dd>{String(timezoneLabel(user.Timezone))}</dd></div>
           <div><dt>Currency</dt><dd>{user.Currency || "INR"}</dd></div>
         </dl>
+        {more && (
+          <dl className="v3-more">
+            {rest.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
+          </dl>
+        )}
+        <Button size="sm" variant="ghost" aria-expanded={more} onClick={() => setMore(!more)}>{more ? "Less details" : "More details"}</Button>
       </div>
-      {more && (
-        <dl className="v3-more">
-          {rest.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
-        </dl>
-      )}
     </section>
   );
 }

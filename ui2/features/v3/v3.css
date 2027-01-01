@@ -6,8 +6,9 @@
   .v3-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--u2-space-2); }
   .v3-facts { display: grid; grid-template-columns: auto auto auto minmax(0, 1fr); gap: var(--u2-space-2) var(--u2-space-4); margin: 0; padding-top: var(--u2-space-2); border-top: 1px solid var(--u2-color-border); }
   .v3-facts div, .v3-more div { min-width: 0; }
-  .v3-foot { display: flex; align-items: center; flex-wrap: wrap; gap: var(--u2-space-4); }
-  .v3 .v3-foot > button { width: 9em; justify-content: center; }
+  .v3-foot { display: flex; align-items: center; flex-wrap: wrap; gap: var(--u2-space-2) var(--u2-space-4); }
+  .v3-foot > .v3-more { flex-basis: 100%; }
+  .v3 .v3-foot > button { margin-left: auto; }
   .v3-region { display: flex; flex-wrap: wrap; gap: var(--u2-space-4); margin: 0; }
   .v3-region dt { font-size: var(--u2-text-xs); color: var(--u2-color-text-muted); }
   .v3-region dd { margin: 0; font-size: var(--u2-text-sm); }
