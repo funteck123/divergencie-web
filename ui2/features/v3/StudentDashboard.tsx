@@ -1,17 +1,37 @@
 "use client";
 
+import { useMemo } from "react";
 import type { SessionUser } from "@/ui2/components/RequireUser";
-import "./v3.css";
+import { Skeleton } from "@/ui2/components/Skeleton";
+import { AnnouncementsCard } from "@/ui2/features/announcements/AnnouncementsCard";
+import { ClassroomButton } from "@/ui2/features/portal/ClassroomButton";
+import { enrolledServices } from "@/ui2/features/portal/portalLogic";
+import { useMe } from "@/ui2/queries/me";
+import { InfoSection } from "./InfoSection";
+import { StudentShell } from "./StudentShell";
 
-/** Phase 1, the global sketch: what goes where, top to bottom. */
+/** TKT-0630: the trial student page. Same data and actions as the current one, drawn compactly. */
 export function StudentDashboard({ user }: { user: SessionUser }) {
+  const me = useMe(user.UserID);
+  const data = me.data;
+  const services = useMemo(() => enrolledServices(data?.enrollments, data?.services), [data]);
   return (
-    <div className="v3">
-      <main className="v3-main">
-        {["Top bar", "Viewing-as banner", "My Dashboard + DC Classroom", "My Info", "My Enrollments", "Resources & Guides", "My Schedule", "My Invoices"].map((b) => (
-          <div key={b} className="v3-block">{b}{b === "My Info" ? `: ${user.Name}` : ""}</div>
-        ))}
-      </main>
-    </div>
+    <StudentShell user={user}>
+      {me.error ? (
+        <p role="alert" className="u2-errorbox">Could not load your dashboard: {me.error.message}</p>
+      ) : !data ? (
+        <Skeleton height={240} />
+      ) : (
+        <>
+          <div className="v3-title">
+            <div><h1>My Dashboard</h1><span className="u2-muted">Student Portal</span></div>
+            <ClassroomButton inBar />
+          </div>
+          <AnnouncementsCard />
+          <InfoSection user={data.user} />
+          {["My Enrollments", "Resources & Guides", "My Schedule", "My Invoices"].map((b) => <div key={b} className="v3-block">{b} ({services.length})</div>)}
+        </>
+      )}
+    </StudentShell>
   );
 }
