@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import { AppShell } from "@/ui2/components/AppShell";
 import type { SessionUser } from "@/ui2/components/RequireUser";
 import { Skeleton } from "@/ui2/components/Skeleton";
 import { AnnouncementsCard } from "@/ui2/features/announcements/AnnouncementsCard";
@@ -13,7 +14,7 @@ import { InfoSection } from "./InfoSection";
 import { InvoicesSection } from "./InvoicesSection";
 import { ResourcesSection } from "./ResourcesSection";
 import { ScheduleSection } from "./ScheduleSection";
-import { StudentShell } from "./StudentShell";
+import "./v3.css";
 
 /** TKT-0630: the trial student page. Same data and actions as the current one, drawn compactly. */
 export function StudentDashboard({ user }: { user: SessionUser }) {
@@ -22,8 +23,10 @@ export function StudentDashboard({ user }: { user: SessionUser }) {
   const reload = useReloadMe(user.UserID);
   const actions = useBillActions(user.UserID);
   const services = useMemo(() => enrolledServices(data?.enrollments, data?.services), [data]);
+  // the same top bar as the current page (owner, 1 Jan 2027)
   return (
-    <StudentShell user={user}>
+    <AppShell user={user}>
+      <div className="v3">
       {me.error ? (
         <p role="alert" className="u2-errorbox">Could not load your dashboard: {me.error.message}</p>
       ) : !data ? (
@@ -42,6 +45,7 @@ export function StudentDashboard({ user }: { user: SessionUser }) {
           <InvoicesSection bills={data.invoices} services={data.services ?? []} currency={data.user.Currency || "INR"} email={data.user.Email} studentName={data.user.Name} onMarkUnpaid={actions.markUnpaid} onConfirmPaid={actions.confirmPaid} />
         </>
       )}
-    </StudentShell>
+      </div>
+    </AppShell>
   );
 }
