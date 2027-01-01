@@ -61,3 +61,8 @@
     .u2-enrolbar__end .u2-search { width: auto; max-width: none; flex: 1 1 140px; min-width: 0; }
   }
 }
+
+/* the teacher's full name is there for screen readers only; without this it is placed outside its cut-off table cell and lets the table scroll past its edge */
+:not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#) {
+  .u2-sessions__who { position: relative; }
+}

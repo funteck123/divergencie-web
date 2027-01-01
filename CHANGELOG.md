@@ -6,7 +6,7 @@ All notable changes to this project will be documented in this file. See [commit
 
 ### Changed
 - A trial redesign of the student page at /v3-dev/student (TKT-0630). The current page is unchanged.
-- Phones: a click outside no longer closes a ticket that has a picture or text in it, and Cancel or Esc asks before discarding it; tables wider than the screen glide sideways while the mouse rests near an edge, and student account columns show in full; the schedule list (two and a half cards), invoices (one and a half) and paychecks (two and a half) scroll in a box of their own.
+- Phones: Cancel, Esc or a click outside asks before discarding a ticket that has a picture or text in it; the enrollments table no longer scrolls past its edge; tables wider than the screen glide sideways while the mouse rests near an edge, and student account columns show in full; the schedule list (two and a half cards), invoices (one and a half) and paychecks (two and a half) scroll in a box of their own.
 - Report an Issue takes up to 5 separate pictures: choose several files or paste anywhere in the window. Add blank page makes a picture of its own instead of extending the screenshot.
 - Phones: 8px between the logo icon and the name, was 4px (TKT-0629).
 - Attendance: the hours box is labelled Total duration (hr) (TKT-0627), and so are class length on the schedule and in the schedule, trial and service forms (TKT-0628).

@@ -111,7 +111,8 @@ export function ReportIssueDialog({ open, onOpenChange, shot = null, meta }: { o
           className="u2-portal u2-dialog u2-report"
           aria-describedby={undefined}
           onPaste={onPaste}
-          // a click outside does nothing while there is something to lose, or while it is sending
+          // a click outside asks first when there is something to lose, and does nothing while sending
+          onPointerDownOutside={() => { if (unsent) setAsking(true); }}
           onInteractOutside={(e) => {
             if (state === "sending" || unsent) e.preventDefault();
           }}
