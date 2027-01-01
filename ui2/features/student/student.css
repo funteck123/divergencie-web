@@ -1,0 +1,65 @@
+/* The student page students use (/student). /v3-dev has its own copy in features/v3: change one without touching the other. Specificity lift: see DESIGN_RULES.md. */
+:not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#) {
+  .stu-card { background: var(--u2-color-surface); border: 1px solid var(--u2-color-border); border-radius: var(--u2-radius); box-shadow: var(--u2-shadow-sm); padding: var(--u2-space-3); display: grid; gap: var(--u2-space-2); min-width: 0; }
+  .stu-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--u2-space-2); }
+  .stu-card h2 { margin: 0; font-size: var(--u2-text-lg); font-weight: var(--u2-weight-bold); }
+  .stu-infohead { display: flex; flex-wrap: wrap; align-items: center; gap: var(--u2-space-1); }
+  .stu-infohead h2 { margin-right: auto; }
+  /* one size for the links, the status and "More details", that of the DC Classroom button (TKT-0636) */
+  .stu .stu-infohead > :not(h2), .stu .stu-infofoot > button { display: inline-flex; align-items: center; justify-content: center; min-height: var(--u2-control-h); margin: 0; font-size: var(--u2-text-sm); }
+  .stu .stu-infohead > :not(h2) { padding-inline: var(--u2-space-2); }
+  @media (max-width: 767px) { .stu-infohead { margin-bottom: var(--u2-space-3); } }
+  /* one line from 380 wide, with the buttons keeping their side padding; below that "My Info" takes a line of its own */
+  @media (min-width: 380px) { .stu-infohead { flex-wrap: nowrap; } .stu-infohead h2 { white-space: nowrap; } .stu .stu-infohead > :not(h2) { min-width: 0; white-space: nowrap; } }
+  @media (max-width: 379px) { .stu-infohead { justify-content: flex-end; } .stu-infohead h2 { flex-basis: 100%; } }
+  .stu-pills { display: flex; flex-wrap: wrap; gap: var(--u2-space-2); }
+  .stu-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--u2-space-2); }
+  .stu .stu-item { display: grid; gap: var(--u2-space-1); font-size: var(--u2-text-sm); box-shadow: none; }
+  .stu-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--u2-space-2); }
+  .stu .u2-peek { overflow-y: auto; }
+  .stu-period { display: flex; align-items: center; gap: var(--u2-space-2); width: 100%; min-height: var(--u2-control-h); padding: 0 var(--u2-space-3); background: var(--u2-color-bg-subtle); border: 1px solid var(--u2-color-border); border-radius: var(--u2-radius); font: inherit; font-size: var(--u2-text-sm); font-weight: var(--u2-weight-semibold); color: var(--u2-color-text); cursor: pointer; }
+  .stu-period[aria-expanded="true"] { margin-bottom: var(--u2-space-2); }
+  .stu-period[aria-expanded="true"] .u2-topic__arrow { transform: rotate(90deg); }
+  .stu-pills { align-items: center; }
+  @media (max-width: 767px) {
+    /* TKT-0638: the teacher beside each class time */
+    .stu .u2-sessions__list { flex-direction: column; align-items: flex-start; }
+    .stu .u2-sessions__chip { position: relative; }
+    .stu .u2-sessions__each { display: block; position: absolute; left: 100%; margin-left: var(--u2-space-2); color: var(--u2-color-text-muted); font-size: var(--u2-text-xs); white-space: nowrap; }
+    .stu .u2-sessions__who { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    /* TKT-0639: Resources and Guides in two columns of one width */
+    .stu .u2-checks:has(> .u2-pill) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: var(--u2-space-2); }
+    /* one line each; a long name is cut with "…" (TKT-0642) */
+    .stu .u2-checks > .u2-pill { display: block; align-content: center; width: 100%; min-width: 0; margin: 0; padding-inline: var(--u2-space-3); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  }
+  @media (max-width: 767px) {
+    /* TKT-0640: the search box beside "My Enrollments" (unless the state picker is there too, which needs its own line) */
+    .stu .u2-toolbar.u2-enrolbar:not(:has(.u2-enrolbar__state)) { flex-wrap: nowrap; }
+    .stu .u2-enrolbar:not(:has(.u2-enrolbar__state)) h2 { white-space: nowrap; }
+    .stu .u2-enrolbar:not(:has(.u2-enrolbar__state)) .u2-enrolbar__end { flex: 1 1 0; justify-content: flex-end; margin-left: auto; }
+    .stu .u2-enrolbar:not(:has(.u2-enrolbar__state)) .u2-search { flex: 1 1 0; width: 100%; min-width: 0; }
+    .stu .u2-enrolbar .u2-search::placeholder { font-size: var(--u2-text-sm); }
+  }
+  @media (max-width: 767px) {
+    /* the list's tools: three equal columns, then the search box across all of them */
+    .stu .u2-toolbar.u2-schedbar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--u2-space-2); align-items: stretch; }
+    .stu .u2-schedbar > div:first-child, .stu .u2-schedbar .u2-tt:not(#\#):not(#\#):not(#\#) { display: contents; }
+    .stu .u2-schedbar .u2-minw { order: -1; min-width: 0; }
+    .stu .u2-schedbar .u2-minw *:not(svg) { min-width: 0; }
+    .stu .u2-schedbar .u2-tt > button:not(.u2-tt__chip) { width: 100%; min-width: 0; margin: 0; padding-inline: var(--u2-space-2); }
+    .stu .u2-schedbar .u2-tt__chip, .stu .u2-schedbar .u2-tt__count, .stu .u2-schedbar .u2-tt__end { order: 1; grid-column: 1 / -1; }
+    .stu .u2-schedbar > .u2-search, .stu .u2-schedbar > label { order: 2; grid-column: 1 / -1; width: 100%; max-width: none; margin: 0; }
+  }
+  /* TKT-0641: the calendar on the trial page */
+  .stu .u2-cal__nav { margin-bottom: var(--u2-space-3); }
+  .stu .u2-cal__dow { text-align: left; }
+  .stu .u2-cal__dow > * { padding-left: var(--u2-space-1); }
+  .stu .u2-cal__cell--out { opacity: 0.5; }
+  @media (max-width: 379px) { .stu .u2-checks > .u2-pill { font-size: var(--u2-text-xs); padding-inline: var(--u2-space-1); } }
+  .stu-infohead { min-width: 0; }
+  .stu-infohead h2 { margin-block: 0; font-size: var(--u2-text-xl); font-weight: var(--u2-weight-bold); }
+  /* the heading is as large as "My Enrollments", so on a phone the buttons beside it take smaller lettering */
+  @media (max-width: 420px) { .stu .stu-infohead > :not(h2) { font-size: var(--u2-text-xs); } }
+  .stu-infofoot { display: flex; justify-content: flex-end; }
+  .stu .stu-id { margin-inline-start: var(--u2-space-3); white-space: nowrap; } /* TKT-0644: clear of the name */
+}
