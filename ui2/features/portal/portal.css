@@ -66,3 +66,9 @@
 :not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#) {
   .u2-sessions__who { position: relative; }
 }
+
+/* TKT-0632: a long name in a table cell, cut short and slid by the mouse (the cards on phones show it whole) */
+:not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#) {
+  .u2-table .u2-hscroll { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .u2-table .u2-hscroll:hover { text-overflow: clip; }
+}

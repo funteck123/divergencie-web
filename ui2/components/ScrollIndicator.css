@@ -1,0 +1,7 @@
+/* Owner, 1 Jan 2027: one look for scrolling on every page of the site. The browser's own bars are never drawn; ScrollIndicator.tsx paints a thin thumb instead. */
+html, body, * { scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; width: 0; height: 0; }
+/* A 3 px thumb painted over the page while something scrolls. Fixed and pointer-events none, so it takes no space. */
+.u2-scrollind { position: fixed; top: 0; left: 0; border-radius: var(--u2-radius); background: var(--u2-color-text-muted); opacity: 0; pointer-events: none; z-index: 2000; transition: opacity 250ms ease-out; will-change: transform, opacity; }
+.u2-scrollind[data-on="1"] { opacity: 0.35; transition-duration: 120ms; }
+@media (prefers-reduced-motion: reduce) { .u2-scrollind, .u2-scrollind[data-on="1"] { transition: none; } }

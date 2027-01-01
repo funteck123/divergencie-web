@@ -7,6 +7,7 @@ import { formatRate, getImpersonatorInfo } from "@/lib/client";
 import { timezoneLabel } from "@/lib/timezones";
 import { Button, LinkButton } from "@/ui2/components/Button";
 import { Combobox } from "@/ui2/components/Combobox";
+import { useMediaQuery } from "@/ui2/lib/useMediaQuery";
 import { DataTable, type Column } from "@/ui2/components/DataTable";
 import { useQuery } from "@tanstack/react-query";
 import { apiFetch } from "@/ui2/queries/client";
@@ -94,6 +95,7 @@ export function MyInfoCard({ user, linkedChildren }: { user: UserRecord; linkedC
 export function EnrollmentsCard({ services, labels }: { services: readonly EnrolledService[]; labels?: Record<string, string> }) {
   const [q, setQ] = useState("");
   const [toolsSlot, setToolsSlot] = useState<HTMLElement | null>(null);
+  const narrow = useMediaQuery("(max-width: 767px)");
   // TKT-0525: only the active enrollments by default; paused and ended ones show when picked, never mixed with the active ones
   const [view, setView] = useState<EnrollmentView>("active");
   const split = useMemo(() => splitByState(services), [services]);
@@ -101,12 +103,20 @@ export function EnrollmentsCard({ services, labels }: { services: readonly Enrol
   const shown = split.by[mixed ? view : "active"];
   const rows = useMemo(() => shown.filter((s) => !q.trim() || (s.Name || "").toLowerCase().includes(q.trim().toLowerCase())), [shown, q]);
   const cols: Column<EnrolledService>[] = [
-    { id: "name", header: "Service", width: 268, sortValue: (s) => s.Name, tip: (s) => s.Name, cell: (s) => s.Name },
+    { id: "name", header: "Service", width: 172, sortValue: (s) => s.Name, tip: (s) => s.Name,
+      // TKT-0632: cut short; moving the mouse across it slides the name to show the rest
+      cell: (s) => (
+        <span className="u2-hscroll" onMouseMove={(e) => { const el = e.currentTarget, r = el.getBoundingClientRect(); el.scrollLeft = (el.scrollWidth - el.clientWidth) * Math.min(1, Math.max(0, ((e.clientX - r.left) / r.width - 0.1) / 0.8)); }} onMouseLeave={(e) => { e.currentTarget.scrollLeft = 0; }}>
+          {s.Name}
+        </span>
+      ) },
     // Only when it applies: a service with no named batch (a role, a booklet) has nothing to show.
     ...(services.some((s) => s._myBatch) ? [{ id: "batch", header: "Batch", width: 52, sortValue: (s: EnrolledService) => s._myBatch, cell: (s: EnrolledService) => s._myBatch || "—" }] : []),
     { id: "type", header: "Type", width: 66, cell: (s) => s.Type },
     { id: "rate", header: "Rate", width: 80, cell: (s) => formatRate(s._myRate) as string },
     { id: "occ", header: "Occurrences", width: 344, tip: (s) => occurrencesText(s), cell: (s) => <Sessions service={s} labels={labels} /> },
+    // takes the room left over, so the columns before it keep their widths on a wide screen (a table only: cards have no columns)
+    ...(narrow ? [] : [{ id: "rest", header: "", cell: () => null }]),
   ];
   // TKT-0567 (owner picked 1C, 14 Dec 2026): title, status dropdown, Filter, Group by and search share one line.
   return (

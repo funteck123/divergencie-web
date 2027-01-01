@@ -1,6 +1,7 @@
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { ScrollIndicator } from "@/ui2/components/ScrollIndicator";
 import { SITE_URL } from "@/lib/siteSeo";
 
 const inter = Inter({
@@ -37,6 +38,7 @@ export default function RootLayout({ children }) {
     <html lang="en" className={`h-full ${inter.variable}`}>
       <body className="min-h-full">
         <ThemeProvider>{children}</ThemeProvider>
+        <ScrollIndicator />
       </body>
     </html>
   );

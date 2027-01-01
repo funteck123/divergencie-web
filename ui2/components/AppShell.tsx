@@ -1,6 +1,5 @@
 "use client";
 
-import { ScrollIndicator } from "./ScrollIndicator";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -111,7 +110,6 @@ export function AppShell({ user, tabs, children }: { user: SessionUser; tabs?: r
 
   return (
     <>
-      <ScrollIndicator />
       {/* Not while impersonating (TKT-0360): focused, it sits on top of the amber banner and hides its message. Everyone else keeps it. */}
       {!impersonator && (
         <a className="u2-skip" href="#u2-main">

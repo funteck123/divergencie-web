@@ -1,6 +1,4 @@
-/* Owner rule, 6 Dec 2026: no scrollbar is ever drawn (page, tables, panels, lists). Everything still scrolls by wheel, trackpad, touch, drag and keys. */
-html, body, * { scrollbar-width: none; }
-*::-webkit-scrollbar { display: none; width: 0; height: 0; }
+/* Scrollbars are hidden and drawn as a thin thumb for the whole site: ui2/components/ScrollIndicator.css. */
 @keyframes u2-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 /* Specificity lift: the site's flattened Tailwind preflight (postcss cascade-layers, TKT-0262) outranks plain
    class selectors, so everything here nests under six :not(#\#) (each counts as an id). */
@@ -84,10 +82,6 @@ html, body, * { scrollbar-width: none; }
 @media (pointer: coarse) { .u2, .u2-portal { --u2-control-h: var(--u2-touch-target); --u2-chip-h: var(--u2-touch-target); } }
 @media (max-width: 480px) { .u2 { --u2-bar-height: var(--u2-touch-target); } } /* phones: compact top bar (AppShell.module.css) */
 
-/* The scroll indicator (ScrollIndicator.tsx): a 3 px thumb painted over the page while something scrolls. Fixed and pointer-events none, so it takes no space. */
-.u2-scrollind { position: fixed; top: 0; left: 0; width: 3px; height: 0; border-radius: var(--u2-radius); background: var(--u2-color-text-muted); opacity: 0; pointer-events: none; z-index: 2000; transition: opacity 250ms ease-out; will-change: transform, opacity; }
-.u2-scrollind[data-on="1"] { opacity: 0.35; transition-duration: 120ms; }
-@media (prefers-reduced-motion: reduce) { .u2-scrollind, .u2-scrollind[data-on="1"] { transition: none; } }
 /* Owner, 1 Jan 2027: pop-up messages are large and in the middle of the screen. Specificity lift: see DESIGN_RULES.md. */
 :not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#) {
   .u2 [data-sonner-toast].u2-toast { justify-content: center; gap: var(--u2-space-3); padding: var(--u2-space-6) var(--u2-space-4); text-align: center; font-size: var(--u2-text-xl); font-weight: var(--u2-weight-bold); box-shadow: var(--u2-shadow-lg); border: 2px solid var(--u2-color-brand); }
