@@ -15,6 +15,7 @@
   .v3-f { min-width: 0; }
   .v3-f dt { font-size: var(--u2-text-xs); color: var(--u2-color-text-muted); }
   .v3-f dd { margin: 0; font-size: var(--u2-text-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .v3-f--email dd { white-space: normal; overflow-wrap: anywhere; }
   .v3-f--tz { grid-column: 1; }
   .v3-f--location { grid-column: 1; }
   .v3-f--wa { grid-column: 2 / -1; }
