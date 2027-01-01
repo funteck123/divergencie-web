@@ -29,7 +29,7 @@ export function MiniAttendanceForm({ defaultHrs, onSubmit, submitLabel = "Log" }
       <Field label="Status">
         <Combobox value={status} onChange={setStatus} options={STATUS} />
       </Field>
-      <Field label="Hours">
+      <Field label="Total duration (hr)">
         <TextInput type="number" step="0.5" value={hrs} onChange={(e) => setHrs(e.target.value)} />
       </Field>
       <Button type="submit" size="sm" variant="primary" loading={busy}>

@@ -90,7 +90,7 @@ export function ScheduleCard({ user, services, scheduleItems, attendance, resche
     { id: "date", header: "Date", width: 96, sortValue: (s) => s.Date + s.Time, cell: (s) => formatDate(s.Date) as string },
     ...(showDay ? ([{ id: "day", header: "Day", width: 60, cell: (s: ScheduleItem) => formatDay(s.Date) as string }] satisfies Column<ScheduleItem>[]) : []),
     { id: "time", header: "Time", width: 92, cell: (s) => `${s.Time} ${tz(s)}` },
-    ...(readOnly ? [] : ([{ id: "hrs", header: "Hrs", width: 44, numeric: true, sortValue: (s: ScheduleItem) => Number(s.Duration), cell: (s: ScheduleItem) => s.Duration }] satisfies Column<ScheduleItem>[])),
+    ...(readOnly ? [] : ([{ id: "hrs", header: "Total duration (hr)", width: 90, numeric: true, sortValue: (s: ScheduleItem) => Number(s.Duration), cell: (s: ScheduleItem) => s.Duration }] satisfies Column<ScheduleItem>[])),
     { id: "who", header: "Instructor", lines: 2, width: 130, tip: (s) => s.Facilitator, cell: (s) => s.Facilitator || "—" },
     ...(attendanceMode === "none"
       ? []

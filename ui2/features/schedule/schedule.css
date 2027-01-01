@@ -1,6 +1,8 @@
 /* Specificity lift: see DESIGN_RULES.md ("CSS specificity lift"). */
 :not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#) {
-  .u2-attform { display: grid; grid-template-columns: minmax(110px, 1fr) 90px auto; gap: var(--u2-space-2); align-items: end; }
+  .u2-attform { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: var(--u2-space-2); align-items: end; }
+  /* TKT-0627: on a phone the two boxes share the line and Log sits under them, so neither is cut off */
+  @media (max-width: 479px) { .u2-attform { grid-template-columns: repeat(2, minmax(0, 1fr)); } .u2-attform > button { grid-column: 1 / -1; } }
   .u2-att__rec { display: grid; gap: var(--u2-space-1); }
   .u2-cal { display: grid; gap: var(--u2-space-2); }
   .u2-cal__nav { display: flex; align-items: center; justify-content: space-between; gap: var(--u2-space-3); flex-wrap: wrap; }

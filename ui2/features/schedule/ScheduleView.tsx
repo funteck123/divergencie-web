@@ -166,7 +166,7 @@ function OfferSlot({ items, openIds, services, loading }: { items: readonly Sche
         </Field>
           <Field label="Date"><DateInput value={date} onChange={(v) => setDate(v)} required /></Field>
           <Field label="Time" hint="IST (India)"><TextInput type="time" value={time} onChange={(e) => setTime(e.target.value)} required /></Field>
-          <Field label="Duration (hrs)"><TextInput type="number" step="0.5" value={duration} onChange={(e) => setDuration(e.target.value)} /></Field>
+          <Field label="Total duration (hr)"><TextInput type="number" step="0.5" value={duration} onChange={(e) => setDuration(e.target.value)} /></Field>
           <Field label="Instructor"><TextInput value={facilitator} onChange={(e) => setFacilitator(e.target.value)} /></Field>
         </div>
         {error && <p role="alert" className="u2-form__error">{error}</p>}
@@ -232,7 +232,7 @@ function ServiceSchedule({ items, attendance, enrollments, requests, conflictIds
     { id: "service", header: "Service", lines: 2, sortValue: (s) => s.ServiceName ?? "", tip: (s) => s.ServiceName, cell: (s) => <>{swatch(s)}{s.ServiceName}</> },
     { id: "date", header: "Date", width: 96, sortValue: (s) => s.Date, cell: (s) => formatDate(s.Date) as string },
     { id: "time", header: "Time", width: 92, sortValue: (s) => s.Time, cell: when },
-    { id: "hrs", header: "Hrs", width: 44, numeric: true, sortValue: (s) => Number(s.Duration), cell: (s) => s.Duration },
+    { id: "hrs", header: "Total duration (hr)", width: 90, numeric: true, sortValue: (s) => Number(s.Duration), cell: (s) => s.Duration },
     { id: "who", header: "Instructor", width: 110, sortValue: (s) => s.Facilitator ?? "", tip: (s) => s.Facilitator, cell: (s) => s.Facilitator },
     { id: "att", header: "Attendance", width: 104, cell: (s) => <Button size="sm" variant="ghost" onClick={() => onOpen(s.ScheduleID)}>{count(s.ScheduleID) > 0 ? `${count(s.ScheduleID)} logged` : "None"}{conflictIds.has(s.ScheduleID) ? " ⚠" : ""}</Button> },
     { id: "resched", header: "Reschedule", width: 210, cell: (s) => <RescheduleCell slot={s} pending={requests.find((r) => r.ScheduleItemID === s.ScheduleID)} /> },

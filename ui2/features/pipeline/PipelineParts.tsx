@@ -63,7 +63,7 @@ export function SlotAssign({ serviceId, openSlots, onApprove, onCreateAndApprove
     <div className="u2-inline u2-inline--wrap u2-inline--end">
       <Field label="Date"><DateInput min={today} value={date} onChange={(v) => setDate(v)} /></Field>
       <Field label="Time"><TextInput type="time" value={time} onChange={(e) => setTime(e.target.value)} /></Field>
-      <Field label="Hours"><TextInput type="number" step="0.5" min="0.5" value={duration} onChange={(e) => setDuration(e.target.value)} /></Field>
+      <Field label="Total duration (hr)"><TextInput type="number" step="0.5" min="0.5" value={duration} onChange={(e) => setDuration(e.target.value)} /></Field>
       <Field label="Instructor"><TextInput value={facilitator} onChange={(e) => setFacilitator(e.target.value)} /></Field>
       <Button size="sm" variant="primary" loading={saving} disabled={!date || !time} disabledReason="Choose a date and a time first." onClick={() => void run(() => onCreateAndApprove(date, time, duration, facilitator))}>Create &amp; Approve</Button>
       {reject}

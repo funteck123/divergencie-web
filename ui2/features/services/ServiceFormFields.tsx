@@ -77,7 +77,7 @@ export function OccurrenceRows({ occurrences, onChange, people }: { occurrences:
             <Field label="Time">
               <TextInput type="time" value={o.time} onChange={(e) => set("time", e.target.value)} />
             </Field>
-            <Field label="Hours">
+            <Field label="Total duration (hr)">
               <TextInput type="number" step="0.5" value={o.duration} onChange={(e) => set("duration", e.target.value)} />
             </Field>
             <Field label="Timezone">
