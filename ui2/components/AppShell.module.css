@@ -38,7 +38,7 @@
 :global(:not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#)) .wordmark { font-family: var(--u2-font-sans); font-weight: 900; font-size: var(--u2-text-xl); line-height: 1; letter-spacing: -0.3px; color: var(--u2-color-brand); white-space: nowrap; }
 :global(:not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#)) .cie { color: var(--u2-color-accent); }
 /* On a phone the wordmark and icon are smaller, so they do not run into the two buttons (checked at 360 and 320 px). */
-@media (max-width: 480px) { :global(:not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#)) .brand img { width: 30px; height: auto; } :global(:not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#)) .wordmark { font-size: var(--u2-text-lg); letter-spacing: -0.4px; } :global(:not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#)) .brand { gap: var(--u2-space-1); } }
+@media (max-width: 480px) { :global(:not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#)) .brand img { width: 30px; height: auto; } :global(:not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#)) .wordmark { font-size: var(--u2-text-lg); letter-spacing: -0.4px; } }
 @media (max-width: 340px) { :global(:not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#)) .brand img { width: 26px; height: auto; } :global(:not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#)) .wordmark { font-size: var(--u2-text-sm); } :global(:not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#)) .bar { gap: var(--u2-space-2); padding: 0 var(--u2-space-3); } }
 /* Phones: a compact top bar and section strip (owner, 31 Dec 2026). Buttons stay above the 24 px minimum target. */
 @media (max-width: 480px) {
