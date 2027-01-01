@@ -8,6 +8,7 @@ import { AnnouncementsCard } from "@/ui2/features/announcements/AnnouncementsCar
 import { EnrollmentsCard, GuidesCard, ResourcesCard } from "@/ui2/features/portal/Cards";
 import { ClassroomButton } from "@/ui2/features/portal/ClassroomButton";
 import { ScheduleCard } from "@/ui2/features/portal/ScheduleCard";
+import { StudentGuide } from "@/ui2/features/portal/StudentGuide";
 import { enrolledServices } from "@/ui2/features/portal/portalLogic";
 import { useBillActions } from "@/ui2/queries/portalActions";
 import { useMe, useReloadMe } from "@/ui2/queries/me";
@@ -32,10 +33,7 @@ export function StudentDashboard({ user }: { user: SessionUser }) {
         <Skeleton height={240} />
       ) : (
         <>
-          <div className="v3-title">
-            <div><h1>My Dashboard</h1><span className="u2-muted">Student Portal</span></div>
-            <ClassroomButton inBar />
-          </div>
+          <StudentGuide userId={user.UserID} action={<ClassroomButton inBar />} />
           <AnnouncementsCard />
           <InfoSection user={data.user} />
           {/* TKT-0631: enrollments, resources, guides and the schedule are the current page's own cards */}

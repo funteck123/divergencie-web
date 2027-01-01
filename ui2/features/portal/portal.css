@@ -72,3 +72,9 @@
   .u2-table .u2-hscroll { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .u2-table .u2-hscroll:hover { text-overflow: clip; }
 }
+
+/* the student page's two-line title */
+:not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#) {
+  .u2 .u2-pagetitle h1 { margin: 0; font-size: var(--u2-text-lg); line-height: var(--u2-leading-tight); }
+  .u2 .u2-pagetitle span { display: block; font-size: var(--u2-text-xs); line-height: var(--u2-leading-tight); }
+}

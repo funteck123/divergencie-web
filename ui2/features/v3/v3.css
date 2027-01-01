@@ -3,8 +3,6 @@
   .v3-card { background: var(--u2-color-surface); border: 1px solid var(--u2-color-border); border-radius: var(--u2-radius); box-shadow: var(--u2-shadow-sm); padding: var(--u2-space-3); display: grid; gap: var(--u2-space-2); min-width: 0; }
   .v3-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--u2-space-2); }
   .v3-card h2 { margin: 0; font-size: var(--u2-text-lg); font-weight: var(--u2-weight-bold); }
-  .v3-title { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--u2-space-2); }
-  .v3-title h1 { margin: 0; font-size: var(--u2-text-2xl); line-height: var(--u2-leading-tight); }
   .v3-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--u2-space-2); }
   .v3-facts { display: grid; grid-template-columns: auto auto auto minmax(0, 1fr); gap: var(--u2-space-2) var(--u2-space-4); margin: 0; padding-top: var(--u2-space-2); border-top: 1px solid var(--u2-color-border); }
   .v3-facts div, .v3-more div { min-width: 0; }

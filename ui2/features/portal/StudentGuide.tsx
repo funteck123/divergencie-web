@@ -42,7 +42,11 @@ export function StudentGuide({ userId, action }: { userId: string; action?: Reac
   return (
     <>
       <div className="u2-toolbar">
-        <h1>My Dashboard</h1>
+        {/* both lines together are no taller than the buttons beside them, which stretch to the row's height */}
+        <div className="u2-pagetitle">
+          <h1>My Dashboard</h1>
+          <span className="u2-muted">Student Portal</span>
+        </div>
         <span className="u2-toolbar__new u2-titlebar-actions">
           {action}
           {SHOW_HOW_TO && <Button size="sm" variant="secondary" data-guide-open onClick={start}>How to use</Button>}
