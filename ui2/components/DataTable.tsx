@@ -89,7 +89,7 @@ export function DefaultCard<T>({ columns, row }: { columns: readonly Column<T>[]
 }
 
 /** Keeps a list's box at the height of its first `count` cards, whatever is opened, loaded or resized inside it. */
-export function PeekBox({ count, children }: { count: number; children: ReactNode }) {
+function PeekBox({ count, children }: { count: number; children: ReactNode }) {
   const fit = useCallback((box: HTMLDivElement | null) => {
     const content = box?.firstElementChild;
     if (!box || !content) return;

@@ -8,7 +8,6 @@ import { normalizeTimezone, tzAbbrFor } from "@/lib/timezones";
 import { Badge } from "@/ui2/components/Badge";
 import { Button } from "@/ui2/components/Button";
 import { Combobox } from "@/ui2/components/Combobox";
-import { PeekBox } from "@/ui2/components/DataTable";
 import { Sheet } from "@/ui2/components/Sheet";
 import { ScheduleImageView, WeeklyGrid } from "@/ui2/features/portal/Cards";
 import { SuggestReschedule } from "@/ui2/features/portal/Controls";
@@ -60,7 +59,7 @@ export function ScheduleSection({ user, services, scheduleItems, attendance, req
           {rows.length === 0 ? (
             <p className="u2-muted">{scheduleItems.length === 0 ? "No sessions yet. Ask Management to enroll you in a Service." : "No sessions in this date range."}</p>
           ) : (
-            <PeekBox count={2.5}>
+            <div className="v3-scroll">
               <ul className="v3-list" aria-label="Sessions">
                 {rows.map((s) => {
                   const a = myAttendance(attendance, s.ScheduleID, user.UserID);
@@ -83,7 +82,7 @@ export function ScheduleSection({ user, services, scheduleItems, attendance, req
                   );
                 })}
               </ul>
-            </PeekBox>
+            </div>
           )}
         </>
       )}

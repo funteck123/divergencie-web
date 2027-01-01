@@ -4,7 +4,6 @@ import { useState } from "react";
 import { amountDueInOwnCurrency } from "@/lib/billing";
 import { formatDate } from "@/lib/formatDate";
 import { LinkButton } from "@/ui2/components/Button";
-import { PeekBox } from "@/ui2/components/DataTable";
 import { periodKeyLabel } from "@/ui2/features/billing/billingLogic";
 import { InvoicePaid } from "@/ui2/features/portal/Controls";
 import { PayOnline } from "@/ui2/features/portal/PayOnline";
@@ -34,7 +33,7 @@ export function InvoicesSection({ bills, services, currency, email, studentName,
     <section className="v3-card" data-tour="invoices" aria-label="My Invoices">
       <h2>My Invoices</h2>
       {periods.size === 0 ? <p className="u2-muted">No invoices yet.</p> : (
-        <PeekBox count={2.5}>
+        <div className="v3-scroll">
           <div className="v3-list">
             {[...periods].sort(([a], [b]) => b - a).map(([period, list]) => (
               <div key={period}>
@@ -77,7 +76,7 @@ export function InvoicesSection({ bills, services, currency, email, studentName,
               </div>
             ))}
           </div>
-        </PeekBox>
+        </div>
       )}
     </section>
   );
