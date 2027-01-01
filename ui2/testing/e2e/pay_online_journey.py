@@ -31,23 +31,23 @@ def run(width):
         dlg = s.page.get_by_role("dialog"); dlg.wait_for()
         dlg.get_by_role("button", name="UPI ID (GPay)").click()
         out["upi_id"] = dlg.get_by_text("pay@bank").count()
-        dlg.get_by_role("button", name="QR Code").click()
+        dlg.get_by_role("button", name="QR code").click()
         qr = dlg.get_by_alt_text("UPI QR code"); qr.wait_for()
         s.page.wait_for_function("document.querySelector('[role=dialog] img') && document.querySelector('[role=dialog] img').naturalWidth > 0")
-        out["first_invoice"] = dlg.locator(".u2-paydlg__sub").inner_text()
-        dlg.get_by_role("button", name="International Card").click()
+        out["first_invoice"] = dlg.locator(".u2-sheet__subtitle").inner_text()
+        dlg.get_by_role("button", name="International card").click()
         with s.page.context.expect_page() as stripe:
             dlg.get_by_role("button", name="Continue").click()
         out["card_href"] = stripe.value.url
         stripe.value.close()
         s.page.get_by_role("button", name="Pay online").first.click()
-        dlg.wait_for(); dlg.get_by_role("button", name="QR Code").click(); qr = dlg.get_by_alt_text("UPI QR code"); qr.wait_for()
+        dlg.wait_for(); dlg.get_by_role("button", name="QR code").click(); qr = dlg.get_by_alt_text("UPI QR code"); qr.wait_for()
         out["qr_inside"] = qr.evaluate("e => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; }")
         s.page.screenshot(path=f"snapshots/pay_online_{width}.png")
         s.page.keyboard.press("Escape"); dlg.wait_for(state="hidden")
         s.page.get_by_role("button", name="Pay online").nth(1).click()
         dlg = s.page.get_by_role("dialog"); dlg.wait_for(); dlg.get_by_role("button", name="Pay by card (USD)").wait_for()
-        out["usd_invoice"] = dlg.locator(".u2-paydlg__sub").inner_text()
+        out["usd_invoice"] = dlg.locator(".u2-sheet__subtitle").inner_text()
         out["usd_qr"] = dlg.get_by_alt_text("UPI QR code").count()
         with s.page.context.expect_page() as stripe:
             dlg.get_by_role("button", name="Continue").click()
@@ -62,7 +62,7 @@ if __name__ == "__main__":
     bad = []
     for w in (1280, 390):
         o = run(w); print(w, o)
-        ok = (o["pay_buttons"] == 2 and "Amount" in o["first_invoice"] and o["upi_id"] == 1 and "buy.stripe.com/intl" in o["card_href"] and "client_reference_id=" in o["card_href"] and o["qr_inside"]
-              and "$" in o["usd_invoice"] and o["usd_qr"] == 0 and "buy.stripe.com/usd" in o["usd_href"] and o["hscroll"] == 0 and o["errors"] == [])
+        ok = (o["pay_buttons"] == 2 and "INR" in o["first_invoice"] and o["upi_id"] == 1 and "buy.stripe.com/intl" in o["card_href"] and "client_reference_id=" in o["card_href"] and o["qr_inside"]
+              and "USD" in o["usd_invoice"] and o["usd_qr"] == 0 and "buy.stripe.com/usd" in o["usd_href"] and o["hscroll"] == 0 and o["errors"] == [])
         if not ok: bad.append(w)
     print("PASS" if not bad else f"FAIL {bad}"); sys.exit(1 if bad else 0)

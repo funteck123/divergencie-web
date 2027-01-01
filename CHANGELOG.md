@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file. See [commit
 ## [Unreleased]
 
 ### Changed
+- Pay online (TKT-0623): the app's own colours and buttons, no icons; Copy beside the UPI ID; Continue and Need help on one row.
 - Invoices on a phone (TKT-0622): Total Due is left out when it repeats Amount Due.
 - Pay online is rebuilt to the owner's reference: dark header, method cards with icons, UPI ID panel with Copy and a Copied note, Continue and Need Help.
 - Phone (TKT-0621): My Schedule takes fewer rows; Upcoming, Filter and Group by share one row.
