@@ -95,7 +95,7 @@ export function TrialPortal({ user }: { user: SessionUser }) {
         <TrialList trials={data.trialItems} slots={slots.data} withTz onFeedback={async (id, fb) => { await apiFetch("/api/trial-feedback", { method: "POST", body: { trialId: id, feedback: fb } }); await reload(); }} emptyText="No trial requested yet. Request one below." />
       </Card>
       <RequestBox title="Request a Trial" intro="Pick the service you'd like to trial. No need to choose a time. A slot will be assigned once your request is approved." services={eligible} requested={requested} ariaLabel="Service" buttonLabel="Request Trial" onRequest={async (serviceId) => { await apiFetch("/api/schedule/pick", { method: "POST", body: { serviceId, userId: user.UserID, type: "Trial" } }); await reload(); }} />
-      <BillsCard kind="invoice" title="My Invoices" bills={data.invoices} services={data.services ?? []} currency={data.user.Currency || "INR"} compact onMarkUnpaid={actions.markUnpaid} onConfirmPaid={actions.confirmPaid} />
+      <BillsCard kind="invoice" studentName={data.user.Name} title="My Invoices" bills={data.invoices} services={data.services ?? []} currency={data.user.Currency || "INR"} compact onMarkUnpaid={actions.markUnpaid} onConfirmPaid={actions.confirmPaid} />
     </div>
   );
 }

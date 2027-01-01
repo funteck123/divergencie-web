@@ -52,7 +52,7 @@ export function RolePortal({ role, user }: { role: PortalRole; user: SessionUser
         onChanged={() => void reload()}
       /></div>
       {student ? (
-        <div data-tour="invoices"><BillsCard kind="invoice" title="My Invoices" bills={data.invoices} services={allServices} currency={u.Currency || "INR"} email={u.Email} onMarkUnpaid={actions.markUnpaid} onConfirmPaid={actions.confirmPaid} /></div>
+        <div data-tour="invoices"><BillsCard kind="invoice" studentName={u.Name} title="My Invoices" bills={data.invoices} services={allServices} currency={u.Currency || "INR"} email={u.Email} onMarkUnpaid={actions.markUnpaid} onConfirmPaid={actions.confirmPaid} /></div>
       ) : (
         <BillsCard kind="paycheck" title="My Paychecks" bills={data.paychecks} services={allServices} currency={u.Currency || "INR"} onMarkReceived={actions.markReceived} onMarkNotReceived={actions.markNotReceived} />
       )}

@@ -21,6 +21,8 @@ export interface BillsCardProps {
   services: readonly ServiceRecord[];
   currency: string;
   email?: string;
+  /** Whose bills these are, for the overview in Pay online. */
+  studentName?: string;
   /** Trial candidates see a shorter table (status badge, no hours, no service list). */
   compact?: boolean;
   onMarkUnpaid?: (id: string) => Promise<void>;
@@ -32,7 +34,7 @@ export interface BillsCardProps {
 }
 
 /** The person's own invoices (pay online, proof of payment, PDF) or paychecks (mark received, PDF). Drafts are never shown. */
-export function BillsCard({ kind, title, bills, services, currency, email, compact, onMarkUnpaid, onConfirmPaid, onMarkReceived, onMarkNotReceived }: BillsCardProps) {
+export function BillsCard({ kind, title, bills, services, currency, email, studentName, compact, onMarkUnpaid, onConfirmPaid, onMarkReceived, onMarkNotReceived }: BillsCardProps) {
   const [q, setQ] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   const [toolsSlot, setToolsSlot] = useState<HTMLElement | null>(null);
@@ -74,7 +76,12 @@ export function BillsCard({ kind, title, bills, services, currency, email, compa
         const canPay = kind === "invoice" && !(b as Record<string, unknown>)[flag] && b.Status === "Sent";
         return (
           <span className="u2-rowactions">
-            {canPay && <PayOnline invoiceId={idOf(b)} currency={b.Currency || "INR"} amount={Number(amountDueInOwnCurrency(b))} email={email} />}
+            {canPay && <PayOnline invoiceId={idOf(b)} currency={b.Currency || "INR"} amount={Number(amountDueInOwnCurrency(b))} email={email} overview={[
+              ...(studentName ? ([["Student Name", studentName]] as [string, string][]) : []),
+              ["Course", billServiceNames(b, services).join(", ")],
+              ["Month(s)", new Date(Number(b.Year), Number(b.Month) - 1).toLocaleString("en-GB", { month: "long", year: "numeric" })],
+              ["Total due", `${b.Currency || "INR"} ${Number(amountDueInOwnCurrency(b)).toFixed(2)}${(b.Currency || "INR") !== "INR" && b.INRDue != null ? ` (INR ${Number(b.INRDue).toFixed(2)})` : ""}`],
+            ]} />}
             {compact && b.Status === "Sent" && <InvoicePaid invoice={b} onMarkUnpaid={onMarkUnpaid!} onConfirmPaid={onConfirmPaid!} />}
             {!compact && <LinkButton href={kind === "invoice" ? `/api/invoices/pdf?invoiceId=${idOf(b)}` : `/api/paychecks/pdf?paycheckId=${idOf(b)}`} download>PDF</LinkButton>}
           </span>

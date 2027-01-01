@@ -17,7 +17,7 @@ export interface PayMethod { kind: "upi" | "stripe"; label: string; upiId?: stri
 type Way = "id" | "qr" | "card";
 
 /** TKT-0475: one Pay button per unpaid invoice. It opens the ways to pay in that invoice's own currency: UPI ID or QR for INR, a card link for every currency. */
-export function PayOnline({ invoiceId, currency, amount, email }: { invoiceId: string; currency: string; amount: number; email?: string }) {
+export function PayOnline({ invoiceId, currency, amount, email, overview }: { invoiceId: string; currency: string; amount: number; email?: string; /** the lines of the fee message: name, course, month, total */ overview: readonly [string, string][] }) {
   const [open, setOpen] = useState(false);
   const [chosen, setChosen] = useState<Way>("id");
   const [help, setHelp] = useState(false);
@@ -50,6 +50,12 @@ export function PayOnline({ invoiceId, currency, amount, email }: { invoiceId: s
         {methods.isError && <p role="alert" className="u2-error">Could not load the payment methods. Close this and try again.</p>}
         {methods.data && (
           <div className="u2-rows">
+            {/* the same parts, in the same order and words, as the fee message staff send on WhatsApp */}
+            <div>
+              {overview.map(([label, value]) => (
+                <div key={label} className="u2-cardrow"><span className="u2-muted">{label}</span><span>{value}</span></div>
+              ))}
+            </div>
             <div className="u2-rows" role="group" aria-label="Payment method">
               {upi && choice("id", "UPI ID (GPay)")}
               {upi && choice("qr", "QR code")}
@@ -58,6 +64,7 @@ export function PayOnline({ invoiceId, currency, amount, email }: { invoiceId: s
 
             {way === "id" && upi && (
               <div className="u2-pay">
+                <strong className="u2-strong">CHECK ACCOUNT DETAILS:</strong>
                 <span className="u2-muted">GPAY / UPI ID</span>
                 <span className="u2-pay__idrow">
                   <strong className="u2-pay__id">{upi.upiId}</strong>
@@ -75,7 +82,7 @@ export function PayOnline({ invoiceId, currency, amount, email }: { invoiceId: s
             )}
             {way === "card" && <p className="u2-muted">Continue opens Stripe&apos;s card page in a new tab.</p>}
 
-            <p className="u2-muted">DivergenCIE never sees your card or PIN.</p>
+            <p className="u2-muted">Make sure to email the receipt to the team via the official address: finance@divergencie.co.uk. Thank you! ✨</p>
           </div>
         )}
         <div className="u2-pay__actions">

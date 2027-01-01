@@ -67,7 +67,7 @@ function ChildSection({ child, data, parent, actions, onChanged }: { child: Chil
       <Card title={`Attendance: ${student?.Name ?? ""}`}>
         <DataTable caption="Attendance" rows={child.attendance} columns={cols} rowKey={(a) => a.AttendanceID} emptyText="No attendance logged." />
       </Card>
-      <BillsCard kind="invoice" title={`Invoices: ${student?.Name ?? ""}`} bills={child.invoices} services={data.services ?? []} currency={student?.Currency || "INR"} onMarkUnpaid={actions.markUnpaid} onConfirmPaid={actions.confirmPaid} />
+      <BillsCard kind="invoice" title={`Invoices: ${student?.Name ?? ""}`} studentName={student?.Name} bills={child.invoices} services={data.services ?? []} currency={student?.Currency || "INR"} onMarkUnpaid={actions.markUnpaid} onConfirmPaid={actions.confirmPaid} />
     </>
   );
 }
