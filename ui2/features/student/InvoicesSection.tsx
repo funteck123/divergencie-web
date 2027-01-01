@@ -1,5 +1,6 @@
 "use client";
 
+import { GuideButton } from "@/ui2/features/guides/GuideButton";
 import { useState } from "react";
 import { PeekBox } from "@/ui2/components/DataTable";
 import { amountDueInOwnCurrency } from "@/lib/billing";
@@ -32,7 +33,7 @@ export function InvoicesSection({ bills, services, currency, email, studentName,
 
   return (
     <section className="stu-card" data-tour="invoices" aria-label="My Invoices">
-      <h2>My Invoices</h2>
+      <div className="stu-head"><h2>My Invoices</h2><GuideButton guide="payment" title="How to pay your invoice" /></div>
       {periods.size === 0 ? <p className="u2-muted">No invoices yet.</p> : (
         <PeekBox count={1.5}>
           <div className="stu-list">

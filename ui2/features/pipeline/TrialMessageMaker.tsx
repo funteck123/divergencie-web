@@ -1,5 +1,6 @@
 "use client";
 
+import { GuideButton } from "@/ui2/features/guides/GuideButton";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button, LinkButton } from "@/ui2/components/Button";
@@ -26,6 +27,7 @@ export function TrialMessageMaker() {
   return (
     <>
       <Button size="sm" variant="primary" onClick={() => setOpen(true)}>Trial message</Button>
+      <GuideButton guide="trial-message" title="Making the trial message" />
       {open && <MakerSheet onClose={() => setOpen(false)} />}
     </>
   );

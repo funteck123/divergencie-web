@@ -1,5 +1,6 @@
 "use client";
 
+import { GuideButton } from "@/ui2/features/guides/GuideButton";
 import { useState } from "react";
 import { amountDueInOwnCurrency } from "@/lib/billing";
 import { formatDate } from "@/lib/formatDate";
@@ -80,7 +81,7 @@ export function InvoicesSection({ bills, services, currency, email, studentName,
 
   return (
     <section className="u2-box" data-tour="invoices" aria-label="My Invoices">
-      <div className="u2-toolbar"><h2>My Invoices</h2></div>
+      <div className="u2-toolbar"><h2>My Invoices</h2><GuideButton guide="payment" title="How to pay your invoice" /></div>
       {all.length === 0 ? <p className="u2-muted">No invoices yet.</p> : (
         <>
           <div className="u2-toolbar u2-schedbar">

@@ -1,0 +1,6 @@
+/* Specificity lift: see DESIGN_RULES.md ("CSS specificity lift"). */
+:not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#) {
+  .u2-guidebtn { margin-inline-start: auto; padding-inline: var(--u2-space-2); font-size: var(--u2-text-xs); color: var(--u2-color-text-muted); }
+  button + .u2-guidebtn { margin-inline-start: var(--u2-space-2); }
+  .u2-guidevideo { width: 100%; max-height: 75dvh; border-radius: var(--u2-radius); }
+}

@@ -1,5 +1,6 @@
 "use client";
 
+import { GuideButton } from "@/ui2/features/guides/GuideButton";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { parseAsString, useQueryState } from "nuqs";
 import { useEnrollments } from "@/ui2/queries/enrollments";
@@ -50,7 +51,7 @@ export function BillingView() {
 
   return (
     <section className="u2-accounts">
-      <h1>Billing</h1>
+      <div className="u2-toolbar"><h1>Billing</h1><GuideButton guide="payment" title="How to pay your invoice" /></div>
       <div className="u2-bill-tabs">
         <div className="u2-seg" role="tablist" aria-label="Billing section">
           {SECTIONS.map((s) => (

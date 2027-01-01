@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file. See [commit
 
 ## [Unreleased]
 
+- Guide videos: a small "Guide" button on My Invoices and Billing (paying an invoice) and beside Trial message (staff); videos are served from the private dataset to signed-in people.
+
 ### Changed
 - Students now get the redesigned page at /student; /v2/student and /dashboard/student send them there. /v3-dev/student is an admin-only trial copy, reached by viewing as a student. No public address carries a version number any more: /v2/... addresses send you to the same page at its plain name.
 - Phones: Cancel, Esc or a click outside asks before discarding a ticket that has a picture or text in it; the enrollments table no longer scrolls past its edge; no page draws a browser scrollbar any more, and a thin thumb shows while anything scrolls, up and down or sideways; the service name in My Enrollments is cut short and slides under the mouse; tables wider than the screen glide sideways while the mouse rests near an edge, and student account columns show in full; the schedule list (two and a half cards), invoices (one and a half) and paychecks (two and a half) scroll in a box of their own.
