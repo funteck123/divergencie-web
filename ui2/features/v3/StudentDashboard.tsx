@@ -40,7 +40,7 @@ export function StudentDashboard({ user }: { user: SessionUser }) {
           <EnrollmentsCard services={services} labels={data.facilitatorLabels} />
           <ResourcesCard services={services} user={data.user} showExternalTools />
           <GuidesCard guides={data.guides} />
-          <ScheduleCard viewMenu user={{ UserID: user.UserID, Name: user.Name, UserType: "Student", Timezone: data.user.Timezone }} services={services} scheduleItems={data.scheduleItems ?? []} attendance={data.attendanceItems ?? []} rescheduleRequests={data.rescheduleRequests ?? []} showDay fixedList onChanged={() => void reload()} />
+          <ScheduleCard viewMenu listRows={4.5} user={{ UserID: user.UserID, Name: user.Name, UserType: "Student", Timezone: data.user.Timezone }} services={services} scheduleItems={data.scheduleItems ?? []} attendance={data.attendanceItems ?? []} rescheduleRequests={data.rescheduleRequests ?? []} showDay fixedList onChanged={() => void reload()} />
           <InvoicesSection bills={data.invoices} services={data.services ?? []} currency={data.user.Currency || "INR"} email={data.user.Email} studentName={data.user.Name} onMarkUnpaid={actions.markUnpaid} onConfirmPaid={actions.confirmPaid} />
         </>
       )}

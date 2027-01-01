@@ -4,7 +4,12 @@
   .u2-pay { display: flex; flex-direction: column; align-items: center; gap: var(--u2-space-2); padding: var(--u2-space-4) var(--u2-space-3); border: 1px solid var(--u2-color-border); border-radius: var(--u2-radius); }
   .u2-pay__idrow { display: flex; align-items: center; justify-content: center; gap: var(--u2-space-3); flex-wrap: wrap; max-width: 100%; }
   .u2-pay__id { font-size: var(--u2-text-xl); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; user-select: all; }
-  .u2-pay__qr { width: 240px; max-width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; }
+  .u2-pay__qr { width: min(240px, 28dvh); max-width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; }
+  .u2-pay__ways { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--u2-space-2); }
+  .u2-pay__ways > * { min-width: 0; padding-inline: var(--u2-space-1); font-size: var(--u2-text-xs); white-space: normal; }
+  .u2-pay__foot { display: grid; gap: var(--u2-space-2); width: 100%; font-size: var(--u2-text-sm); }
+  .u2-pay__foot p { margin: 0; }
+  @media (max-width: 767px) { .u2-pay__foot .u2-pay__actions { padding-inline-start: var(--u2-space-8); } } /* the floating camera button sits in this corner */
   .u2-pay__actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; gap: var(--u2-space-2); }
   /* A group inside a portal card: a divider and the same left edge as the card's own content, no second box (the card stays the only box). */
   .u2-subsection { display: grid; align-content: start; gap: var(--u2-space-3); padding-top: var(--u2-space-4); border-top: 1px solid var(--u2-color-border); }

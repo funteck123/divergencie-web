@@ -90,7 +90,7 @@ export function InvoicesSection({ bills, services, currency, email, studentName,
             </div>
             <input type="search" className="u2-search u2-search--end" placeholder="Search invoice…" aria-label="Search invoices" value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
-          <DataTable toolsInto={toolsSlot} caption="My invoices" rows={rows} columns={cols} rowKey={(b) => String(b.InvoiceID)} initialSort={{ id: "period", dir: "desc" }} initialGroup="period" peek={1.5}
+          <DataTable toolsInto={toolsSlot} caption="My invoices" rows={rows} columns={cols} rowKey={(b) => String(b.InvoiceID)} initialSort={{ id: "period", dir: "desc" }} initialGroup="period" peek={1.5} keepTools
             emptyText="No matches."
             card={(b) => (
               <div className="v3-item">

@@ -39,13 +39,23 @@ export function PayOnline({ invoiceId, currency, amount, email, overview }: { in
   }
 
   const choice = (id: Way, label: string) => (
-    <Button variant={way === id ? "secondary" : "ghost"} aria-pressed={way === id} onClick={() => setChosen(id)}>{label}</Button>
+    <Button size="sm" variant={way === id ? "secondary" : "ghost"} aria-pressed={way === id} onClick={() => setChosen(id)}>{label}</Button>
   );
 
   return (
     <>
       <Button size="sm" variant="ghost" onClick={() => { setChosen("id"); setOpen(true); }}>Pay online</Button>
-      <Sheet open={open} onOpenChange={setOpen} title="Pay online" subtitle={`${invoiceId}: ${currency} ${amount.toFixed(2)}`}>
+      <Sheet open={open} onOpenChange={setOpen} title="Pay online" subtitle={`${invoiceId}: ${currency} ${amount.toFixed(2)}`}
+        footer={
+          /* TKT-0645: the receipt note and the two buttons stay at the bottom whatever is shown above */
+          <div className="u2-pay__foot">
+            {methods.data && <p className="u2-muted">Make sure to email the receipt to the team via the official address: finance@divergencie.co.uk. Thank you! ✨</p>}
+            <div className="u2-pay__actions">
+              {methods.data && <Button variant="primary" onClick={proceed}>Continue</Button>}
+              <Button variant="ghost" onClick={() => { setOpen(false); setHelp(true); }}>Need help?</Button>
+            </div>
+          </div>
+        }>
         {methods.isPending && <Skeleton height={200} label="Loading payment methods" />}
         {methods.isError && <p role="alert" className="u2-error">Could not load the payment methods. Close this and try again.</p>}
         {methods.data && (
@@ -56,7 +66,7 @@ export function PayOnline({ invoiceId, currency, amount, email, overview }: { in
                 <div key={label} className="u2-cardrow"><span className="u2-muted">{label}</span><span>{value}</span></div>
               ))}
             </div>
-            <div className="u2-rows" role="group" aria-label="Payment method">
+            <div className="u2-pay__ways" role="group" aria-label="Payment method">
               {upi && choice("id", "UPI ID (GPay)")}
               {upi && choice("qr", "QR code")}
               {card && choice("card", upi ? "International card" : card.label)}
@@ -81,14 +91,8 @@ export function PayOnline({ invoiceId, currency, amount, email, overview }: { in
               </div>
             )}
             {way === "card" && <p className="u2-muted">Continue opens Stripe&apos;s card page in a new tab.</p>}
-
-            <p className="u2-muted">Make sure to email the receipt to the team via the official address: finance@divergencie.co.uk. Thank you! ✨</p>
           </div>
         )}
-        <div className="u2-pay__actions">
-          {methods.data && <Button variant="primary" onClick={proceed}>Continue</Button>}
-          <Button variant="ghost" onClick={() => { setOpen(false); setHelp(true); }}>Need help?</Button>
-        </div>
       </Sheet>
       {help && <ReportIssueDialog open={help} onOpenChange={setHelp} />}
     </>

@@ -48,6 +48,8 @@ export interface ScheduleCardProps {
   fixedList?: boolean;
   /** One "Change view" button that opens like Group by, in place of the row of view buttons. */
   viewMenu?: boolean;
+  /** How many rows of the List view show before it scrolls. */
+  listRows?: number;
   onChanged: () => void;
 }
 
@@ -55,7 +57,7 @@ const RANGES: { value: Range; label: string }[] = [{ value: "upcoming", label: "
 const VIEWS: { id: View; label: string }[] = [{ id: "weekly", label: "Weekly" }, { id: "calendar", label: "Calendar" }, { id: "list", label: "List" }, { id: "image", label: "Schedule Image" }];
 
 /** "My Schedule": weekly slots, month calendar, a list with attendance and reschedule, and the schedule image. */
-export function ScheduleCard({ user, services, scheduleItems, attendance, rescheduleRequests, subject, readOnly = false, rangeMode = "select", attendanceMode = "panel", showImage = true, showDay = false, ownTimezone = true, fixedList = false, viewMenu = false, onChanged }: ScheduleCardProps) {
+export function ScheduleCard({ user, services, scheduleItems, attendance, rescheduleRequests, subject, readOnly = false, rangeMode = "select", attendanceMode = "panel", showImage = true, showDay = false, ownTimezone = true, fixedList = false, viewMenu = false, listRows = 2.5, onChanged }: ScheduleCardProps) {
   const [view, setView] = useState<View>("calendar");
   const defaultView = useDefaultView(`schedule-${user.UserType}`, view, "calendar", (v) => setView(v as View)); // TKT-0470
   const [range, setRange] = useState<Range>("upcoming");
@@ -190,7 +192,7 @@ export function ScheduleCard({ user, services, scheduleItems, attendance, resche
           renderExpanded={attendanceMode === "panel" && !readOnly ? (id, s) => <SessionAttendance scheduleId={id} duration={s.Duration} viewerUserId={user.UserID} viewerType={user.UserType} onLogged={onChanged} /> : undefined}
         />
       ) : (
-        <DataTable toolsInto={toolsSlot} caption="Schedule" peek={2.5} peekTable={fixedList} rows={rows} columns={cols} rowKey={(s) => s.ScheduleID} initialSort={{ id: "date", dir: "asc" }} emptyText={scheduleItems.length === 0 ? "No sessions yet. Ask Management to enroll you in a Service." : q.trim() ? "No matches." : rangeMode === "select" ? "No upcoming sessions. Try a wider date range above." : 'No upcoming sessions. Tick "Past" to see history.'} />
+        <DataTable toolsInto={toolsSlot} caption="Schedule" keepTools={viewMenu} peek={listRows} peekTable={fixedList} rows={rows} columns={cols} rowKey={(s) => s.ScheduleID} initialSort={{ id: "date", dir: "asc" }} emptyText={scheduleItems.length === 0 ? "No sessions yet. Ask Management to enroll you in a Service." : q.trim() ? "No matches." : rangeMode === "select" ? "No upcoming sessions. Try a wider date range above." : 'No upcoming sessions. Tick "Past" to see history.'} />
       )}
 
       <Sheet open={!!open} onOpenChange={(o) => !o && setOpenId(null)} title="Attendance" subtitle={open ? `${open.ServiceName} · ${formatDate(open.Date) as string}` : undefined} wide>

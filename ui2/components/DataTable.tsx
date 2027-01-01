@@ -67,6 +67,8 @@ export interface DataTableProps<T> {
   peek?: number;
   /** The table on wide screens is held to `peek` rows too, not only the cards. */
   peekTable?: boolean;
+  /** The page filters `rows` itself (a search box): Filter and Group by stay put when nothing, or one row, matches. */
+  keepTools?: boolean;
 }
 
 /**
@@ -198,7 +200,7 @@ function fitPeek(box: HTMLElement, table: HTMLTableElement, count: number) {
  * growing the table; the header stays pinned; sorting is by a typed accessor (blanks last, numbers numeric).
  * Rows are memoised so a keystroke in a filter re-renders only what changed.
  */
-export function DataTable<T>({ rows, columns, rowKey, caption, initialSort, loading, emptyText = "Nothing to show.", card, selected, onSelectedChange, activeKey, toolbarEnd, toolsInto, makeDefaultGroup = true, onGrouping, nest, initialGroup, peek, peekTable }: DataTableProps<T>) {
+export function DataTable<T>({ rows, columns, rowKey, caption, initialSort, loading, emptyText = "Nothing to show.", card, selected, onSelectedChange, activeKey, toolbarEnd, toolsInto, makeDefaultGroup = true, onGrouping, nest, initialGroup, peek, peekTable, keepTools }: DataTableProps<T>) {
   const [sort, setSort] = useState(initialSort ?? null);
   const phone = useMediaQuery("(max-width: 767px)");
 
@@ -250,8 +252,9 @@ export function DataTable<T>({ rows, columns, rowKey, caption, initialSort, load
   const grouping = levels.join(",");
   useEffect(() => { onGrouping?.(grouping); }, [grouping, onGrouping]);
   const groups = useMemo(() => (levels.length ? groupTree(sorted, levels.map((l) => getters[l] as (r: T) => Cell), 0, "", levels.map((l) => (sort && sort.id === l ? sort.dir : "asc"))) : null), [sorted, levels, getters, sort]);
-  // TKT-0599: Expand all / Collapse all, every group at every level
+  // TKT-0599: one button that opens every group at every level, or closes them all when all are open
   const allGroupPaths = useMemo(() => { const out: string[] = []; const walk = (nodes: readonly GroupNode<T>[]) => { for (const n of nodes) { out.push(n.path); if (n.children) walk(n.children); } }; if (groups) walk(groups); return out; }, [groups]);
+  const allOpen = allGroupPaths.length > 0 && allGroupPaths.every((p) => flipped.has(p));
   const groupOpen = (key: string) => flipped.has(key); // TKT-0431: every group starts closed; `flipped` holds the ones the person opened
   const flipGroup = (key: string) => setFlipped((f) => { const n = new Set(f); if (n.has(key)) n.delete(key); else n.add(key); return n; });
   const nesting = nest && !levels.includes(nest.column) ? nest : null;
@@ -316,13 +319,15 @@ export function DataTable<T>({ rows, columns, rowKey, caption, initialSort, load
     );
   }
   const groupLabel = (level: number, key: string) => { const c = columns.find((x) => x.id === levels[level]); return `${c?.header}: ${c?.valueLabel?.(key) ?? readableKey(key)}`; };
-  const tools = toolColumns.length > 0 && rows.length > 1 ? (
+  const tools = toolColumns.length > 0 && (keepTools || rows.length > 1) ? (
     <TableTools caption={caption} columns={toolColumns} rows={rows} filters={filters} onFilters={setFilters} group={grouping} onGroup={(id) => { setGroupChoice({ caption, id }); setFlipped(new Set()); }} shown={sorted.length}
       defaultGroup={defaultGroup} onMakeDefault={makeDefaultGroup ? () => { writeGroupDefault(window.localStorage, caption, grouping); pushPreference(groupDefaultKey(caption), grouping); setDefaultVersion((v) => v + 1); } : undefined}
-      end={allGroupPaths.length > 0 ? (
+      end={allGroupPaths.length > 0 || (keepTools && grouping) ? (
         <>
-          <Button size="sm" variant="ghost" onClick={() => setFlipped(new Set(allGroupPaths))} disabled={allGroupPaths.every((p) => flipped.has(p))}>Expand all</Button>
-          <Button size="sm" variant="ghost" onClick={() => setFlipped(new Set())} disabled={flipped.size === 0}>Collapse all</Button>
+          <Button size="sm" variant="ghost" disabled={allGroupPaths.length === 0} onClick={() => setFlipped(new Set(allOpen ? [] : allGroupPaths))}>
+            {/* both words are laid on top of each other, so the button keeps one width */}
+            <span className="u2-swap"><span data-off={allOpen || undefined}>Expand all</span><span data-off={!allOpen || undefined}>Collapse all</span></span>
+          </Button>
           {toolbarEnd}
         </>
       ) : toolbarEnd} />
