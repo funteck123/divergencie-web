@@ -59,4 +59,5 @@
   .v3-infofoot { display: flex; justify-content: flex-end; }
   .v3 .v3-id { margin-inline-start: var(--u2-space-3); white-space: nowrap; } /* TKT-0644: clear of the name */
   .v3 .u2-group + .u2-group { margin-top: 0; } /* a group heading must not sit on top of the open card above it */
+  @media (max-width: 767px) { .v3 [aria-label="My Invoices"] .u2-schedbar button:has(.u2-swap) { display: none; } } /* TKT-0646: on a phone the periods are opened by tapping them; search moves up */
 }
