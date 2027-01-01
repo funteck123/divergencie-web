@@ -22,6 +22,8 @@ export function Sessions({ service, labels }: { service: Pick<EnrolledService, "
               <li key={`${s.when}-${i}`} className="u2-sessions__chip">
                 <span>{shortDay(s.when)}</span>
                 <span className="u2-sessions__hours">{s.hours}</span>
+                {/* the trial page on phones names the teacher beside every time (TKT-0638); hidden elsewhere, and from screen readers, who get it once below */}
+                {g.facilitator && <span className="u2-sessions__each" aria-hidden="true">{shown(g.facilitator, labels)}</span>}
               </li>
             ))}
           </ul>
