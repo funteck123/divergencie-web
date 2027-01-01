@@ -67,9 +67,9 @@ export function PayOnline({ invoiceId, currency, amount, email, overview }: { in
               ))}
             </div>
             <div className="u2-pay__ways" role="group" aria-label="Payment method">
-              {upi && choice("id", "UPI ID (GPay)")}
-              {upi && choice("qr", "QR code")}
-              {card && choice("card", upi ? "International card" : card.label)}
+              {upi && choice("id", "UPI ID (GPAY)")}
+              {upi && choice("qr", "QR (GPAY)")}
+              {card && choice("card", "Debit/Credit Card")}
             </div>
 
             {way === "id" && upi && (
@@ -90,7 +90,7 @@ export function PayOnline({ invoiceId, currency, amount, email, overview }: { in
                 <span className="u2-muted">Scan with any UPI app. The amount is filled in.</span>
               </div>
             )}
-            {way === "card" && <p className="u2-muted">Continue opens Stripe&apos;s card page in a new tab.</p>}
+            {way === "card" && <p className="u2-muted">Continue opens the card page in a new tab.</p>}
           </div>
         )}
       </Sheet>

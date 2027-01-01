@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file. See [commit
 
 ## [Unreleased]
 
+- Payment choices are named UPI ID (GPAY), QR (GPAY) and Debit/Credit Card.
+
 - Guide videos: a small "Guide" button on My Invoices and Billing (paying an invoice) and beside Trial message (staff); videos are served from the private dataset to signed-in people.
 
 ### Changed
