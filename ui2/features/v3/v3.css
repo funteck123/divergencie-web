@@ -4,21 +4,33 @@
   .v3-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--u2-space-2); }
   .v3-card h2 { margin: 0; font-size: var(--u2-text-lg); font-weight: var(--u2-weight-bold); }
   .v3-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--u2-space-2); }
-  .v3-facts { display: grid; grid-template-columns: auto auto auto minmax(0, 1fr); gap: var(--u2-space-2) var(--u2-space-4); margin: 0; padding-top: var(--u2-space-2); border-top: 1px solid var(--u2-color-border); }
-  .v3-facts div, .v3-more div { min-width: 0; }
-  .v3-foot { display: flex; align-items: center; flex-wrap: wrap; gap: var(--u2-space-2) var(--u2-space-4); }
-  .v3-foot > .v3-more { flex-basis: 100%; }
-  .v3 .v3-foot > button { margin-left: auto; }
-  .v3-region { display: flex; flex-wrap: wrap; gap: var(--u2-space-4); margin: 0; }
-  .v3-region dt { font-size: var(--u2-text-xs); color: var(--u2-color-text-muted); }
-  .v3-region dd { margin: 0; font-size: var(--u2-text-sm); }
-  /* the links and the status are one size, 20% under a normal control (owner, 1 Jan 2027) */
   .v3-infohead { display: flex; flex-wrap: wrap; align-items: center; gap: var(--u2-space-1); }
   .v3-infohead h2 { margin-right: auto; }
-  .v3 .v3-infohead > :not(h2) { display: inline-flex; align-items: center; min-height: var(--u2-control-h); margin: 0; font-size: var(--u2-text-xs); zoom: 0.8; }
-  .v3-facts dt, .v3-more dt { font-size: var(--u2-text-xs); color: var(--u2-color-text-muted); }
-  .v3-facts dd, .v3-more dd { margin: 0; font-size: var(--u2-text-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .v3-more { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--u2-space-2); margin: 0; }
+  /* one size for the links, the status and "More details", that of the DC Classroom button (TKT-0636) */
+  .v3 .v3-infohead > :not(h2), .v3 .v3-sheet > button { display: inline-flex; align-items: center; justify-content: center; min-height: var(--u2-control-h); margin: 0; font-size: var(--u2-text-sm); }
+  .v3 .v3-infohead > :not(h2) { padding-inline: var(--u2-space-2); }
+  /* the facts: one grid, so that what lines up in one row lines up in the next (TKT-0634, TKT-0635) */
+  .v3-sheet { display: grid; grid-template-columns: auto auto auto minmax(0, 1fr); align-items: start; gap: var(--u2-space-2); padding-top: var(--u2-space-2); border-top: 1px solid var(--u2-color-border); }
+  .v3-sheet__list { display: contents; }
+  .v3-f { min-width: 0; }
+  .v3-f dt { font-size: var(--u2-text-xs); color: var(--u2-color-text-muted); }
+  .v3-f dd { margin: 0; font-size: var(--u2-text-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .v3-f--tz { grid-column: 1; }
+  .v3-f--location { grid-column: 1; }
+  .v3-f--wa { grid-column: 2 / -1; }
+  .v3-f--parent { grid-column: 1 / -1; }
+  .v3 .v3-sheet > button { grid-row: 2; grid-column: 3 / -1; justify-self: end; align-self: center; }
+  .v3 .v3-sheet--open > button { grid-row: auto; grid-column: 1 / -1; }
+  @media (max-width: 767px) { .v3-infohead { margin-bottom: var(--u2-space-3); } }
+  @media (max-width: 420px) { .v3-infohead { justify-content: flex-end; } .v3-infohead h2 { flex-basis: 100%; } }
+  @media (min-width: 768px) {
+    .v3-sheet { grid-template-columns: auto auto auto auto minmax(0, 1fr); column-gap: var(--u2-space-6); }
+    .v3-f--wa { grid-row: 1; grid-column: 5; }
+    .v3-f--location { grid-row: 2; grid-column: 4; }
+    .v3-f--parent { grid-row: 2; grid-column: 5; }
+    .v3 .v3-sheet > button { grid-column: 3 / -1; }
+    .v3 .v3-sheet--open > button { grid-column: 1 / -1; }
+  }
   .v3-pills { display: flex; flex-wrap: wrap; gap: var(--u2-space-2); }
   .v3-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--u2-space-2); }
   .v3 .v3-item { display: grid; gap: var(--u2-space-1); font-size: var(--u2-text-sm); box-shadow: none; }
