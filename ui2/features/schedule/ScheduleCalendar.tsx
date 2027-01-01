@@ -24,6 +24,8 @@ const VISIBLE_PER_CELL = 3;
 const fmt = (y: number, m: number, d: number) => `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
 
 export interface ScheduleCalendarProps {
+  /** The class popup shows a greyed-out "Open recording" marked "Coming soon", in one row with the other two (the trial student page). */
+  recordingSoon?: boolean;
   scheduleItems: readonly ScheduleItem[];
   attendanceItems: readonly AttendanceItem[];
   /** Quick log from a chip (teacher and student calendars). */
@@ -44,7 +46,7 @@ export interface ScheduleCalendarProps {
 /** Same grey the classic UI uses for a group with no colour of its own (lib/client.js groupGradient). Data colour, not a theme colour. */
 const GROUP_FALLBACK_COLOR = "#6b7280"; // design-lint: allow
 
-export function ScheduleCalendar({ navInto, scheduleItems, attendanceItems, onLogAttendance, readOnly = false, colorByGroup = false, portalColor, renderExpanded, viewerTz }: ScheduleCalendarProps) {
+export function ScheduleCalendar({ navInto, scheduleItems, attendanceItems, onLogAttendance, readOnly = false, colorByGroup = false, portalColor, renderExpanded, viewerTz, recordingSoon = false }: ScheduleCalendarProps) {
   const today = new Date();
   const [year, setYear] = useState(today.getFullYear());
   const [month, setMonth] = useState(today.getMonth());
@@ -205,8 +207,16 @@ export function ScheduleCalendar({ navInto, scheduleItems, attendanceItems, onLo
                 {panelBody(panelItem)}
                 <div className="u2-dialog__actions">
                   {/* TKT-0443: each person has their own whiteboard for this class session; the page opens it, or makes it the first time */}
-                  {reminderBody && <Button variant="secondary" onClick={() => void copyReminder([panelItem], panelItem.Date)}>Copy reminder</Button>}
-                  <LinkButton variant="secondary" href={`/whiteboard.html?${new URLSearchParams({ session: panelItem.ScheduleID, title: `${panelItem.ServiceName} ${panelItem.Date}` })}`}>Open whiteboard</LinkButton>
+                  <div className={recordingSoon ? "u2-dialog__trio" : "u2-dialog__pass"}>
+                    {reminderBody && <Button variant="secondary" onClick={() => void copyReminder([panelItem], panelItem.Date)}>Copy reminder</Button>}
+                    <LinkButton variant="secondary" href={`/whiteboard.html?${new URLSearchParams({ session: panelItem.ScheduleID, title: `${panelItem.ServiceName} ${panelItem.Date}` })}`}>Open whiteboard</LinkButton>
+                    {recordingSoon && (
+                      <>
+                        <span className="u2-dialog__soon">Coming soon</span>
+                        <Button variant="secondary" disabled disabledReason="Recordings are coming soon.">Open recording</Button>
+                      </>
+                    )}
+                  </div>
                   <Dialog.Close asChild>
                     <Button variant="ghost">Close</Button>
                   </Dialog.Close>

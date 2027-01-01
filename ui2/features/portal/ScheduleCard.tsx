@@ -180,6 +180,7 @@ export function ScheduleCard({ user, services, scheduleItems, attendance, resche
         <ScheduleImageView userId={who.UserID} userName={who.Name} />
       ) : view === "calendar" ? (
         <ScheduleCalendar
+          recordingSoon={viewMenu}
           scheduleItems={scheduleItems}
           attendanceItems={attendance}
           readOnly={readOnly}
