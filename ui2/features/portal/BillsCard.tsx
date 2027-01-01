@@ -50,7 +50,8 @@ export function BillsCard({ kind, title, bills, services, currency, email, compa
     ...(compact ? [] : ([{ id: "service", header: "Service", tip: (b: BillRecord) => billServiceNames(b, services).join(", "), cell: (b: BillRecord) => billServiceNames(b, services).join(", ") }, { id: "hours", header: "Attended hrs", width: 90, numeric: true, sortValue: (b: BillRecord) => attendedHours(b), cell: (b: BillRecord) => attendedHours(b) }] satisfies Column<BillRecord>[])),
     { id: "amount", header: "Amount", width: 110, numeric: true, sortValue: (b) => Number(b.Amount), cell: (b) => `${b.Currency || "INR"} ${Number(b.Amount).toFixed(2)}` },
     { id: "due", header: "Amount Due", width: 110, numeric: true, cell: (b) => `${b.Currency || "INR"} ${(amountDueInOwnCurrency(b) as number).toFixed(2)}` },
-    { id: "total", header: `Total Due (${currency})`, width: 130, numeric: true, cell: (b) => (b.ConvertedDue != null ? `${currency} ${Number(b.ConvertedDue).toFixed(2)}` : (b.Currency || "INR") === currency ? `${currency} ${(amountDueInOwnCurrency(b) as number).toFixed(2)}` : "—") },
+    // TKT-0622: on a phone this line is left out when it only repeats Amount Due (same currency)
+    { id: "total", header: `Total Due (${currency})`, width: 130, numeric: true, cell: (b) => (b.ConvertedDue != null && (b.Currency || "INR") !== currency ? `${currency} ${Number(b.ConvertedDue).toFixed(2)}` : (b.Currency || "INR") === currency ? <span className="u2-samedue">{currency} {(b.ConvertedDue != null ? Number(b.ConvertedDue) : (amountDueInOwnCurrency(b) as number)).toFixed(2)}</span> : "—") },
     ...(compact
       ? ([{ id: "status", header: "Status", width: 80, cell: (b: BillRecord) => <Badge kind={b.Status === "Sent" || b.Status === "Paid" ? "success" : "neutral"}>{b.Status}</Badge> }] satisfies Column<BillRecord>[])
       : ([{

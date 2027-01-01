@@ -160,6 +160,7 @@
     .u2 .u2-schedbar > .u2-minw, .u2 .u2-schedbar > .u2-check { order: 1; flex: 1 1 0; min-width: 0; }
     .u2 .u2-toolbar.u2-schedbar:not(.u2-ticketbar) > :has(> .u2-tt:not(.u2-tt--end-only)) { order: 2; flex: 2 1 0; min-width: 0; }
     .u2 .u2-toolbar.u2-schedbar > .u2-search { order: 3; flex: 1 1 100%; max-width: none; }
+    .u2 .u2-cardrow:has(.u2-samedue) { display: none; } /* TKT-0622 */
     .u2 .u2-group__head .u2-muted { flex: none; white-space: nowrap; }
     .u2 .u2-group { margin-bottom: 0; }
     .u2 .u2-group + .u2-group { margin-top: calc(-1 * var(--u2-space-2)); } /* TKT-0618: group rows sit close, as on Services */

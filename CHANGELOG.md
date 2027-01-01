@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file. See [commit
 ## [Unreleased]
 
 ### Changed
+- Invoices on a phone (TKT-0622): Total Due is left out when it repeats Amount Due.
 - Pay online is rebuilt to the owner's reference: dark header, method cards with icons, UPI ID panel with Copy and a Copied note, Continue and Need Help.
 - Phone (TKT-0621): My Schedule takes fewer rows; Upcoming, Filter and Group by share one row.
 - Invoices (TKT-0620): the Paid line is renamed Payment status, the last line is labelled Payment method; the UPI box shows only the UPI ID, with a Copy button.
