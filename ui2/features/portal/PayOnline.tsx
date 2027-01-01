@@ -58,7 +58,7 @@ export function PayOnline({ invoiceId, currency, amount, email }: { invoiceId: s
 
             {way === "id" && upi && (
               <div className="u2-pay">
-                <span className="u2-muted">Your UPI ID</span>
+                <span className="u2-muted">GPAY / UPI ID</span>
                 <span className="u2-pay__idrow">
                   <strong className="u2-pay__id">{upi.upiId}</strong>
                   <CopyButton text={upi.upiId ?? ""} label="UPI ID" />
