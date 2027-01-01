@@ -65,6 +65,8 @@ export interface DataTableProps<T> {
   initialGroup?: string;
   /** Phone cards only: the list gets a box of its own, tall enough for this many cards (2.5 = two and half of the third), and scrolls inside it. */
   peek?: number;
+  /** The table on wide screens is held to `peek` rows too, not only the cards. */
+  peekTable?: boolean;
 }
 
 /**
@@ -183,12 +185,20 @@ function fitWide(box: HTMLElement, table: HTMLTableElement, pins: number) {
   box.dataset.pin = String(heads.length);
 }
 
+/** Holds the box to the heading and `count` rows; the rest scroll. */
+function fitPeek(box: HTMLElement, table: HTMLTableElement, count: number) {
+  const row = table.querySelector<HTMLElement>("tbody tr[data-row-id]");
+  const head = table.querySelector<HTMLElement>("thead");
+  if (!row || !head) return;
+  box.style.maxHeight = `${Math.round(head.offsetHeight + row.offsetHeight * count) + (box.offsetHeight - box.clientHeight)}px`; // the difference: border and sideways scrollbar
+}
+
 /**
  * One-line-per-row table. Fixed layout so long text is cut with an ellipsis (full text on hover) instead of
  * growing the table; the header stays pinned; sorting is by a typed accessor (blanks last, numbers numeric).
  * Rows are memoised so a keystroke in a filter re-renders only what changed.
  */
-export function DataTable<T>({ rows, columns, rowKey, caption, initialSort, loading, emptyText = "Nothing to show.", card, selected, onSelectedChange, activeKey, toolbarEnd, toolsInto, makeDefaultGroup = true, onGrouping, nest, initialGroup, peek }: DataTableProps<T>) {
+export function DataTable<T>({ rows, columns, rowKey, caption, initialSort, loading, emptyText = "Nothing to show.", card, selected, onSelectedChange, activeKey, toolbarEnd, toolsInto, makeDefaultGroup = true, onGrouping, nest, initialGroup, peek, peekTable }: DataTableProps<T>) {
   const [sort, setSort] = useState(initialSort ?? null);
   const phone = useMediaQuery("(max-width: 767px)");
 
@@ -273,7 +283,10 @@ export function DataTable<T>({ rows, columns, rowKey, caption, initialSort, load
     const box = wrapRef.current;
     const table = box?.querySelector("table");
     if (!box || !table) return;
-    const check = () => fitWide(box, table, selectable ? 3 : 2);
+    const check = () => {
+      fitWide(box, table, selectable ? 3 : 2);
+      if (peek && peekTable) fitPeek(box, table, peek);
+    };
     check();
     const seen = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(check);
     seen?.observe(box);

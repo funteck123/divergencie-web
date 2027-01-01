@@ -13,6 +13,7 @@ import { keys } from "@/ui2/queries/keys";
 import type { Stroke } from "@/ui2/lib/annotate";
 import { AnnotateImage, blankPicture } from "./AnnotateImage";
 import { Button } from "./Button";
+import { ConfirmDialog } from "./ConfirmDialog";
 import { Field, TextArea, TextInput, useFieldControl } from "./Field";
 import "./ConfirmDialog.css";
 import "./ReportIssue.css";
@@ -32,6 +33,7 @@ export function ReportIssueDialog({ open, onOpenChange, shot = null, meta }: { o
   const [message, setMessage] = useState("");
   // the picture being drawn on, by position
   const [annotating, setAnnotating] = useState<number | null>(null);
+  const [asking, setAsking] = useState(false); // "discard this ticket?"
   const [attachmentUrl, setAttachmentUrl] = useState("");
   // TKT-0572: each picture keeps its unmarked self and its marks, so marks can still be rubbed out
   const [pictures, setPictures] = useState<Picture[]>(() => (shot ? [{ key: 0, src: shot, base: shot, marks: [] }] : []));
@@ -70,6 +72,9 @@ export function ReportIssueDialog({ open, onOpenChange, shot = null, meta }: { o
     void addFiles(items.map((i) => i.getAsFile()));
   }
 
+  // something typed or attached that closing would throw away
+  const unsent = state === "idle" && (pictures.length > 0 || !!(title.trim() || message.trim() || attachmentUrl.trim()));
+
   async function submit() {
     if (!message.trim() && !title.trim()) return;
     // the host refuses a request over about 4.5 MB
@@ -92,16 +97,27 @@ export function ReportIssueDialog({ open, onOpenChange, shot = null, meta }: { o
   }
 
   return (
-    <Dialog.Root open={open} onOpenChange={onOpenChange}>
+    <Dialog.Root
+      open={open}
+      onOpenChange={(next) => {
+        // Cancel and Esc ask first when there is something to lose
+        if (!next && unsent) setAsking(true);
+        else if (state !== "sending") onOpenChange(next);
+      }}
+    >
       <Dialog.Portal>
         <Dialog.Overlay className="u2-portal u2-dialog__overlay" />
         <DialogContent
           className="u2-portal u2-dialog u2-report"
           aria-describedby={undefined}
           onPaste={onPaste}
+          // a click outside does nothing while there is something to lose, or while it is sending
+          onInteractOutside={(e) => {
+            if (state === "sending" || unsent) e.preventDefault();
+          }}
           onKeyDown={(e) => {
             // TKT-0626: Ctrl+Enter (Cmd+Enter on a Mac) sends, from any box in the window
-            if (e.key !== "Enter" || !(e.ctrlKey || e.metaKey) || e.repeat || annotating !== null || state !== "idle") return;
+            if (e.key !== "Enter" || !(e.ctrlKey || e.metaKey) || e.repeat || annotating !== null || asking || state !== "idle") return;
             e.preventDefault();
             void submit();
           }}
@@ -185,6 +201,16 @@ export function ReportIssueDialog({ open, onOpenChange, shot = null, meta }: { o
               </div>
             </>
           )}
+          <ConfirmDialog
+            open={asking}
+            onOpenChange={setAsking}
+            title="Discard this ticket?"
+            description="It has not been sent. What you wrote and any pictures will be lost."
+            cancelLabel="Keep editing"
+            confirmLabel="Discard"
+            danger
+            onConfirm={() => onOpenChange(false)}
+          />
           {annotating !== null && pictures[annotating] && (
             <AnnotateImage
               src={pictures[annotating].base}
