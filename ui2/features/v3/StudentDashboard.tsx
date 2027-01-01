@@ -6,8 +6,10 @@ import { Skeleton } from "@/ui2/components/Skeleton";
 import { AnnouncementsCard } from "@/ui2/features/announcements/AnnouncementsCard";
 import { ClassroomButton } from "@/ui2/features/portal/ClassroomButton";
 import { enrolledServices } from "@/ui2/features/portal/portalLogic";
+import { useBillActions } from "@/ui2/queries/portalActions";
 import { useMe, useReloadMe } from "@/ui2/queries/me";
 import { InfoSection } from "./InfoSection";
+import { InvoicesSection } from "./InvoicesSection";
 import { ScheduleSection } from "./ScheduleSection";
 import { StudentShell } from "./StudentShell";
 
@@ -16,6 +18,7 @@ export function StudentDashboard({ user }: { user: SessionUser }) {
   const me = useMe(user.UserID);
   const data = me.data;
   const reload = useReloadMe(user.UserID);
+  const actions = useBillActions(user.UserID);
   const services = useMemo(() => enrolledServices(data?.enrollments, data?.services), [data]);
   return (
     <StudentShell user={user}>
@@ -33,7 +36,7 @@ export function StudentDashboard({ user }: { user: SessionUser }) {
           <InfoSection user={data.user} />
           {["My Enrollments", "Resources & Guides"].map((b) => <div key={b} className="v3-block">{b} ({services.length})</div>)}
           <ScheduleSection user={{ UserID: user.UserID, Name: user.Name, Timezone: data.user.Timezone }} services={services} scheduleItems={data.scheduleItems ?? []} attendance={data.attendanceItems ?? []} requests={data.rescheduleRequests ?? []} onChanged={() => void reload()} />
-          <div className="v3-block">My Invoices</div>
+          <InvoicesSection bills={data.invoices} services={data.services ?? []} currency={data.user.Currency || "INR"} email={data.user.Email} studentName={data.user.Name} onMarkUnpaid={actions.markUnpaid} onConfirmPaid={actions.confirmPaid} />
         </>
       )}
     </StudentShell>
