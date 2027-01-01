@@ -336,7 +336,7 @@ export function DataTable<T>({ rows, columns, rowKey, caption, initialSort, load
         {groups ? (
           (function cardsOf(list: GroupNode<T>[]): ReactNode {
             return list.map((g) => (
-              <section key={g.path} className="u2-group" data-level={g.level}>
+              <section key={g.path} className="u2-group" data-level={g.level} data-by={levels[g.level]}>
                 <GroupHeader label={groupLabel(g.level, g.key)} level={g.level} count={g.rows.length} open={groupOpen(g.path)} onToggle={() => flipGroup(g.path)} />
                 {groupOpen(g.path) && (g.children ? cardsOf(g.children) : <ul className="u2-cards" aria-label={`${caption}, ${g.key}`}>{cardItems(g.rows, g.path)}</ul>)}
               </section>

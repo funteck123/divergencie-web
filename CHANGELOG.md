@@ -5,6 +5,8 @@ All notable changes to this project will be documented in this file. See [commit
 ## [Unreleased]
 
 ### Changed
+- Report an Issue: Ctrl+Enter (Cmd+Enter) sends (TKT-0626).
+- Phone invoice cards: the month is not repeated under its Period heading, and Sent is an ordinary row (TKT-0625).
 - Pop-up messages show larger, in the middle of the screen.
 - Pay online follows the fee message: name, course, month and total, CHECK ACCOUNT DETAILS, and the receipt email.
 - Pay online (TKT-0623): the app's own colours and buttons, no icons; Copy beside the UPI ID; Continue and Need help on one row.

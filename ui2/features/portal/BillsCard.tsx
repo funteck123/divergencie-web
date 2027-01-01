@@ -48,7 +48,7 @@ export function BillsCard({ kind, title, bills, services, currency, email, stude
   const flag = kind === "invoice" ? "StudentPaidFlag" : "StaffReceivedFlag";
 
   const cols: Column<BillRecord>[] = [
-    { id: "period", header: "Period", width: 110, valueLabel: periodKeyLabel, sortValue: (b) => billPeriod(b), cell: (b) => <>{b.Month}/{b.Year}{b.SentAt && <span className="u2-sub">Sent {formatDate(b.SentAt) as string}</span>}</> },
+    { id: "period", header: "Period", width: 110, valueLabel: periodKeyLabel, sortValue: (b) => billPeriod(b), cell: (b) => <span className="u2-billhead"><span className="u2-billhead__period">{b.Month}/{b.Year}</span>{b.SentAt && <span className="u2-sub u2-billhead__sent"><span>Sent </span><span>{formatDate(b.SentAt) as string}</span></span>}</span> },
     ...(compact ? [] : ([{ id: "service", header: "Service", tip: (b: BillRecord) => billServiceNames(b, services).join(", "), cell: (b: BillRecord) => billServiceNames(b, services).join(", ") }, { id: "hours", header: "Attended hrs", width: 90, numeric: true, sortValue: (b: BillRecord) => attendedHours(b), cell: (b: BillRecord) => attendedHours(b) }] satisfies Column<BillRecord>[])),
     { id: "amount", header: "Amount", width: 110, numeric: true, sortValue: (b) => Number(b.Amount), cell: (b) => `${b.Currency || "INR"} ${Number(b.Amount).toFixed(2)}` },
     { id: "due", header: "Amount Due", width: 110, numeric: true, cell: (b) => `${b.Currency || "INR"} ${(amountDueInOwnCurrency(b) as number).toFixed(2)}` },

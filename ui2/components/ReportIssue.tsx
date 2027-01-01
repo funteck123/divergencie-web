@@ -101,7 +101,16 @@ export function ReportIssueDialog({ open, onOpenChange, shot = null, meta }: { o
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay className="u2-portal u2-dialog__overlay" />
-        <DialogContent className="u2-portal u2-dialog u2-report" aria-describedby={undefined}>
+        <DialogContent
+          className="u2-portal u2-dialog u2-report"
+          aria-describedby={undefined}
+          onKeyDown={(e) => {
+            // TKT-0626: Ctrl+Enter (Cmd+Enter on a Mac) sends, from any box in the window
+            if (e.key !== "Enter" || !(e.ctrlKey || e.metaKey) || e.repeat || annotating || state !== "idle") return;
+            e.preventDefault();
+            void submit();
+          }}
+        >
           <Dialog.Title className="u2-dialog__title">Report an Issue</Dialog.Title>
           {state === "sent" ? (
             <>
