@@ -160,7 +160,7 @@ export function ScheduleCard({ user, services, scheduleItems, attendance, resche
           renderExpanded={attendanceMode === "panel" && !readOnly ? (id, s) => <SessionAttendance scheduleId={id} duration={s.Duration} viewerUserId={user.UserID} viewerType={user.UserType} onLogged={onChanged} /> : undefined}
         />
       ) : (
-        <DataTable toolsInto={toolsSlot} caption="Schedule" rows={rows} columns={cols} rowKey={(s) => s.ScheduleID} initialSort={{ id: "date", dir: "asc" }} emptyText={scheduleItems.length === 0 ? "No sessions yet. Ask Management to enroll you in a Service." : q.trim() ? "No matches." : rangeMode === "select" ? "No upcoming sessions. Try a wider date range above." : 'No upcoming sessions. Tick "Past" to see history.'} />
+        <DataTable toolsInto={toolsSlot} caption="Schedule" peek={2.5} rows={rows} columns={cols} rowKey={(s) => s.ScheduleID} initialSort={{ id: "date", dir: "asc" }} emptyText={scheduleItems.length === 0 ? "No sessions yet. Ask Management to enroll you in a Service." : q.trim() ? "No matches." : rangeMode === "select" ? "No upcoming sessions. Try a wider date range above." : 'No upcoming sessions. Tick "Past" to see history.'} />
       )}
 
       <Sheet open={!!open} onOpenChange={(o) => !o && setOpenId(null)} title="Attendance" subtitle={open ? `${open.ServiceName} · ${formatDate(open.Date) as string}` : undefined} wide>

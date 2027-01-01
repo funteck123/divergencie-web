@@ -62,6 +62,8 @@ export interface DataTableProps<T> {
   nest?: { column: string; by: (row: T) => string; cell: (columnId: string, rows: T[]) => ReactNode };
   /** The column the table starts grouped by when the person has saved no default of their own (TKT-0597). */
   initialGroup?: string;
+  /** Phone cards only: the list gets a box of its own, tall enough for this many cards (2.5 = two and half of the third), and scrolls inside it. */
+  peek?: number;
 }
 
 /**
@@ -82,6 +84,25 @@ export function DefaultCard<T>({ columns, row }: { columns: readonly Column<T>[]
         </div>
       ))}
       {actions.length > 0 && <div className="u2-card__actions">{actions.map((c) => <span key={c.id}>{c.cell(row)}</span>)}</div>}
+    </div>
+  );
+}
+
+/** Keeps a list's box at the height of its first `count` cards, whatever is opened, loaded or resized inside it. */
+function PeekBox({ count, children }: { count: number; children: ReactNode }) {
+  const fit = useCallback((box: HTMLDivElement | null) => {
+    const content = box?.firstElementChild;
+    if (!box || !content) return;
+    const watch = new ResizeObserver(() => {
+      const next = box.querySelectorAll<HTMLElement>(".u2-cards__item")[Math.floor(count)];
+      box.style.maxHeight = next ? `${next.getBoundingClientRect().top - content.getBoundingClientRect().top + next.offsetHeight * (count % 1)}px` : "";
+    });
+    watch.observe(content);
+    return () => watch.disconnect();
+  }, [count]);
+  return (
+    <div ref={fit} className="u2-peek">
+      <div>{children}</div>
     </div>
   );
 }
@@ -166,7 +187,7 @@ function fitWide(box: HTMLElement, table: HTMLTableElement, pins: number) {
  * growing the table; the header stays pinned; sorting is by a typed accessor (blanks last, numbers numeric).
  * Rows are memoised so a keystroke in a filter re-renders only what changed.
  */
-export function DataTable<T>({ rows, columns, rowKey, caption, initialSort, loading, emptyText = "Nothing to show.", card, selected, onSelectedChange, activeKey, toolbarEnd, toolsInto, makeDefaultGroup = true, onGrouping, nest, initialGroup }: DataTableProps<T>) {
+export function DataTable<T>({ rows, columns, rowKey, caption, initialSort, loading, emptyText = "Nothing to show.", card, selected, onSelectedChange, activeKey, toolbarEnd, toolsInto, makeDefaultGroup = true, onGrouping, nest, initialGroup, peek }: DataTableProps<T>) {
   const [sort, setSort] = useState(initialSort ?? null);
   const phone = useMediaQuery("(max-width: 767px)");
 
@@ -333,7 +354,8 @@ export function DataTable<T>({ rows, columns, rowKey, caption, initialSort, load
     return (
       <>
         {toolsNode}
-        {groups ? (
+        {(() => {
+          const list = groups ? (
           (function cardsOf(list: GroupNode<T>[]): ReactNode {
             return list.map((g) => (
               <section key={g.path} className="u2-group" data-level={g.level} data-by={levels[g.level]}>
@@ -344,7 +366,9 @@ export function DataTable<T>({ rows, columns, rowKey, caption, initialSort, load
           })(groups)
         ) : (
           <ul className="u2-cards" aria-label={caption}>{cardItems(sorted, "")}</ul>
-        )}
+          );
+          return peek ? <PeekBox count={peek}>{list}</PeekBox> : list;
+        })()}
       </>
     );
   }

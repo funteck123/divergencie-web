@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file. See [commit
 ## [Unreleased]
 
 ### Changed
+- Phones: the schedule list and the invoice (or paycheck) list scroll in a box showing two and a half cards.
 - Report an Issue takes up to 5 separate pictures: choose several files or paste anywhere in the window. Add blank page makes a picture of its own instead of extending the screenshot.
 - Phones: 8px between the logo icon and the name, was 4px (TKT-0629).
 - Attendance: the hours box is labelled Total duration (hr) (TKT-0627), and so are class length on the schedule and in the schedule, trial and service forms (TKT-0628).
