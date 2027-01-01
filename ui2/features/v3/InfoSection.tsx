@@ -15,7 +15,7 @@ export function InfoSection({ user }: { user: UserRecord }) {
   const narrow = useMediaQuery("(max-width: 767px)");
   const text = (id: string, header: string, width: number, value: string): Column<UserRecord> => ({ id, header, width, tip: () => value, cell: () => value || "—" });
   const cols: Column<UserRecord>[] = [
-    { id: "name", header: "Name", width: 260, cell: () => <>{user.Name} <span className="u2-muted">{user.UserID} · {user.UserType}</span></> },
+    { id: "name", header: "Name", width: 260, cell: () => <>{user.Name} <span className="u2-muted v3-id">{user.UserID} · {user.UserType}</span></> },
     text("course", "Course", 80, user.Course || ""),
     text("batch", "Batch", 52, user.Batch || ""),
     text("school", "School", 90, user.School || ""),

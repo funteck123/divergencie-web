@@ -61,4 +61,5 @@
   /* the heading is as large as "My Enrollments", so on a phone the buttons beside it take smaller lettering */
   @media (max-width: 420px) { .v3 .v3-infohead > :not(h2) { font-size: var(--u2-text-xs); } }
   .v3-infofoot { display: flex; justify-content: flex-end; }
+  .v3 .v3-id { margin-inline-start: var(--u2-space-3); white-space: nowrap; } /* TKT-0644: clear of the name */
 }
