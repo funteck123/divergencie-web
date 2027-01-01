@@ -34,7 +34,7 @@ export function LoginForm() {
   }
 
   return (
-    <AuthFrame title="Welcome back" intro="Sign in to your DivergenCIE portal." footer={<>Don&apos;t have an account? <LinkButton href="/v2/register">Apply for a trial or interview</LinkButton></>}>
+    <AuthFrame title="Welcome back" intro="Sign in to your DivergenCIE portal." footer={<>Don&apos;t have an account? <LinkButton href="/apply">Apply for a trial or interview</LinkButton></>}>
       <form className="u2-form" onSubmit={submit}>
         <Field label="Username"><TextInput autoFocus required autoComplete="username" placeholder="your-username" value={username} onChange={(e) => setUsername(e.target.value)} /></Field>
         {/* Never masked (TKT-0157): staff read passwords out to people, so it is plain text, no toggle. */}

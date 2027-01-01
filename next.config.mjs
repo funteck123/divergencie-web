@@ -1,5 +1,7 @@
 import path from "path";
 
+const V2_PAGES = ["ambassador", "documentation", "interview", "management", "parent", "question-solver", "recordings", "report", "resources", "staff", "study-resources", "study-resources-dev", "syllabus", "system", "teacher", "trial"];
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   /* config options here */
@@ -36,6 +38,18 @@ const nextConfig = {
   // keep it external to the server bundle rather than letting webpack try
   // to bundle its .node binary.
   serverExternalPackages: ["canvas"],
+  // 1 Jan 2027 (owner): no version number in a public address. The pages still live in app/v2; each is served at its plain name, and the
+  // old addresses send people on. Students have the one page, /student. Register is /apply: /register is the classic form.
+  async redirects() {
+    return [
+      { source: "/v2/student", destination: "/student", permanent: false },
+      { source: "/dashboard/student", destination: "/student", permanent: false },
+      { source: "/v2", destination: "/home", permanent: false },
+      { source: "/v2/register", destination: "/apply", permanent: false },
+      { source: "/v2/login", destination: "/login", permanent: false },
+      ...V2_PAGES.map((p) => ({ source: `/v2/${p}/:path*`, destination: `/${p}/:path*`, permanent: false })),
+    ];
+  },
   // TKT-0355: short public addresses for the legal pages (Google's consent screen and sign-up forms ask for a plain link). They
   // serve the page itself, with no redirect; the footer keeps linking the long names, which keep working.
   async rewrites() {
@@ -43,6 +57,11 @@ const nextConfig = {
       // 24 Nov 2026: schedule.divergencie.co.uk shows the public time picker at its front address.
       beforeFiles: [{ source: "/", has: [{ type: "host", value: "schedule.divergencie.co.uk" }], destination: "/slots" }],
       afterFiles: [
+        { source: "/home", destination: "/v2" },
+        { source: "/apply", destination: "/v2/register" },
+        // "resources" has a public page of its own at the bare address, so only the pages under it are served from app/v2
+        { source: "/resources/:feature", destination: "/v2/resources/:feature" },
+        ...V2_PAGES.filter((p) => p !== "resources").map((p) => ({ source: `/${p}/:path*`, destination: `/v2/${p}/:path*` })),
         { source: "/privacy", destination: "/privacy-policy" },
         { source: "/tos", destination: "/terms-of-service" },
       ],

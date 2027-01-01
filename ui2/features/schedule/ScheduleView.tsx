@@ -86,7 +86,7 @@ export function ScheduleView() {
 
   return (
     <section className="u2-accounts">
-      <div className="u2-toolbar"><h1>Schedule</h1><span className="u2-toolbar__new"><HowTo path="/v2/management/schedule" /></span></div>
+      <div className="u2-toolbar"><h1>Schedule</h1><span className="u2-toolbar__new"><HowTo path="/management/schedule" /></span></div>
       {failed && <div role="alert" className="u2-errorbox">Could not load the schedule: {failed.message}</div>}
 
       {conflictItems.length > 0 && (

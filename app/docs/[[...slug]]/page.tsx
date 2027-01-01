@@ -52,7 +52,7 @@ export default async function DocsPage({ params }: Props) {
   const at = doc ? idx.findIndex((d) => d.slug === doc.slug) : -1;
   return (
     <>
-      <header className="u2-docs__bar"><Link href="/docs">How-to guides</Link><Link href={session ? "/v2" : "/login"}>{session ? "Back to the portal" : "Sign in"}</Link></header>
+      <header className="u2-docs__bar"><Link href="/docs">How-to guides</Link><Link href={session ? "/home" : "/login"}>{session ? "Back to the portal" : "Sign in"}</Link></header>
       <div className="u2-docs__shell">
         <nav className="u2-docs__tree" aria-label="Guides">
           <details open={!doc}>

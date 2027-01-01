@@ -168,25 +168,25 @@ export function ResourcesCard({ services, user, showExternalTools = false }: { s
       <div className="u2-checks">
         {USER_FEATURES.filter((f) => showUserFeature(f, t, user as unknown as Record<string, unknown>)).map((f) => {
           const ext = (user[f.linkField] as string | undefined) || "";
-          return <Link key={f.slug} className="u2-pill" href={`/v2/resources/${f.slug}${ext ? `?${new URLSearchParams({ link: ext })}` : ""}`}>{f.label}</Link>;
+          return <Link key={f.slug} className="u2-pill" href={`/resources/${f.slug}${ext ? `?${new URLSearchParams({ link: ext })}` : ""}`}>{f.label}</Link>;
         })}
         {showExternalTools && (
-          <Link className="u2-pill" href="/v2/syllabus">DC Syllabus Viewer</Link>
+          <Link className="u2-pill" href="/syllabus">DC Syllabus Viewer</Link>
         )}
         {showExternalTools && (
-          <Link className="u2-pill" href="/v2/question-solver">DC Question Solver</Link>
+          <Link className="u2-pill" href="/question-solver">DC Question Solver</Link>
         )}
         {showExternalTools && (
-          <Link className="u2-pill" href="/v2/study-resources">DC Study Resources</Link>
+          <Link className="u2-pill" href="/study-resources">DC Study Resources</Link>
         )}
         {showExternalTools && user.UserType === "Management" && (
-          <Link className="u2-pill" href="/v2/documentation">Documentation</Link>
+          <Link className="u2-pill" href="/documentation">Documentation</Link>
         )}
         {showExternalTools && (
-          <Link className="u2-pill" href="/v2/recordings">DC Recordings</Link>
+          <Link className="u2-pill" href="/recordings">DC Recordings</Link>
         )}
         {devPage && (
-          <Link className="u2-pill" href="/v2/study-resources-dev">DC Study Resources (dev)</Link>
+          <Link className="u2-pill" href="/study-resources-dev">DC Study Resources (dev)</Link>
         )}
         <a className="u2-pill" href="/whiteboard.html">DC Whiteboard</a>
       </div>
@@ -202,7 +202,7 @@ export function ResourcesCard({ services, user, showExternalTools = false }: { s
                   const ext = (s[f.linkField] as string | undefined) || "";
                   const p = new URLSearchParams({ serviceId: s.ServiceID, serviceName: s.Name });
                   if (ext) p.set("link", ext);
-                  return <Link key={f.slug} className="u2-pill" href={`/v2/resources/${f.slug}?${p}`}>{f.label}</Link>;
+                  return <Link key={f.slug} className="u2-pill" href={`/resources/${f.slug}?${p}`}>{f.label}</Link>;
                 })}
               </div>
             </div>

@@ -9,7 +9,7 @@ describe("docLinks", () => {
   });
   it("the audience folder matches the portal page's role, so a Management page opens a Management guide", () => {
     for (const [page, slug] of Object.entries(DOC_LINKS)) {
-      const role = page.split("/")[2];
+      const role = page.split("/")[1];
       expect(slug.split("/")[0], page).toBe(role);
     }
   });
@@ -20,7 +20,7 @@ describe("docLinks", () => {
     }
   });
   it("gives a link for a page with a guide and none for a page without", () => {
-    expect(docHref("/v2/management/schedule")).toBe("/docs/management/schedule/offer-a-trial-or-interview-slot");
-    expect(docHref("/v2/management/billing")).toBeNull();
+    expect(docHref("/management/schedule")).toBe("/docs/management/schedule/offer-a-trial-or-interview-slot");
+    expect(docHref("/management/billing")).toBeNull();
   });
 });

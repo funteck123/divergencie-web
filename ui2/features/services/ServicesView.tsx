@@ -68,7 +68,7 @@ export function ServicesView() {
             <Button size="sm" variant="ghost" onClick={() => setSheet({ mode: "edit", service: s })}>
               Edit
             </Button>
-            <LinkButton href={`/v2/management/enrollments?group=${encodeURIComponent(g)}&enroll=${encodeURIComponent(s.ServiceID)}`}>Enroll</LinkButton>
+            <LinkButton href={`/management/enrollments?group=${encodeURIComponent(g)}&enroll=${encodeURIComponent(s.ServiceID)}`}>Enroll</LinkButton>
             <Button size="sm" variant="ghost" className="u2-danger-text" onClick={() => setDeleting(s)}>
               Delete
             </Button>

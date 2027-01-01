@@ -128,7 +128,7 @@ function ServiceLine({ s, group, cohort, showRole, onEdit, onDelete }: { s: Serv
           <Button size="sm" variant="ghost" onClick={() => onEdit(s)}>
             Edit
           </Button>
-          <LinkButton href={`/v2/management/enrollments?group=${encodeURIComponent(group)}&enroll=${encodeURIComponent(s.ServiceID)}`}>Enroll</LinkButton>
+          <LinkButton href={`/management/enrollments?group=${encodeURIComponent(group)}&enroll=${encodeURIComponent(s.ServiceID)}`}>Enroll</LinkButton>
           <Button size="sm" variant="ghost" className="u2-danger-text" onClick={() => onDelete(s)}>
             Delete
           </Button>
