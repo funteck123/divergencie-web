@@ -149,6 +149,17 @@
     .u2 .u2-tt:not(.u2-tt--end-only, .u2-ticketbar .u2-tt) .u2-tt__end > * { flex: 1; }
     .u2 .u2-toolbar:not(.u2-ticketbar):has(> * > .u2-tt:not(.u2-tt--end-only)) { flex-wrap: wrap; } /* TKT-0619: a table's buttons take the full width */
     .u2 .u2-toolbar:not(.u2-ticketbar) > :has(> .u2-tt:not(.u2-tt--end-only)) { flex: 1 1 100%; margin-inline: 0; }
+    /* TKT-0621: My Schedule title and Default view share a row, the view tabs sit in one row under them */
+    .u2 .u2-toolbar:has(.u2-viewbar) { flex-wrap: wrap; }
+    .u2 .u2-toolbar:has(.u2-viewbar) > .u2-toolbar__new, .u2 .u2-toolbar .u2-viewbar { display: contents; }
+    .u2 .u2-toolbar .u2-viewbar > :not(.u2-seg) { margin-left: auto; }
+    .u2 .u2-toolbar .u2-viewbar > .u2-seg { flex: 1 1 100%; }
+    .u2 .u2-toolbar .u2-viewbar > .u2-seg > * { flex: 1 0 auto; padding-inline: var(--u2-space-2); }
+    /* TKT-0621: Upcoming, Filter and Group by on one row */
+    .u2 .u2-schedbar { flex-wrap: wrap; align-items: flex-start; }
+    .u2 .u2-schedbar > .u2-minw, .u2 .u2-schedbar > .u2-check { order: 1; flex: 1 1 0; min-width: 0; }
+    .u2 .u2-toolbar.u2-schedbar:not(.u2-ticketbar) > :has(> .u2-tt:not(.u2-tt--end-only)) { order: 2; flex: 2 1 0; min-width: 0; }
+    .u2 .u2-toolbar.u2-schedbar > .u2-search { order: 3; flex: 1 1 100%; max-width: none; }
     .u2 .u2-group__head .u2-muted { flex: none; white-space: nowrap; }
     .u2 .u2-group { margin-bottom: 0; }
     .u2 .u2-group + .u2-group { margin-top: calc(-1 * var(--u2-space-2)); } /* TKT-0618: group rows sit close, as on Services */

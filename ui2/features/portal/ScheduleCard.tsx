@@ -135,7 +135,7 @@ export function ScheduleCard({ user, services, scheduleItems, attendance, resche
       }
     >
       {view === "list" && (
-        <div className="u2-toolbar">
+        <div className="u2-toolbar u2-schedbar">
           <div ref={setToolsSlot} />
           {rangeMode === "select" ? (
             <div className="u2-minw"><Combobox aria-label="Date range" value={range} onChange={(v) => setRange(v as Range)} options={RANGES} /></div>
