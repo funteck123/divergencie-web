@@ -53,4 +53,12 @@
     .v3 .u2-checks:has(> .u2-pill) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: var(--u2-space-2); }
     .v3 .u2-checks > .u2-pill { display: flex; align-items: center; justify-content: center; width: 100%; height: auto; margin: 0; padding-inline: var(--u2-space-2); text-align: center; white-space: normal; }
   }
+  @media (max-width: 767px) {
+    /* TKT-0640: the search box beside "My Enrollments" (unless the state picker is there too, which needs its own line) */
+    .v3 .u2-toolbar.u2-enrolbar:not(:has(.u2-enrolbar__state)) { flex-wrap: nowrap; }
+    .v3 .u2-enrolbar:not(:has(.u2-enrolbar__state)) h2 { white-space: nowrap; }
+    .v3 .u2-enrolbar:not(:has(.u2-enrolbar__state)) .u2-enrolbar__end { flex: 1 1 0; justify-content: flex-end; margin-left: auto; }
+    .v3 .u2-enrolbar:not(:has(.u2-enrolbar__state)) .u2-search { flex: 1 1 0; width: 100%; min-width: 0; }
+    .v3 .u2-enrolbar .u2-search::placeholder { font-size: var(--u2-text-sm); }
+  }
 }
