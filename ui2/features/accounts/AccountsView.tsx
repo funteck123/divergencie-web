@@ -220,7 +220,7 @@ export function AccountsView() {
     const nameCol: Column<UserRecord> = {
       id: "name",
       header: "Name",
-      width: isStudent ? 100 : undefined,
+      width: isStudent ? 160 : undefined,
       sortValue: (u) => u.Name,
       tip: (u) => u.Name,
       cell: (u) => (

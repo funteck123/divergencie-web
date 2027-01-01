@@ -14,7 +14,8 @@ export function edgeSpeed(x: number, width: number): number {
   return 0;
 }
 
-export function useEdgeScroll(ref: RefObject<HTMLElement | null>) {
+// `shown`: pass false while the element is not on the page yet (a table still loading), so the listeners are attached when it appears.
+export function useEdgeScroll(ref: RefObject<HTMLElement | null>, shown = true) {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -38,5 +39,5 @@ export function useEdgeScroll(ref: RefObject<HTMLElement | null>) {
     el.addEventListener("pointermove", move);
     el.addEventListener("pointerleave", stop);
     return () => { el.removeEventListener("pointermove", move); el.removeEventListener("pointerleave", stop); if (raf) cancelAnimationFrame(raf); };
-  }, [ref]);
+  }, [ref, shown]);
 }

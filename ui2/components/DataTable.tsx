@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEdgeScroll } from "./useEdgeScroll";
 import { createPortal } from "react-dom";
 import { clsx } from "clsx";
 import { useMediaQuery } from "@/ui2/lib/useMediaQuery";
@@ -265,6 +266,7 @@ export function DataTable<T>({ rows, columns, rowKey, caption, initialSort, load
   }, [windowed, rowH, from, to]);
 
   const selectable = !!onSelectedChange;
+  useEdgeScroll(wrapRef, !loading && sorted.length > 0); // a table wider than its box glides sideways while the mouse rests near an edge
 
   // TKT-0564: only a table wider than its box gets a sideways scrollbar and keeps its first columns in place. Checked after every render and on every resize.
   useEffect(() => {
