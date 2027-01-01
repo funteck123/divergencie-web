@@ -3,7 +3,7 @@
   .u2-dialog__overlay { position: fixed; inset: 0; z-index: var(--u2-z-sheet); background: var(--u2-color-scrim); }
   .u2-dialog {
     position: fixed; z-index: var(--u2-z-sheet); top: 50%; left: 50%; transform: translate(-50%, -50%);
-    width: min(480px, calc(100vw - 32px)); display: grid; gap: var(--u2-space-3); padding: var(--u2-space-6);
+    width: min(480px, calc(100vw - 32px)); display: grid; grid-template-columns: minmax(0, 1fr); /* nothing inside may widen it past its padding */ gap: var(--u2-space-3); padding: var(--u2-space-6);
     background: var(--u2-color-surface); color: var(--u2-color-text); border-radius: var(--u2-radius); box-shadow: var(--u2-shadow-lg);
   }
   .u2-dialog__title { font-size: var(--u2-text-xl); font-weight: var(--u2-weight-bold); margin: 0; }
@@ -11,5 +11,6 @@
   .u2-dialog__field { display: grid; gap: var(--u2-space-1); }
   .u2-dialog__field input { height: var(--u2-control-h); padding: 0 var(--u2-space-3); border: 1px solid var(--u2-color-border-strong); border-radius: var(--u2-radius); background: var(--u2-color-bg); }
   .u2-dialog__error { margin: 0; color: var(--u2-color-error); }
-  .u2-dialog__actions { display: flex; justify-content: flex-end; gap: var(--u2-space-2); }
+  .u2-dialog__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--u2-space-2); }
+  @media (max-width: 767px) { .u2-dialog__actions > * { flex: 1 1 auto; justify-content: center; } } /* on a phone each row of buttons is filled, so both margins stay equal */
 }
