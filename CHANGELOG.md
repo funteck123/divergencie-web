@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file. See [commit
 ## [Unreleased]
 
 ### Changed
+- Pay online (INR): the UPI QR is made for the invoice, with the amount and invoice number filled in.
 - Pipeline loads all trial and interview items in one request (`/api/pipeline-items`) instead of one 400 KB account bundle per applicant, which the fetch-ahead was also downloading.
 - Faster tabs: Management data for the other tabs is fetched ahead, kept for 30 minutes, a reload draws from this browser's copy without waiting, and Notifications shows its layout while the list loads.
 - Schedule agenda: "Copy message" gives each session's WhatsApp message with the meeting link (TKT-0606).

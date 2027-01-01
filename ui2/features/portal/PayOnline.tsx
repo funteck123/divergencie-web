@@ -33,7 +33,8 @@ export function PayOnline({ invoiceId, currency, amount, email }: { invoiceId: s
                   <h3 className="u2-pay__title">{m.label}</h3>
                   {/* the picture is served only to signed-in people; the browser sends its cookie with the request */}
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img className="u2-pay__qr" src={m.qr} alt="UPI QR code" width={240} height={240} />
+                  <img className="u2-pay__qr" src={`${m.qr}?amount=${amount.toFixed(2)}&invoice=${encodeURIComponent(invoiceId)}`} alt={`UPI QR code for ${amount.toFixed(2)} rupees`} width={240} height={240} />
+                  <strong className="u2-strong">₹{amount.toFixed(2)} is already filled in</strong>
                   <span className="u2-pay__id">{m.upiId}</span>
                 </section>
               ) : (
