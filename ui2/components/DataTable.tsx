@@ -169,13 +169,13 @@ function Spacer({ height, span }: { height: number; span: number }) {
   );
 }
 
-/** Marks a box whose table does not fit (the stylesheet then draws the scrollbar), and places the pinned columns. */
+/** Marks a box whose table does not fit (the stylesheet then keeps the group labels in view), and places the pinned columns. */
 function fitWide(box: HTMLElement, table: HTMLTableElement, pins: number) {
   const wide = box.scrollWidth > box.clientWidth + 1;
   if (!wide) { delete box.dataset.wide; delete box.dataset.pin; box.style.maxHeight = ""; box.style.removeProperty("--u2-box-w"); return; }
   box.dataset.wide = "1";
   box.style.setProperty("--u2-box-w", `${box.clientWidth}px`); // the visible width: a group row label is pinned inside it (TKT-0587)
-  // The scrollbar sits at the bottom of the box, so the box must end inside the window.
+  // The box must end inside the window, so its last rows can be reached.
   box.style.maxHeight = `${Math.max(240, window.innerHeight - (box.getBoundingClientRect().top + window.scrollY) - 8)}px`;
   const heads = [...table.querySelectorAll<HTMLElement>("thead th")].slice(0, pins);
   const width = heads.reduce((sum, th) => sum + th.offsetWidth, 0);
@@ -190,7 +190,7 @@ function fitPeek(box: HTMLElement, table: HTMLTableElement, count: number) {
   const row = table.querySelector<HTMLElement>("tbody tr[data-row-id]");
   const head = table.querySelector<HTMLElement>("thead");
   if (!row || !head) return;
-  box.style.maxHeight = `${Math.round(head.offsetHeight + row.offsetHeight * count) + (box.offsetHeight - box.clientHeight)}px`; // the difference: border and sideways scrollbar
+  box.style.maxHeight = `${Math.round(head.offsetHeight + row.offsetHeight * count) + (box.offsetHeight - box.clientHeight)}px`; // the difference: the border
 }
 
 /**
@@ -278,7 +278,7 @@ export function DataTable<T>({ rows, columns, rowKey, caption, initialSort, load
   const selectable = !!onSelectedChange;
   useEdgeScroll(wrapRef, !loading && sorted.length > 0); // a table wider than its box glides sideways while the mouse rests near an edge
 
-  // TKT-0564: only a table wider than its box gets a sideways scrollbar and keeps its first columns in place. Checked after every render and on every resize.
+  // TKT-0564: only a table wider than its box keeps its first columns in place. Checked after every render and on every resize.
   useEffect(() => {
     const box = wrapRef.current;
     const table = box?.querySelector("table");
