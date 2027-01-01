@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file. See [commit
 ## [Unreleased]
 
 ### Changed
+- A trial redesign of the student page at /v3-dev/student (TKT-0630). The current page is unchanged.
 - Phones: the schedule list and the invoice (or paycheck) list scroll in a box showing two and a half cards.
 - Report an Issue takes up to 5 separate pictures: choose several files or paste anywhere in the window. Add blank page makes a picture of its own instead of extending the screenshot.
 - Phones: 8px between the logo icon and the name, was 4px (TKT-0629).

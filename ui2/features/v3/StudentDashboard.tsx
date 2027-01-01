@@ -8,8 +8,10 @@ import { ClassroomButton } from "@/ui2/features/portal/ClassroomButton";
 import { enrolledServices } from "@/ui2/features/portal/portalLogic";
 import { useBillActions } from "@/ui2/queries/portalActions";
 import { useMe, useReloadMe } from "@/ui2/queries/me";
+import { CoursesSection } from "./CoursesSection";
 import { InfoSection } from "./InfoSection";
 import { InvoicesSection } from "./InvoicesSection";
+import { ResourcesSection } from "./ResourcesSection";
 import { ScheduleSection } from "./ScheduleSection";
 import { StudentShell } from "./StudentShell";
 
@@ -34,7 +36,8 @@ export function StudentDashboard({ user }: { user: SessionUser }) {
           </div>
           <AnnouncementsCard />
           <InfoSection user={data.user} />
-          {["My Enrollments", "Resources & Guides"].map((b) => <div key={b} className="v3-block">{b} ({services.length})</div>)}
+          <CoursesSection services={services} labels={data.facilitatorLabels} />
+          <ResourcesSection services={services} user={data.user} guides={data.guides} />
           <ScheduleSection user={{ UserID: user.UserID, Name: user.Name, Timezone: data.user.Timezone }} services={services} scheduleItems={data.scheduleItems ?? []} attendance={data.attendanceItems ?? []} requests={data.rescheduleRequests ?? []} onChanged={() => void reload()} />
           <InvoicesSection bills={data.invoices} services={data.services ?? []} currency={data.user.Currency || "INR"} email={data.user.Email} studentName={data.user.Name} onMarkUnpaid={actions.markUnpaid} onConfirmPaid={actions.confirmPaid} />
         </>
