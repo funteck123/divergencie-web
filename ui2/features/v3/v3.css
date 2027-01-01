@@ -78,4 +78,21 @@
   .v3 .u2-cal__dow > * { padding-left: var(--u2-space-1); }
   .v3 .u2-cal__cell--out { opacity: 0.5; }
   @media (max-width: 379px) { .v3 .u2-checks > .u2-pill { font-size: var(--u2-text-xs); padding-inline: var(--u2-space-1); } }
+  @media (max-width: 767px) {
+    .v3-infohead, .v3-sheet { min-width: 0; } /* neither may push the card wider than its padding allows */
+  /* TKT-0643: My Info on three equal columns; the button fills the third one, at the bottom right */
+    .v3-sheet { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--u2-space-3); row-gap: var(--u2-space-3); }
+    .v3-f--course { grid-area: 1 / 1; }
+    .v3-f--batch { grid-area: 1 / 2; }
+    .v3-f--school { grid-area: 1 / 3; }
+    .v3-f--tz { grid-area: 2 / 1; }
+    .v3-f--currency { grid-area: 2 / 2; }
+    .v3-f--location { grid-area: 2 / 3; }
+    .v3-f--email { grid-area: 3 / 1 / 4 / 3; }
+    .v3-sheet--open .v3-f--email { grid-area: 3 / 1 / 4 / -1; }
+    .v3-f--wa { grid-area: 4 / 1 / 5 / 3; }
+    .v3-f--parent { grid-area: 5 / 1 / 6 / 3; }
+    .v3 .v3-sheet > button { grid-area: 3 / 3; justify-self: stretch; align-self: end; padding-inline: var(--u2-space-1); white-space: nowrap; }
+    .v3 .v3-sheet--open > button { grid-area: 5 / 3; }
+  }
 }
